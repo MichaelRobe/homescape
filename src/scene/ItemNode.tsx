@@ -33,6 +33,8 @@ const plane = new THREE.Plane(UP, 0)
 /** Cabinets whose drawer slides out when opened (the others swing a door) */
 const DRAWER_KINDS: Item['kind'][] = ['dresser', 'drawerUnit', 'nightstand']
 const hit = new THREE.Vector3()
+/** Custom: domains a mouse click toggles directly in view mode (the card still opens from the pill's Details) */
+const CLICK_TOGGLES = ['light', 'switch']
 
 interface Props {
   item: Item
@@ -300,11 +302,11 @@ function ItemNodeImpl({ item, entity, related, night, levelId, still = false, dr
           }
           if (s.mode === 'view' && opens) return useBins.getState().toggle(item.id)
           // On touch in view mode a tap toggles the item directly; the pill stays for a few seconds with "Details".
-          // A mouse click does the same on the demo home's locally simulated devices; in other homes a click opens the detail
-          // card (so a real device is not toggled by accident)
+          // A mouse click does the same on the demo home's locally simulated devices and (custom) on real lights and
+          // switches; other real devices (locks, covers, alarms...) open the detail card, so they are not toggled by accident
           const touch = isTouchPointer()
           const sim = s.mode === 'view' ? quickTarget(entity, related) : null
-          if (sim && isSimulated(sim.entity_id)) {
+          if (sim && (isSimulated(sim.entity_id) || CLICK_TOGGLES.includes(domainOf(sim.entity_id)))) {
             void toggle(sim)
             pointAt(item.id, e.point)
             useQuick.getState().show(item.id, true)

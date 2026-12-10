@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0-custom.1
+
+Custom build (fork MichaelRobe/homescape, branch `custom`), based on 0.5.0. See FORK.md.
+
+- **One-click lights:** in View, a mouse click on an item bound to a light or a switch toggles it, as a tap does on
+  touch. Locks, covers, alarms and other devices still open their card. The hover pill and its Details arrow are
+  unchanged.
+
 ## 0.5.0
 
 - **Garden lights** ([#17](https://github.com/muratozturkdev/homescape/pull/17)): mushroom, contemporary LED, tiered and
