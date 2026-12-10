@@ -37,7 +37,20 @@ custom item kinds are added: upstream cannot draw those).
 
 ## Building
 
-Needs Node 22.13 or newer. Without it locally, build in a container:
+Needs Node 22.13 or newer; the PC's system Node is older. A portable Node 22 sits in `.tools/node` (git-excluded through
+`.git/info/exclude`; re-download from nodejs.org and check SHASUMS256 if it is gone). Put it first on PATH:
+
+```bash
+export PATH="/d/homelab/homescape/.tools/node:$PATH"
+npm ci && npm run typecheck && npm run lint && npm run i18n:check && npm run build
+```
+
+Dev server: `homescape-dev` in `D:/homelab/.claude/launch.json` (port 5190, demo data). Regression suites run against it
+(`node tools/<name>-check.mjs`, system Chrome). On v0.5.0 these fail already in this environment, so ignore them:
+check:home "⌘Z undoes the size and the items", "The mini palm cannot go on the floor", "The armchair behind the wall
+cannot be clicked"; a few others (walk stairs, computer chair) fail now and then from timing.
+
+Without the portable Node, build in a container instead:
 
 ```bash
 docker run --rm -v "$PWD":/src -w /src node:22-alpine sh -c "npm ci && npm run typecheck && npm run build"
