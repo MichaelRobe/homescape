@@ -113,7 +113,8 @@ const plan = await p.evaluate(async () => {
   const ents = new Set(window.__homescape.entityIds())
   const out = { missing: [], bad: [], overlaps: [], windows: [], dark: [], unreachable: [], unbound: [], kinds: 0, items: 0, stairs: null, road: null }
   const kinds = new Set(layout.levels.flatMap((l) => l.items.map((i) => i.kind)))
-  out.missing = Object.keys(cat.CATALOG).filter((k) => !kinds.has(k))
+  // custom (fork): the ported Home 3D furniture is not in upstream's sample home
+  out.missing = Object.keys(cat.CATALOG).filter((k) => !kinds.has(k) && !cat.CUSTOM_KINDS.includes(k))
   out.kinds = kinds.size
   for (const lv of layout.levels) {
     out.items += lv.items.length

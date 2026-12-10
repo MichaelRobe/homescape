@@ -20,6 +20,18 @@ release as below with the new upstream version in the tag.
 - **Home Assistant app** (`homescape/`, `repository.yaml`): named "Homescape (custom)", sidebar title "Homescape+", and
   its Dockerfile builds this fork at the release tag (`HOMESCAPE_REPO`, `HOMESCAPE_REF`).
 
+- **Ported furniture** (`src/scene/kit/custom.tsx`): ten kinds from the Home 3D model (`pullUpTower`, `dumbbells`,
+  `footstool`, `bedBench`, `sideboard`, `drawerChest`, `consoleTable`, `netCabinet`, `ladderShelf`, `arcLamp`). Each is
+  registered in `model/types.ts` (ItemKind), `model/catalog.ts` (CATALOG, OPTIONS, `FABRIC_COLORS`, `WOOD_COLORS`,
+  LIGHT_KINDS for the lamp), `model/rules.ts` (SURFACE_Y), `scene/kit/registry.ts`, `ui/kindIcons.ts`, the arc lamp also in
+  `scene/roomLights.ts` (SPEC) and `model/people.ts`; labels are translated in every `src/i18n/locales/*.json`
+  (`npm run i18n:check`).
+- **Styles** (`Item.style`, `OPTIONS[kind].styles`, a row of buttons in `ui/Inspector.tsx`): sofa `classic` | `boxy`, bed
+  `classic` | `upholstered`. They stay the `sofa` and `bed` kinds on purpose, so people and pets keep using them; the
+  drawing is in `scene/kit/furniture.tsx` (Sofa, Bed) with the new bodies in `custom.tsx`. Sofa and bed also take
+  `Item.body` now (upholstery, frame).
+- `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds.
+
 The plan format and storage keys are unchanged, so a plan saved by upstream opens here and the other way around (until
 custom item kinds are added: upstream cannot draw those).
 

@@ -1,3 +1,5 @@
+import * as THREE from 'three'
+
 /** 3D colors. UI tokens live in index.css; the mapping between them is in DESIGN.md. */
 export const C = {
   sky: '#e9ebf8',
@@ -47,3 +49,17 @@ export const C = {
 export const STREET_LAMP_AUTO = '#ffdcae'
 
 export const BOOK_COLORS = [C.brand, C.coral, C.sun, C.mint, C.brandLight, C.kraft, C.terracotta, C.leafDark]
+
+const tones = new Map<string, string>()
+/** A lighter (dl > 0) or darker shade of a color (cached by value, so materials stay shared) */
+export function tone(hex: string, dl: number) {
+  const k = `${hex}${dl}`
+  let s = tones.get(k)
+  if (!s) {
+    const c = new THREE.Color(hex)
+    c.offsetHSL(0, 0, dl)
+    s = `#${c.getHexString()}`
+    tones.set(k, s)
+  }
+  return s
+}

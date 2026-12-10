@@ -253,6 +253,8 @@ const SPEC: Partial<Record<ItemKind, { at: [number, number, number]; range: numb
   pendant: { at: [0, 1.85, 0], range: 'room', power: 3.6, type: 0 },
   // Floor lamps and sconces light the room more
   floorLamp: { at: [0, 1.5, 0], range: 8, power: 4.6, type: 0 },
+  // custom (fork): the bulb under the arc lamp's shade, reaching out over the sofa (kit/custom.tsx > ArcLamp)
+  arcLamp: { at: [0.32, 1.4, 0], range: 8, power: 4.6, type: 0 },
   deskLamp: { at: [0, 0.27, 0.1], range: 2.6, power: 1.3, type: 0 },
   wallLight: { at: [0, 1.98, 0.2], range: 8, power: 5, type: 0 },
   // LED strips are stronger (otherwise counter and bedroom LEDs look far too dim). half: of the default 2 m; a strip with

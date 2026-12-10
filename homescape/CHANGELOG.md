@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0-custom.2
+
+- **Furniture from the Home 3D model**, redrawn in Homescape's style: pull-up tower and dumbbells (Furniture), footstool,
+  bed-end bench, sideboard (top at 0.78 m), chest of drawers (like IKEA RÅDMANSÖ), hall console table, network cabinet
+  (its status light follows a bound plug or ping sensor), ladder shelf, and an arc floor lamp (Lights) that lights the
+  room from its shade. Each has a color choice on its card.
+- **Sofa and bed styles:** a new Style row on the card. The sofa can be Classic or Boxy modular (like IKEA VIMLE, with
+  scatter cushions and a throw); the bed Classic or Upholstered (tall channel-tufted headboard, oak legs, layered
+  cushions). Both now take a fabric or frame color. People still sit and sleep on them, and the headboard light works
+  with either bed.
+- Upstream Homescape does not know these kinds or styles: open plans that use them in this build only.
+
 ## 0.5.0-custom.1
 
 Custom build (fork MichaelRobe/homescape, branch `custom`), based on 0.5.0. See FORK.md.

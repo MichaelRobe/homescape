@@ -286,6 +286,17 @@ export type ItemKind =
   | 'treadmill'
   | 'exerciseBike'
   | 'rowingMachine'
+  // custom (fork): furniture ported from the Home 3D model, kit/custom.tsx
+  | 'pullUpTower'
+  | 'dumbbells'
+  | 'footstool'
+  | 'bedBench'
+  | 'sideboard'
+  | 'drawerChest'
+  | 'consoleTable'
+  | 'netCabinet'
+  | 'ladderShelf'
+  | 'arcLamp'
   | 'yogaMat'
   | 'piano'
   | 'officeChair'
@@ -362,6 +373,8 @@ export interface Item {
   shape?: 'square' | 'round'
   /** Kind-specific option (catalog OPTIONS.variants): TV 'stand' (on a unit/table) | 'wall' (on the wall), mirror 'tall' | 'small', oven 'under' | 'tall', counter 'straight' | 'lLeft' | 'lRight', power strip '2'...'8' (outlets), rug 'rect' | 'round' | 'cowhide' | 'zebra' | 'sheep' (shape), ceiling fan '3' | '4' | '5' (blades) */
   variant?: string
+  /** Custom (fork): look of a kind with several styles (catalog OPTIONS.styles): sofa 'classic' | 'boxy', bed 'classic' | 'upholstered' */
+  style?: string
   /** Utility light cover: none, frosted panel, wraparound diffuser or louvered grid. */
   cover?: 'none' | 'frosted' | 'wrap' | 'louver'
   /** Camera mount (model/cameraMount.ts): the surface (a wall by default), the item it is on and where on it */

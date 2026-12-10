@@ -2,6 +2,7 @@ import { DEFAULT_MOUNT_Y } from '@/model/rules'
 import type { ComponentType } from 'react'
 import type { ItemKind } from '@/model/types'
 import * as A from './appliances'
+import * as X from './custom'
 import * as Dc from './decor'
 import * as D from './devices'
 import * as F from './furniture'
@@ -238,6 +239,17 @@ export const KIT: Record<ItemKind, ComponentType<{ v: Visual }>> = {
   treadmill: H.Treadmill,
   exerciseBike: H.ExerciseBike,
   rowingMachine: H.RowingMachine,
+  // custom (fork)
+  pullUpTower: X.PullUpTower,
+  dumbbells: X.Dumbbells,
+  footstool: X.Footstool,
+  bedBench: X.BedBench,
+  sideboard: X.Sideboard,
+  drawerChest: X.DrawerChest,
+  consoleTable: X.ConsoleTable,
+  netCabinet: X.NetCabinet,
+  ladderShelf: X.LadderShelf,
+  arcLamp: X.ArcLamp,
   yogaMat: H.YogaMat,
   piano: H.Piano,
   officeChair: H.OfficeChair,

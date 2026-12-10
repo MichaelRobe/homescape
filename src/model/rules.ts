@@ -157,6 +157,14 @@ export const SURFACE_Y: Partial<Record<ItemKind, number>> = {
   // the shelf top at its default height; surfaceAt adds its height offset (Item.y)
   wallShelf: 1.52,
   storageRack: 0.42,
+  // custom (fork): ported furniture (kit/custom.tsx)
+  sideboard: 0.775,
+  drawerChest: 0.8125,
+  consoleTable: 0.8,
+  netCabinet: 0.82,
+  ladderShelf: 0.53,
+  footstool: 0.48,
+  bedBench: 0.44,
 }
 
 /** Small items that can be stacked on a surface. */

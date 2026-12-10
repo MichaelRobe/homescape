@@ -593,6 +593,18 @@ function FurnitureOptions({ item }: { item: Item }) {
           </div>
         </div>
       )}
+      {opt?.styles && (
+        <div className="grid gap-1.5">
+          <span className="text-[12px] font-semibold text-ink-2">{opt.styleLabel ?? t('Style')}</span>
+          <div className="flex gap-1.5">
+            {opt.styles.map(([k, label]) => (
+              <button key={k} type="button" data-style={k} className={seg((item.style ?? opt.styles![0][0]) === k)} onClick={() => updateItem(item.id, { style: k })}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {item.kind === 'gardenLight' && item.variant === 'spike' && (
         <label className="grid gap-1.5">
           <span className="flex justify-between text-[12px] font-semibold text-ink-2">

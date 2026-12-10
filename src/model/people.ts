@@ -400,6 +400,7 @@ const TOUCH: Partial<Record<ItemKind, number>> = {
   projector: 0.1,
   fireplace: 0.7,
   floorLamp: 1.0,
+  arcLamp: 1.0,
   tableLamp: 0.2,
   wallSwitch: 1.2,
   wallLight: 1.4,

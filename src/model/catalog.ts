@@ -326,6 +326,17 @@ export const CATALOG: Record<ItemKind, KindMeta> = {
   exerciseBike: { label: t('Exercise bike'), group: 'furniture', domains: ['switch', 'sensor'], size: [0.55, 1.1], labelY: 1.4 },
   // Rowing Machine: the flywheel spins while on
   rowingMachine: { label: t('Rowing machine'), group: 'furniture', domains: ['switch', 'sensor'], size: [0.65, 2.2], labelY: 1.15, },
+  // custom (fork): furniture ported from the Home 3D model (kit/custom.tsx)
+  pullUpTower: { label: t('Pull-up tower'), group: 'furniture', domains: [], size: [1.05, 0.95], labelY: 2.4 },
+  dumbbells: { label: t('Dumbbells'), group: 'furniture', domains: [], size: [0.34, 0.34], labelY: 0.4 },
+  footstool: { label: t('Footstool'), group: 'furniture', domains: [], size: [0.98, 0.73], labelY: 0.7 },
+  bedBench: { label: t('Bed-end bench'), group: 'furniture', domains: [], size: [1.2, 0.4], labelY: 0.8 },
+  sideboard: { label: t('Sideboard'), group: 'furniture', domains: [], size: [1.62, 0.41], labelY: 1.1, wall: true },
+  drawerChest: { label: t('Chest of drawers'), group: 'furniture', domains: [], size: [0.92, 0.49], labelY: 1.1, wall: true },
+  consoleTable: { label: t('Console table'), group: 'furniture', domains: [], size: [0.92, 0.32], labelY: 1.1, wall: true },
+  netCabinet: { label: t('Network cabinet'), group: 'furniture', domains: ['switch', 'sensor', 'binary_sensor'], size: [1.02, 0.31], labelY: 1.1, wall: true },
+  ladderShelf: { label: t('Ladder shelf'), group: 'furniture', domains: [], size: [0.6, 0.38], labelY: 2.1, wall: true },
+  arcLamp: { label: t('Arc floor lamp'), group: 'light', domains: LIGHTISH, size: [0.95, 0.42], labelY: 2 },
   // Yoga mat, walked on like a rug; rolled out or rolled up
   yogaMat: { label: t('Yoga mat'), group: 'furniture', domains: [], size: [0.61, 1.83], labelY: 0.2 },
   // Upright or digital piano against a wall
@@ -409,6 +420,28 @@ export const BODY_COLORS: [string, string][] = [
   [t('Light oak'), '#dcb98c'],
   [t('Blue'), '#3f56e0'],
   [t('Mint'), '#8fd8bd'],
+]
+
+/** Custom (fork): item kinds ported from the Home 3D model (kit/custom.tsx); not in upstream's sample home (tools/demo-check.mjs) */
+export const CUSTOM_KINDS: ItemKind[] = ['pullUpTower', 'dumbbells', 'footstool', 'bedBench', 'sideboard', 'drawerChest', 'consoleTable', 'netCabinet', 'ladderShelf', 'arcLamp']
+
+/** Custom (fork): upholstery colors of the sofa, bed, footstool and bench. */
+export const FABRIC_COLORS: [string, string][] = [
+  [t('Blue'), '#3f56e0'],
+  [t('Cream'), '#d6cdbd'],
+  [t('Gray'), '#8d9099'],
+  [t('Sage'), '#a6bc9d'],
+  [t('Terracotta'), '#c4714d'],
+  [t('Navy'), '#34416c'],
+  [t('Anthracite'), '#3b3f4b'],
+]
+/** Custom (fork): wood finishes of the ported cabinets and shelves. */
+export const WOOD_COLORS: [string, string][] = [
+  [t('Light wood'), '#d9a86c'],
+  [t('Walnut'), '#8a5a3b'],
+  [t('Dark wood'), '#5a3a26'],
+  [t('White'), '#f3f4fb'],
+  [t('Black'), '#2a2c33'],
 ]
 
 /** Bright accent colors (like the stripes of the gaming chair). */
@@ -513,6 +546,9 @@ export const OPTIONS: Partial<
       corner?: boolean
       variants?: [string, string][]
       variantLabel?: string
+      /** Custom (fork): looks of the kind (Item.style), shown as a row of buttons; the first is the default */
+      styles?: [string, string][]
+      styleLabel?: string
       /** Variant in effect when none is chosen (else the first) */
       variantDef?: string
       /** Length per variant (Item.len): a power strip's length changes with its outlet count, and so does its footprint */
@@ -592,7 +628,30 @@ export const OPTIONS: Partial<
     ],
     variantDef: '3',
     variantLen: { 3: 2.2, 2: 1.6, lLeft: 2.6, lRight: 2.6 },
+    styleLabel: t('Style'),
+    styles: [
+      ['classic', t('Classic')],
+      ['boxy', t('Boxy modular')],
+    ],
+    body: t('Fabric color'),
+    bodyList: FABRIC_COLORS,
   },
+  // custom (fork): ported furniture
+  pullUpTower: { body: t('Frame color'), bodyList: [[t('Black'), '#1f2440'], [t('White'), '#f3f4fb'], [t('Gray'), '#8d9099']], bodyDef: '#1f2440' },
+  dumbbells: { body: t('Color'), bodyList: [[t('Black'), '#1f2440'], [t('Gray'), '#8d9099'], [t('Blue'), '#3f56e0'], [t('Terracotta'), '#c4714d']], bodyDef: '#1f2440' },
+  footstool: { body: t('Fabric color'), bodyList: FABRIC_COLORS, bodyDef: '#d6cdbd' },
+  bedBench: { body: t('Seat color'), bodyList: FABRIC_COLORS, bodyDef: '#e6dccb' },
+  sideboard: { body: t('Body color'), bodyList: WOOD_COLORS, bodyDef: '#f3f4fb', top: t('Wood color'), topList: WOOD_COLORS, topDef: '#d9a86c' },
+  drawerChest: { body: t('Wood color'), bodyList: WOOD_COLORS, bodyDef: '#8a5a3b' },
+  consoleTable: { body: t('Color'), bodyList: [...WOOD_COLORS, [t('Sage'), '#7d8f84']], bodyDef: '#7d8f84' },
+  netCabinet: {
+    body: t('Color'),
+    bodyList: [...WOOD_COLORS, [t('Sage'), '#7d8f84']],
+    bodyDef: '#7d8f84',
+    note: t('Bind the plug or a ping sensor of the router or server: the status light is on while it is.'),
+  },
+  ladderShelf: { body: t('Wood color'), bodyList: WOOD_COLORS, bodyDef: '#d9a86c' },
+  arcLamp: { body: t('Shade color'), bodyList: [[t('Terracotta'), '#ff8a7a'], [t('White'), '#f3f4fb'], [t('Black'), '#2a2c33'], [t('Sage'), '#a6bc9d']], bodyDef: '#ff8a7a' },
   bed: {
     // Single, double or king size: the width (Item.len); from 1.3 m two people sleep in it (people.ts)
     variantLabel: t('Size'),
@@ -603,6 +662,13 @@ export const OPTIONS: Partial<
     ],
     variantDef: 'double',
     variantLen: { single: 1, double: 1.7, king: 2 },
+    styleLabel: t('Style'),
+    styles: [
+      ['classic', t('Classic')],
+      ['upholstered', t('Upholstered')],
+    ],
+    body: t('Frame color'),
+    bodyList: [...FABRIC_COLORS, ...WOOD_COLORS],
     ledLabel: t('Headboard light'),
     ledEntityLabel: t('Headboard light entity'),
     led: [
@@ -1318,7 +1384,7 @@ export const consoleModel = (variant?: string) => ({ brand: variant?.startsWith(
 /** Beam angle of a downlight (degrees, full cone): limits of the card slider and the default (Item.beam). */
 export const BEAM = { min: 20, max: 150, def: 90 }
 
-export const LIGHT_KINDS: ItemKind[] = ['pendant', 'floorLamp', 'deskLamp', 'wallLight', 'ledStrip', 'mirrorLight', 'downlight', 'ceilingStrip', 'ceilingLight', 'trackLight', 'tableLamp', 'gardenLight', 'stringLights', 'streetLamp', 'utilityLight']
+export const LIGHT_KINDS: ItemKind[] = ['pendant', 'floorLamp', 'deskLamp', 'wallLight', 'ledStrip', 'mirrorLight', 'downlight', 'ceilingStrip', 'ceilingLight', 'trackLight', 'tableLamp', 'gardenLight', 'stringLights', 'streetLamp', 'utilityLight', 'arcLamp']
 
 export function isLightKind(kind: ItemKind) {
   return LIGHT_KINDS.includes(kind)
