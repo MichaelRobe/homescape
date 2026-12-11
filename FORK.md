@@ -38,7 +38,7 @@ release as below with the new upstream version in the tag.
   were split into a wrapper and a `...Base`, so switching style remounts cleanly): coffee table `oval` (pebble oak),
   dining table `oak`, chair `boucle`, toilet `wallHung`, washbasin `round`, nightstand `rattan`, pendant `drum` | `star`
   (paper star), plant `bird` | `calathea`, desk `sitStand`, rug `check`, bed `slatted`, kitchen counter `base` (no wall
-  cabinets), presents `pile` | `single`; table lamp variant `mushroom`, Christmas tree variant `basket` (wicker skirt,
+  cabinets), presents `pile` | `single`, string lights `poles` | `railing` (custom.4, `kit/outdoor.tsx`); table lamp variant `mushroom`, Christmas tree variant `basket` (wicker skirt,
   star topper). A door takes a leaf color from `Item.body` (plan only, no card control).
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).

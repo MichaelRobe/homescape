@@ -550,7 +550,7 @@ export function computeRoomLights(level: Level, entities: Record<string, HassEnt
     }
     // Decorative string lights: a line light at 2.05 m between two poles (length Item.len)
     if (it.kind === 'stringLights') {
-      if (e && isActive(e)) push(it, [0, 2.05, 0], 4, 2.2, 3, _c.set(lightColor(e)).multiplyScalar(Math.max(0.35, lightLevel(e))), (it.len ?? 3) / 2)
+      if (e && isActive(e)) push(it, [0, it.style === 'railing' ? 0.95 : 2.05, 0], 4, 2.2, 3, _c.set(lightColor(e)).multiplyScalar(Math.max(0.35, lightLevel(e))), (it.len ?? 3) / 2)
       continue
     }
     // Light kit of the ceiling fan: from below the motor into the whole room, like a chandelier

@@ -587,7 +587,7 @@ export function RoundBasin() {
 const rimGeo = new THREE.TorusGeometry(0.38, 0.075, 10, 32)
 export function MoonChair({ v }: P) {
   const pad = bodyOf(v, '#efebe3')
-  const frame = '#6f737a'
+  const frame = '#e9ecf0'
   const padMat = mat(pad, { roughness: 0.95 })
   return (
     <group>

@@ -592,22 +592,30 @@ function wireY(x: number, L: number) {
   return POLE_H - 0.05 - SAG * (1 - k)
 }
 
+/** Fairy lights along a balcony handrail (style 'railing'): the wire just under the rail top, drooping in short scallops. */
+const RAIL_Y = 0.98
+function railY(x: number) {
+  return RAIL_Y - 0.07 * Math.sin((Math.PI * x) / 0.55) ** 2
+}
+
 /** String light wire (tube), sockets and bulbs: once per length. Also returns the bulb positions for the halos. */
-function stringGeometry(L: number) {
-  return cached(`string-${L.toFixed(2)}`, () => {
+function stringGeometry(L: number, rail = false) {
+  return cached(`string-${L.toFixed(2)}${rail ? '-rail' : ''}`, () => {
     const span = L - 0.06
-    const pts = Array.from({ length: 25 }, (_, i) => {
-      const x = -span / 2 + (i / 24) * span
-      return new THREE.Vector3(x, wireY(x, span), 0)
+    const y = rail ? railY : (x: number) => wireY(x, span)
+    const nPts = rail ? Math.max(25, Math.ceil(span / 0.04)) : 25
+    const pts = Array.from({ length: nPts }, (_, i) => {
+      const x = -span / 2 + (i / (nPts - 1)) * span
+      return new THREE.Vector3(x, y(x), 0)
     })
-    const wire = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.005, 5)
-    const n = Math.max(2, Math.floor(span / 0.3))
+    const wire = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), rail ? nPts * 2 : 48, rail ? 0.003 : 0.005, 5)
+    const n = Math.max(2, Math.floor(span / (rail ? 0.11 : 0.3)))
     const at: V3[] = Array.from({ length: n }, (_, i) => {
       const x = -span / 2 + ((i + 0.5) * span) / n
-      return [x, wireY(x, span) - 0.06, 0]
+      return [x, y(x) - (rail ? 0.02 : 0.06), 0]
     })
-    const sockets = merge(at.map(([x, y, z]) => ({ g: cylG(0.012, 0.035, 8), p: [x, y + 0.035, z] as V3 })))
-    const bulbs = merge(at.map(([x, y, z]) => ({ g: icoG(0.028, 1), p: [x, y, z] as V3, s: [1, 1.2, 1] as V3 })))
+    const sockets = merge(at.map(([x, yy, z]) => ({ g: rail ? cylG(0.005, 0.012, 6) : cylG(0.012, 0.035, 8), p: [x, yy + (rail ? 0.012 : 0.035), z] as V3 })))
+    const bulbs = merge(at.map(([x, yy, z]) => ({ g: icoG(rail ? 0.013 : 0.028, 1), p: [x, yy, z] as V3, s: [1, 1.2, 1] as V3 })))
     const halo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(at.flat(), 3))
     return { wire, sockets, bulbs, halo }
   })
@@ -620,17 +628,19 @@ function stringGeometry(L: number) {
  */
 export function StringLights({ v }: P) {
   const L = v.opts.len ?? 3
-  const g = stringGeometry(L)
+  // custom.4: style 'railing' hangs fairy lights along a balcony handrail, no poles
+  const rail = v.opts.style === 'railing'
+  const g = stringGeometry(L, rail)
   const bulb = useLitMaterial('#f4efe0', v.on, v.color, v.level, 2)
   const halo = useMemo(
-    () => new THREE.PointsMaterial({ map: glowTexture(), color: v.color, size: 0.9, sizeAttenuation: true, transparent: true, opacity: Math.min(1, 0.45 + 0.6 * v.level), depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
-    [v.color, v.level],
+    () => new THREE.PointsMaterial({ map: glowTexture(), color: v.color, size: rail ? 0.4 : 0.9, sizeAttenuation: true, transparent: true, opacity: Math.min(1, 0.45 + 0.6 * v.level), depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
+    [v.color, v.level, rail],
   )
   useEffect(() => () => halo.dispose(), [halo])
   const pole = v.unavailable ? DIM : '#3a3f4f'
   return (
     <group>
-      {[-1, 1].map((sx) => (
+      {!rail && [-1, 1].map((sx) => (
         <group key={sx} position={[sx * (L / 2 - 0.03), 0, 0]}>
           <Cyl r={0.045} h={0.03} position={[0, 0.015, 0]} color={pole} segments={14} />
           <Cyl r={0.02} h={POLE_H} position={[0, POLE_H / 2, 0]} color={pole} segments={10} />

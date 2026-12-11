@@ -704,6 +704,7 @@ export const OPTIONS: Partial<
   nightstand: { styleLabel: t('Style'), styles: [['classic', t('Classic')], ['rattan', t('Dark wood and rattan')]] },
   pendant: { styleLabel: t('Style'), styles: [['classic', t('Classic')], ['drum', t('Drum shade')], ['star', t('Paper star')]] },
   presents: { styleLabel: t('Style'), styles: [['pile', t('Pile')], ['single', t('One big box')]] },
+  stringLights: { styleLabel: t('Style'), styles: [['poles', t('On poles')], ['railing', t('Along a railing')]] },
   plant: {
     styleLabel: t('Style'),
     styles: [

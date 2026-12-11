@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0-custom.4
+
+- **String lights along a railing:** a new Style on the string lights card hangs a strand of small fairy lights along a
+  balcony handrail, without poles; it lights the balcony from rail height.
+- The moon chair has a white frame.
+
 ## 0.5.0-custom.3
 
 - **New items:** donut table lamp (Lights; lies flat, glows in its light's color), built-in cupboard (frosted sliding
