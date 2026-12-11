@@ -32,7 +32,7 @@ import { quickTarget } from '@/ui/quickState'
 
 /** Test hook (window.__homescape.fps / fpsTeleport): position in the last frame and a teleport request for the next frame. */
 export const fpsDebug = { x: 0, z: 0, h: 0, yaw: 0, pitch: 0 }
-export const fpsTeleport: { to: { x: number; z: number; yaw?: number; pitch?: number } | null } = { to: null }
+export const fpsTeleport: { to: { x: number; z: number; yaw?: number; pitch?: number; fov?: number; eye?: number; roll?: number } | null } = { to: null }
 
 const SENS = 0.0022
 const LOOK_TOUCH = 0.006
@@ -73,7 +73,7 @@ function FpsRig() {
     const rails = stairwellsOf(levels ?? [], level).flatMap((w) => railEdges(w, []))
     return buildColliders(level, rails, flat)
   }, [level, levels, flat])
-  const st = useRef({ x: 0, z: 0, yaw: 0, pitch: -0.05, h: 0, stride: 0, foot: 0, aimAt: 0, placed: false, keys: new Set<string>() })
+  const st = useRef({ x: 0, z: 0, yaw: 0, pitch: -0.05, roll: 0, eye: EYE, h: 0, stride: 0, foot: 0, aimAt: 0, placed: false, keys: new Set<string>() })
 
   // On enter: camera settings, start point; on exit the old settings come back and the pointer lock is released
   useEffect(() => {
@@ -224,6 +224,14 @@ function FpsRig() {
       s.z = fpsTeleport.to.z
       if (fpsTeleport.to.yaw != null) s.yaw = fpsTeleport.to.yaw
       if (fpsTeleport.to.pitch != null) s.pitch = fpsTeleport.to.pitch
+      // custom: camera matching for photo comparisons (lens width, eye height, roll)
+      const cam = state.camera as THREE.PerspectiveCamera
+      if (fpsTeleport.to.fov != null && cam.fov !== fpsTeleport.to.fov) {
+        cam.fov = fpsTeleport.to.fov
+        cam.updateProjectionMatrix()
+      }
+      if (fpsTeleport.to.eye != null) s.eye = fpsTeleport.to.eye
+      if (fpsTeleport.to.roll != null) s.roll = fpsTeleport.to.roll
       fpsTeleport.to = null
       s.placed = false
     }
@@ -286,8 +294,8 @@ function FpsRig() {
 
     // Slight head bob while walking
     const bob = moving ? Math.sin(s.stride * 5.2) * 0.025 : 0
-    state.camera.position.set(s.x, s.h + EYE + bob, s.z)
-    state.camera.rotation.set(s.pitch, s.yaw, 0, 'YXZ')
+    state.camera.position.set(s.x, s.h + s.eye + bob, s.z)
+    state.camera.rotation.set(s.pitch, s.yaw, s.roll, 'YXZ')
     Object.assign(fpsDebug, { x: s.x, z: s.z, h: s.h, yaw: s.yaw, pitch: s.pitch })
     // Indoors or outdoors (eye adaptation to the ambient light); while walking, on enter and after a teleport
     if (moving || !s.placed) {

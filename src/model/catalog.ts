@@ -1265,6 +1265,7 @@ export const RESIZABLE: Partial<Record<ItemKind, { min: number; max: number; lab
   desk: { min: 0.8, max: 2.6 },
   builtIn: { min: 0.5, max: 4, label: t('Width') },
   cisternLedge: { min: 0.6, max: 3, label: t('Width') },
+  hobUnit: { min: 0.62, max: 2, label: t('Width'), def: 0.62 },
   cubeShelf: { min: 0.4, max: 1.5, label: t('Width') },
   kitchenCounter: { min: 0.6, max: 4, label: t('Counter length') },
   kitchenIsland: { min: 1.2, max: 3.6, label: t('Island length') },

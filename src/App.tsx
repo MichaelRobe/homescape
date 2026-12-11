@@ -547,9 +547,9 @@ export default function App() {
       soundMeasure: (kind, name, opt) => import('@/audio/engine').then((m) => m.measure(kind, name, opt)),
       soundPlay: (name, at, opt) => import('@/audio/engine').then((m) => m.play(name as never, at, opt)),
       fps: () => import('@/scene/FpsControls').then((m) => ({ ...m.fpsDebug })),
-      fpsTeleport: (x, z, yaw, pitch) =>
+      fpsTeleport: (x, z, yaw, pitch, opts) =>
         import('@/scene/FpsControls').then((m) => {
-          m.fpsTeleport.to = { x, z, yaw, pitch }
+          m.fpsTeleport.to = { x, z, yaw, pitch, ...opts }
           kick()
         }),
       entity: (id) => useHa.getState().entities[id] ?? null,

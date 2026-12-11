@@ -131,18 +131,22 @@ function useMirrorMaterial() {
 export function Mirror({ v }: P) {
   const glass = useMirrorMaterial()
   const frame = v.opts.body ?? C.kraftDark
-  if (v.opts.variant === 'small')
+  if (v.opts.variant === 'small') {
+    // custom.5: Item.len sets the diameter (a large hall mirror, hall photos 01, 06); its bottom edge then stays at 1.2 m
+    const R = (v.opts.len ?? 0.55) / 2
+    const ft = v.opts.len ? 0.028 : 0.018
     return (
-      <group position={[0, 1.55, -0.012]}>
+      <group position={[0, v.opts.len ? 1.2 + R : 1.55, -0.012]}>
         <mesh>
-          <torusGeometry args={[0.265, 0.018, 10, 40]} />
+          <torusGeometry args={[R - 0.01, ft, 10, 48]} />
           <meshStandardMaterial color={frame} roughness={0.5} />
         </mesh>
         <mesh material={glass} position={[0, 0, 0.002]}>
-          <circleGeometry args={[0.255, 40]} />
+          <circleGeometry args={[R - 0.02, 48]} />
         </mesh>
       </group>
     )
+  }
   return (
     <group>
       <Box size={[0.56, 1.62, 0.03]} position={[0, 1.06, -0.012]} color={frame} radius={0.012} />

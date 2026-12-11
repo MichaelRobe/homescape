@@ -81,7 +81,7 @@ interface Window {
     entityIds: () => string[]
     /** First-person walk: position, foot height and view (scene/FpsControls.tsx); teleport to move (tests) */
     fps: () => Promise<{ x: number; z: number; h: number; yaw: number; pitch: number }>
-    fpsTeleport: (x: number, z: number, yaw?: number, pitch?: number) => Promise<void>
+    fpsTeleport: (x: number, z: number, yaw?: number, pitch?: number, opts?: { fov?: number; eye?: number; roll?: number }) => Promise<void>
     /** Opens the sample home (src/demo/demoHomes.ts): sets it up as a new home if missing, otherwise switches to it; reset sets the plan up again. Returns the home's id. */
     loadDemo: (name: 'american', reset?: boolean) => string
     /** Test: Home Assistant service call on the demo source (applied locally); on a live connection it does not call and returns false */

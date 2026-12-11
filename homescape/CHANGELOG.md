@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0-custom.5
+
+- **Closer to the real flat:** a tiled-wall finish for bathrooms (small mosaic squares), floor tints, painted feature
+  walls and a dark privacy screen on balcony railings. These come from the plan file; the cards have no control for them yet.
+- **Glazed balcony door:** a door can be a white uPVC frame with a full glass pane; curtains can hang as one panel
+  gathered at a window's outer end.
+- **New looks:** a curved ultrawide monitor, a white-framed office chair, a white radiator cover, a larger round mirror
+  (diameter on the plan), a wide hob unit with steel doors, drawers and a wood splashback, kitchen cabinets with their
+  own door color, a deep drum basin with a chrome tap, and a slimmer bouclé dining chair with placemats on the oak table.
+
 ## 0.5.0-custom.4
 
 - **String lights along a railing:** a new Style on the string lights card hangs a strand of small fairy lights along a

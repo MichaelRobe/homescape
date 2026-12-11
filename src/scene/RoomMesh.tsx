@@ -87,7 +87,7 @@ const pickedWallMat = mat(C.brandLight)
  * Wall height: all low in the plan view; an interior wall, depending on the setting, full height (not cut while the camera
  * turns, hides what is behind; default) or low (floor plan); an exterior wall is cut when facing the camera, else full.
  */
-function Wall({ run, interior, plan, innerFull, still, fps, roomId, picked }: { run: RunData; interior: boolean; plan: boolean; innerFull: boolean; still?: boolean; fps?: boolean; roomId: string; picked: boolean }) {
+function Wall({ run, interior, plan, innerFull, still, fps, roomId, picked, paint, tiles }: { run: RunData; interior: boolean; plan: boolean; innerFull: boolean; still?: boolean; fps?: boolean; roomId: string; picked: boolean; paint?: string; tiles?: string }) {
   const refs = useRef<(THREE.Mesh | null)[]>([])
   const h = useRef(WALL_H)
   const { horizontal, side, line, a0, a1, cx, cz, openings } = run
@@ -158,11 +158,65 @@ function Wall({ run, interior, plan, innerFull, still, fps, roomId, picked }: { 
             castShadow
             receiveShadow
             {...(still ? {} : { ...WALL_EVENTS, onClick: (e: ThreeEvent<MouseEvent>) => pickWall(e, roomId, wallKey(run)) })}
-          />
+          >
+            {/* custom: a painted inner face (Room.paint): a thin layer on this room's side, so the outside keeps its color */}
+            {(paint || tiles) && !picked && (
+              <mesh
+                geometry={unitBox}
+                material={tiles ? mosaicMat(tiles, len, p.y1 - p.y0) : mat(paint!)}
+                position={horizontal ? [0, 0, -OUT[side] * 0.51] : [-OUT[side] * 0.51, 0, 0]}
+                scale={horizontal ? [1, 1, 0.02] : [0.02, 1, 1]}
+                receiveShadow
+                raycast={noRaycast}
+              />
+            )}
+          </mesh>
         )
       })}
     </group>
   )
+}
+
+/**
+ * custom: mosaic tiles on a room's walls (Room.tiles: the base color), 2.5 cm squares in random tones of it. One texture
+ * per color (50 cm square, seeded), a material per wall piece size so the squares keep their size.
+ */
+const mosaicTex = new Map<string, THREE.CanvasTexture>()
+const mosaicMats = new Map<string, THREE.MeshStandardMaterial>()
+function mosaicMat(color: string, w: number, h: number) {
+  const key = `${color}|${w.toFixed(2)}|${h.toFixed(2)}`
+  let m = mosaicMats.get(key)
+  if (m) return m
+  let base = mosaicTex.get(color)
+  if (!base) {
+    const px = 256
+    const n = 20
+    const c = document.createElement('canvas')
+    c.width = c.height = px
+    const g = c.getContext('2d')!
+    g.fillStyle = '#e9e7e2'
+    g.fillRect(0, 0, px, px)
+    const r = rng(color.length * 31 + parseInt(color.slice(1), 16) % 997)
+    const col = new THREE.Color(color)
+    const s = px / n
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        const k = (r() - 0.5) * 0.5
+        const t = col.clone().offsetHSL(0, 0, k * 0.5)
+        g.fillStyle = `#${t.getHexString()}`
+        g.fillRect(x * s + 1, y * s + 1, s - 2, s - 2)
+      }
+    base = new THREE.CanvasTexture(c)
+    base.colorSpace = THREE.SRGBColorSpace
+    base.wrapS = base.wrapT = THREE.RepeatWrapping
+    mosaicTex.set(color, base)
+  }
+  const tex = base.clone()
+  tex.repeat.set(Math.max(0.1, w / 0.5), Math.max(0.1, h / 0.5))
+  tex.needsUpdate = true
+  m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4 })
+  mosaicMats.set(key, m)
+  return m
 }
 
 /**
@@ -191,7 +245,7 @@ const wallFpsMat = (() => {
 })()
 const noRaycast = () => null
 const railGlass = new THREE.MeshStandardMaterial({ color: '#cfe6ff', transparent: true, opacity: 0.28, roughness: 0.1, depthWrite: false })
-function Railing({ run, pick, picked }: { run: RunData; pick?: (e: ThreeEvent<MouseEvent>) => void; picked?: boolean }) {
+function Railing({ run, pick, picked, screen }: { run: RunData; pick?: (e: ThreeEvent<MouseEvent>) => void; picked?: boolean; screen?: string }) {
   const steel = picked ? pickedWallMat : mat(C.inkSoft)
   const { horizontal, line, a0, a1 } = run
   const len = a1 - a0
@@ -201,7 +255,8 @@ function Railing({ run, pick, picked }: { run: RunData; pick?: (e: ThreeEvent<Mo
   return (
     <group onClick={pick}>
       <mesh geometry={unitBox} material={steel} position={at((a0 + a1) / 2, RAIL_H)} scale={along(len, 0.05, 0.06)} castShadow />
-      <mesh geometry={unitBox} material={railGlass} position={at((a0 + a1) / 2, RAIL_H / 2 + 0.03)} scale={along(len - 0.04, RAIL_H - 0.12, 0.015)} renderOrder={2} />
+      {/* custom: Room.railScreen, an opaque privacy screen in place of the frosted glass */}
+      <mesh geometry={unitBox} material={screen ? mat(screen, { roughness: 0.95 }) : railGlass} position={at((a0 + a1) / 2, RAIL_H / 2 + 0.03)} scale={along(len - 0.04, RAIL_H - 0.12, 0.015)} renderOrder={2} />
       {Array.from({ length: n + 1 }, (_, i) => (
         <mesh key={i} geometry={unitBox} material={steel} position={at(a0 + (len * i) / n, RAIL_H / 2)} scale={along(0.04, RAIL_H, 0.04)} castShadow />
       ))}
@@ -396,7 +451,7 @@ function subTex(t: THREE.Texture, full: Rect, r: Rect) {
 }
 
 /** Floor slab of a part. Overlapping parts are raised a millimeter each so they do not z-fight. full: the whole part when split by a hole */
-function Floor({ rect, full, floor, index, handlers, still, flow, road }: { rect: Rect; full?: Rect; floor: Room['floor']; index: number; handlers: ThreeElements['mesh']; still: boolean; flow?: 'x' | 'z' | null; road?: RoadTexture | null }) {
+function Floor({ rect, full, floor, tint, index, handlers, still, flow, road }: { rect: Rect; full?: Rect; floor: Room['floor']; tint?: string; index: number; handlers: ThreeElements['mesh']; still: boolean; flow?: 'x' | 'z' | null; road?: RoadTexture | null }) {
   // On a road the texture comes from the room's road network canvas (kit/roads.ts): the part samples its own region
   const tex = useMemo(
     () => (road ? roadSub(road, rect) : full ? subTex(floorTexture(floor, full.w, full.d, flow), full, rect) : floorTexture(floor, rect.w, rect.d, flow)),
@@ -411,7 +466,7 @@ function Floor({ rect, full, floor, index, handlers, still, flow, road }: { rect
         <boxGeometry args={[rect.w, 0.12, rect.d]} />
         <meshStandardMaterial attach="material-0" color={C.white} />
         <meshStandardMaterial attach="material-1" color={C.white} />
-        <meshStandardMaterial attach="material-2" map={tex} roughness={water ? 0.12 : 0.85} metalness={water ? 0.08 : 0} />
+        <meshStandardMaterial attach="material-2" map={tex} color={tint ?? C.white} roughness={water ? 0.12 : 0.85} metalness={water ? 0.08 : 0} />
         <meshStandardMaterial attach="material-3" color={C.white} />
         <meshStandardMaterial attach="material-4" color={C.white} />
         <meshStandardMaterial attach="material-5" color={C.white} />
@@ -596,8 +651,8 @@ export function RoomMesh({ room, level: fixed, still: stillProp, drop = 0 }: { r
       {rects.map((r, i) => {
         const pieces = wells.length && !road ? subtractRects(r, wells.map((w) => w.r)) : null
         if (!pieces || (pieces.length === 1 && pieces[0].w === r.w && pieces[0].d === r.d))
-          return <Floor key={i} rect={road?.rects[i] ?? r} floor={room.floor} index={i} handlers={handlers} still={still} flow={flows[i]} road={road} />
-        return pieces.map((p, k) => <Floor key={`${i}-${k}`} rect={p} full={r} floor={room.floor} index={i} handlers={handlers} still={still} flow={flows[i]} road={null} />)
+          return <Floor key={i} rect={road?.rects[i] ?? r} floor={room.floor} tint={room.floorColor} index={i} handlers={handlers} still={still} flow={flows[i]} road={road} />
+        return pieces.map((p, k) => <Floor key={`${i}-${k}`} rect={p} full={r} floor={room.floor} tint={room.floorColor} index={i} handlers={handlers} still={still} flow={flows[i]} road={null} />)
       })}
       {/* Stairwell railing (except the arrival end and edges along a wall) */}
       {wells
@@ -608,7 +663,7 @@ export function RoomMesh({ room, level: fixed, still: stillProp, drop = 0 }: { r
       {edging && edgeRuns.length > 0 && <GroundEdging runs={edgeRuns} floor={edging} />}
       {!outdoor &&
         runs.map((r) => (
-          <Wall key={`${r.side}${r.line.toFixed(3)}${r.a0.toFixed(3)}`} run={r} interior={r.interior} plan={plan} innerFull={innerFull} still={still} fps={fps && !still} roomId={room.id} picked={Boolean(picked) && wallKey(r) === picked} />
+          <Wall key={`${r.side}${r.line.toFixed(3)}${r.a0.toFixed(3)}`} run={r} interior={r.interior} plan={plan} innerFull={innerFull} still={still} fps={fps && !still} roomId={room.id} picked={Boolean(picked) && wallKey(r) === picked} paint={room.paint?.[wallKey(r)] ?? room.paint?.['*']} tiles={room.tiles} />
         ))}
       {openRuns.map((r) => (
         <OpenGuide key={`o${r.side}${r.line.toFixed(3)}${r.a0.toFixed(3)}`} run={r} roomId={room.id} picked={Boolean(picked) && wallKey(r) === picked} />
@@ -642,6 +697,7 @@ export function RoomMesh({ room, level: fixed, still: stillProp, drop = 0 }: { r
             run={r}
             pick={editing ? (e) => pickWall(e, room.id, wallKey(r)) : undefined}
             picked={Boolean(picked) && wallKey(r) === picked}
+            screen={room.railScreen}
           />
         ))}
       {selected && <Outline runs={edges ?? runs} />}

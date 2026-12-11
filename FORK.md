@@ -40,6 +40,13 @@ release as below with the new upstream version in the tag.
   (paper star), plant `bird` | `calathea`, desk `sitStand`, rug `check`, bed `slatted`, kitchen counter `base` (no wall
   cabinets), presents `pile` | `single`, string lights `poles` | `railing` (custom.4, `kit/outdoor.tsx`); table lamp variant `mushroom`, Christmas tree variant `basket` (wicker skirt,
   star topper). A door takes a leaf color from `Item.body` (plan only, no card control).
+- **custom.5 looks** (plan only, no card control yet): `Room.floorColor` (tints the floor texture), `Room.paint` (keyed
+  like `Room.open`, `'*'` for every other wall; a thin painted skin on the room's face), `Room.tiles` (mosaic walls,
+  `RoomMesh > mosaicMat`), `Room.railScreen` (an opaque railing screen), `Item.front` (kitchen counter door color). Door
+  style `glazed`; window style `outerLeft` | `outerRight` (one curtain panel at that end); monitor style `ultrawide`;
+  radiator style `cover` (`Item.len`); office chair frame from `Item.top`; round mirror diameter from `Item.len`; hob unit
+  width (`RESIZABLE`, 0.62-2 m). Walk teleport takes `fov`, `eye` and `roll` (`fpsTeleport(x, z, yaw, pitch, opts)`), used
+  by a private photo-matching script that renders the model from each reference photo's camera position.
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 

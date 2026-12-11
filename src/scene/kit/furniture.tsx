@@ -840,7 +840,7 @@ export function KitchenCounter({ v }: { v: Visual }) {
   const D = 0.6
   const top = v.opts.top ?? C.offWhite
   const body = v.opts.body ?? C.white
-  const door = v.opts.body ? v.opts.body : C.brandPale
+  const door = v.opts.front ?? (v.opts.body ? v.opts.body : C.brandPale)
   const led = v.opts.led ?? 'none'
   // The LED follows the entity picked on the card, else the counter's main entity
   const picked = pickedLed(v)

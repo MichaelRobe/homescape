@@ -1339,8 +1339,9 @@ export function Piano({ v }: P) {
 /** Office chair: a five-star base on casters, gas lift, padded seat, a tall back and armrests (seat and back in Item.body). */
 export function OfficeChair({ v }: P) {
   const fabric = mat(v.opts.body ?? '#c3c8dc', { roughness: 0.9 })
-  const frame = mat('#2a2c33', { roughness: 0.5, metalness: 0.2 })
-  const chrome = mat('#c9ccd4', { roughness: 0.3, metalness: 0.5 })
+  // custom.5: Item.top colors the frame, base and arms (a white frame, lounge photo 05)
+  const frame = mat(v.opts.top ?? '#2a2c33', { roughness: 0.5, metalness: 0.2 })
+  const chrome = mat(v.opts.top ?? '#c9ccd4', { roughness: 0.3, metalness: v.opts.top ? 0.1 : 0.5 })
   return (
     <group>
       {Array.from({ length: 5 }, (_, i) => (

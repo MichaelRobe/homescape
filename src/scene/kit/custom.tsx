@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { useMemo } from 'react'
 import { BOOK_COLORS, C, tone } from './palette'
 import { useLitMaterial } from './effects'
-import { Ball, Box, Cyl, mat } from './primitives'
+import { Ball, Box, Cyl, mat, rng } from './primitives'
 import type { Visual } from './visual'
 
 /*
@@ -413,7 +413,6 @@ export function ArcLamp({ v }: P) {
 const WALNUT = '#6b4630'
 const DARK_WOOD = '#4a3426'
 const RATTAN = '#c9a46a'
-const BOUCLE = '#c4bfb6'
 const VENEER = '#c98a52'
 const FROSTED = mat('#e4ebee', { roughness: 0.25, opacity: 0.92 })
 const MIRROR = mat('#cfdbe6', { roughness: 0.08, metalness: 0.35 })
@@ -491,24 +490,63 @@ export function BuiltIn({ v }: P) {
  * hob, a stainless chimney hood up to the ceiling. Item.body: the drawer fronts.
  */
 export function HobUnit({ v }: P) {
+  // custom.5 (kitchen photo 02): Item.len wide (default 0.62: drawers only). Wider: from the left a narrow steel door,
+  // the drawer stack under the hob, a second steel door, and an oak filler for what is left. Item.body is the carcass
+  // and plinth (the drawers too unless Item.front is set). Item.len2 > 0 extends the wood-strip splashback and a wall
+  // cabinet that far to the left (into the corner); style 'nouppers' leaves the wall cabinets out.
+  const L = Math.max(0.62, v.opts.len ?? 0.62)
   const body = bodyOf(v, C.white)
+  const front = v.opts.front ?? body
   const top = v.opts.top ?? WALNUT
-  const steel = mat('#cfd3dc', { roughness: 0.3, metalness: 0.45 })
+  const steel = mat('#d3d6da', { roughness: 0.35, metalness: 0.15 })
+  const ext = v.opts.len2 ?? 0
+  const wide = L >= 0.95
+  const sw = wide ? 0.2 : 0
+  const dx = wide ? -L / 2 + sw + 0.3 : 0
+  const filler = wide ? L - 1.0 : 0
+  const strips = useMemo(() => {
+    // splashback planks: rows of 7 cm, random lengths and tones (seeded, stable)
+    const r = rng(L * 1000 + ext * 7)
+    const out: { x: number; y: number; w: number; t: number }[] = []
+    const x0 = -L / 2 - ext
+    for (let row = 0; row < 8; row++) {
+      let x = x0 - r() * 0.4
+      while (x < L / 2) {
+        const w = 0.35 + r() * 0.6
+        const a = Math.max(x, x0)
+        const b = Math.min(x + w, L / 2)
+        if (b - a > 0.02) out.push({ x: (a + b) / 2, y: 0.955 + row * 0.07, w: b - a - 0.004, t: (r() - 0.5) * 0.22 })
+        x += w
+      }
+    }
+    return out
+  }, [L, ext])
+  const splash = '#94633d'
   return (
     <group>
-      <Box size={[0.56, 0.08, 0.5]} position={[0, 0.04, -0.05]} color={tone(body, -0.2)} />
-      <Box size={[0.56, 0.78, 0.56]} position={[0, 0.47, -0.02]} color={body} />
-      {[-0.29, 0.29].map((x) => (
-        <Box key={x} size={[0.02, 0.86, 0.6]} position={[x, 0.43, 0]} material={steel} />
-      ))}
+      <Box size={[L, 0.08, 0.5]} position={[0, 0.04, -0.05]} color={tone(body, -0.12)} />
+      <Box size={[L, 0.78, 0.56]} position={[0, 0.47, -0.02]} color={body} />
+      {wide && (
+        <>
+          {[-L / 2 + sw / 2, -L / 2 + sw + 0.6 + sw / 2].map((x) => (
+            <group key={x}>
+              <Box size={[sw - 0.008, 0.76, 0.02]} position={[x, 0.47, 0.27]} material={steel} radius={0.003} />
+              <Box size={[0.014, 0.28, 0.02]} position={[x + (x < dx ? 0.06 : -0.06), 0.62, 0.295]} material={steel} shadow={false} />
+            </group>
+          ))}
+          {filler > 0.02 && <Box size={[filler - 0.008, 0.76, 0.02]} position={[L / 2 - filler / 2, 0.47, 0.27]} color={tone(body, -0.04)} />}
+        </>
+      )}
+      {!wide &&
+        [-0.29, 0.29].map((x) => <Box key={x} size={[0.02, 0.86, 0.6]} position={[x, 0.43, 0]} material={steel} />)}
       {[0, 1, 2, 3].map((i) => (
         <group key={i}>
-          <Box size={[0.552, 0.178, 0.02]} position={[0, 0.18 + i * 0.19, 0.27]} color={body} radius={0.004} />
-          <Box size={[0.3, 0.014, 0.02]} position={[0, 0.245 + i * 0.19, 0.29]} material={steel} shadow={false} />
+          <Box size={[0.592, 0.178, 0.02]} position={[dx, 0.18 + i * 0.19, 0.27]} color={front} radius={0.004} />
+          <Box size={[0.22, 0.014, 0.02]} position={[dx, 0.245 + i * 0.19, 0.29]} material={steel} shadow={false} />
         </group>
       ))}
-      <Box size={[0.62, 0.04, 0.62]} position={[0, 0.88, 0]} color={top} />
-      <Box size={[0.52, 0.012, 0.48]} position={[0, 0.906, 0.01]} material={steel} shadow={false} />
+      <Box size={[L + 0.02, 0.04, 0.62]} position={[0, 0.88, 0]} color={top} />
+      <Box size={[0.52, 0.012, 0.48]} position={[dx, 0.906, 0.01]} material={steel} shadow={false} />
       {[
         [-0.13, -0.1, 0.05],
         [0.13, -0.1, 0.04],
@@ -516,17 +554,55 @@ export function HobUnit({ v }: P) {
         [0.13, 0.13, 0.06],
       ].map(([x, z, r]) => (
         <group key={`${x}${z}`}>
-          <Cyl r={r} h={0.014} position={[x, 0.918, z]} color={C.ink} segments={20} shadow={false} />
-          <Box size={[r * 2.6, 0.01, 0.012]} position={[x, 0.93, z]} color={C.inkSoft} shadow={false} />
-          <Box size={[0.012, 0.01, r * 2.6]} position={[x, 0.93, z]} color={C.inkSoft} shadow={false} />
+          <Cyl r={r} h={0.014} position={[dx + x, 0.918, z]} color={C.ink} segments={20} shadow={false} />
+          <Box size={[r * 2.6, 0.01, 0.012]} position={[dx + x, 0.93, z]} color={C.inkSoft} shadow={false} />
+          <Box size={[0.012, 0.01, r * 2.6]} position={[dx + x, 0.93, z]} color={C.inkSoft} shadow={false} />
         </group>
       ))}
-      {/* chimney hood: canopy 65 cm above the hob, the chimney up to the ceiling */}
-      <Box size={[0.6, 0.05, 0.5]} position={[0, 1.6, -0.05]} material={steel} />
-      <Box size={[0.4, 0.14, 0.3]} position={[0, 1.69, -0.15]} material={steel} />
-      <Box size={[0.26, 0.84, 0.22]} position={[0, 2.18, -0.19]} material={steel} />
+      {wide && (
+        <>
+          {/* wood-strip splashback from the worktop up to the wall cabinets */}
+          <Box size={[L + ext, 0.58, 0.01]} position={[(ext ? -ext : 0) / 2, 1.19, -0.305]} color={splash} shadow={false} />
+          {strips.map((p, i) => (
+            <Box key={i} size={[p.w, 0.064, 0.004]} position={[p.x, p.y, -0.298]} color={tone(splash, p.t)} shadow={false} />
+          ))}
+        </>
+      )}
+      {/* chimney hood: a sloped canopy about 65 cm above the hob, the chimney up to the ceiling */}
+      <group position={[dx, 0, 0]}>
+        <Box size={[0.6, 0.03, 0.48]} position={[0, 1.56, -0.06]} material={steel} />
+        <mesh position={[0, 1.66, -0.13]} geometry={hoodCanopy()} material={steel} castShadow />
+        <Box size={[0.27, 0.86, 0.22]} position={[0, 2.17, -0.19]} material={steel} />
+      </group>
+      {wide && v.opts.style !== 'nouppers' && (
+        <>
+          {/* short wall cabinets either side of the hood: oak carcass, white lift-up front */}
+          {[dx - 0.36 - Math.min(0.62, 0.3 + ext / 2) / 2, dx + 0.36 + 0.29].map((x, i) => {
+            const w = i === 0 ? Math.min(0.62, 0.3 + ext / 2) : 0.58
+            return (
+              <group key={i} position={[x, 1.72, -0.15]}>
+                <Box size={[w, 0.4, 0.32]} color={body} />
+                <Box size={[w - 0.01, 0.39, 0.02]} position={[0, 0, 0.17]} color={front} radius={0.003} />
+                <Box size={[0.2, 0.012, 0.02]} position={[0, -0.16, 0.19]} material={steel} shadow={false} />
+              </group>
+            )
+          })}
+        </>
+      )}
     </group>
   )
+}
+
+/** Hood canopy: a truncated pyramid, 60 x 48 cm below, 28 x 22 cm on top, 20 cm high (built once) */
+let canopyGeo: THREE.BufferGeometry | null = null
+function hoodCanopy() {
+  if (canopyGeo) return canopyGeo
+  const g = new THREE.CylinderGeometry(0.2, 0.42, 0.2, 4, 1)
+  g.rotateY(Math.PI / 4)
+  g.scale(0.72, 1, 0.58)
+  g.computeVertexNormals()
+  canopyGeo = g
+  return g
 }
 
 /**
@@ -567,15 +643,22 @@ export function WallHungToilet() {
   )
 }
 
-/** Round wall-hung basin (Washbasin style 'round'): a white bowl, a short spout from the boxing behind, the trap below. */
+/**
+ * Round wall-hung basin (Washbasin style 'round'): a deep 46 cm drum bowl (bathroom 01, en-suite 01), a mixer tap on its back
+ * rim, a chrome bottle trap below.
+ */
 export function RoundBasin() {
+  const chrome = mat('#d6dade', { roughness: 0.25, metalness: 0.35 })
   return (
     <group>
-      <Cyl r={0.19} rTop={0.21} h={0.15} position={[0, 0.775, 0]} color={C.white} segments={32} />
-      <Cyl r={0.175} h={0.01} position={[0, 0.846, 0]} color="#e2e9ee" segments={32} shadow={false} />
-      <Cyl r={0.05} rTop={0.06} h={0.24} position={[0, 0.58, -0.1]} color={C.white} segments={16} />
-      <Cyl r={0.016} h={0.2} position={[0, 0.93, -0.13]} rotation={[Math.PI / 2, 0, 0]} color={C.steel} segments={12} />
-      <Cyl r={0.012} h={0.1} position={[0, 1.0, -0.2]} color={C.steel} segments={12} />
+      <Cyl r={0.215} rTop={0.23} h={0.2} position={[0, 0.78, 0.02]} color={C.white} segments={40} />
+      <Cyl r={0.19} rTop={0.205} h={0.012} position={[0, 0.876, 0.03]} color="#dfe6ea" segments={40} shadow={false} />
+      <Cyl r={0.025} h={0.006} position={[0, 0.88, 0.05]} material={chrome} segments={16} shadow={false} />
+      <Cyl r={0.022} h={0.14} position={[0, 0.95, -0.17]} material={chrome} segments={14} />
+      <Cyl r={0.012} h={0.12} position={[0, 1.01, -0.12]} rotation={[Math.PI / 2 - 0.2, 0, 0]} material={chrome} segments={10} />
+      <Box size={[0.015, 0.012, 0.08]} position={[0, 1.035, -0.2]} rotation={[0.5, 0, 0]} material={chrome} shadow={false} />
+      <Cyl r={0.03} h={0.12} position={[0, 0.62, 0.0]} material={chrome} segments={14} />
+      <Cyl r={0.015} h={0.2} position={[0, 0.56, -0.1]} rotation={[Math.PI / 2, 0, 0]} material={chrome} segments={10} />
     </group>
   )
 }
@@ -795,32 +878,40 @@ export function OvalCoffeeTable() {
 }
 
 /** Oak dining table (DiningTable style 'oak'): a top with well rounded corners on four tapered, splayed legs. */
+const TABLE_OAK = '#d3ad80'
 export function OakDiningTable() {
   const W = 1.4
   const D = 0.85
   const r = 0.16
+  const mats = mat('#b98a55', { roughness: 0.95 })
   return (
     <group>
-      <Box size={[W - 2 * r, 0.035, D]} position={[0, 0.745, 0]} color={OAK} />
-      <Box size={[W, 0.035, D - 2 * r]} position={[0, 0.745, 0]} color={OAK} />
-      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Cyl key={`${sx}${sz}`} r={r} h={0.035} position={[sx * (W / 2 - r), 0.745, sz * (D / 2 - r)]} color={OAK} segments={20} />))}
-      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Rod key={`l${sx}${sz}`} a={[sx * 0.52, 0.73, sz * 0.27]} b={[sx * 0.6, 0, sz * 0.34]} r={0.022} color={tone(OAK, -0.05)} />))}
-      <Cyl r={0.08} rTop={0.1} h={0.16} position={[0, 0.84, 0]} color={C.white} segments={20} />
-      <Ball r={0.07} position={[0.02, 0.96, 0]} color={C.leaf} flat detail={1} />
+      <Box size={[W - 2 * r, 0.035, D]} position={[0, 0.745, 0]} color={TABLE_OAK} />
+      <Box size={[W, 0.035, D - 2 * r]} position={[0, 0.745, 0]} color={TABLE_OAK} />
+      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Cyl key={`${sx}${sz}`} r={r} h={0.035} position={[sx * (W / 2 - r), 0.745, sz * (D / 2 - r)]} color={TABLE_OAK} segments={20} />))}
+      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Rod key={`l${sx}${sz}`} a={[sx * 0.52, 0.73, sz * 0.27]} b={[sx * 0.6, 0, sz * 0.34]} r={0.022} color={tone(TABLE_OAK, -0.05)} />))}
+      {/* custom.5: two woven placemats (lounge photos), no plant */}
+      {[-0.35, 0.3].map((x, i) => (
+        <Cyl key={x} r={0.17} h={0.008} position={[x, 0.767, i ? 0.12 : -0.14]} material={mats} segments={24} shadow={false} />
+      ))}
     </group>
   )
 }
 
-const backGeo = new THREE.TorusGeometry(0.23, 0.055, 10, 24, Math.PI * 1.25)
-/** Grey bouclé tub armchair on oak legs (Chair style 'boucle'): a padded seat and a rolled back that wraps round to the arms. */
+const backGeo = new THREE.TorusGeometry(0.235, 0.034, 10, 32, Math.PI * 1.52)
+const CHAIR_BOUCLE = '#93918c'
+/**
+ * Grey bouclé dining armchair on oak legs (Chair style 'boucle', lounge photo 08): a thick padded seat, and a tall
+ * upholstered band that wraps from one front corner round the back to the other, resting on the seat at the back.
+ */
 export function BoucleChair() {
-  const fabric = mat(BOUCLE, { roughness: 1 })
+  const fabric = mat(CHAIR_BOUCLE, { roughness: 1 })
   return (
     <group>
-      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Rod key={`${sx}${sz}`} a={[sx * 0.17, 0.4, sz * 0.15]} b={[sx * 0.21, 0, sz * 0.19]} r={0.016} color={OAK} />))}
-      <Box size={[0.5, 0.09, 0.46]} position={[0, 0.45, 0.01]} material={fabric} radius={0.04} />
-      <mesh geometry={backGeo} material={fabric} position={[0, 0.6, 0.0]} rotation={[Math.PI / 2, 0, Math.PI * 1.125]} castShadow />
-      <Box size={[0.4, 0.22, 0.08]} position={[0, 0.62, -0.19]} material={fabric} radius={0.035} />
+      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Rod key={`${sx}${sz}`} a={[sx * 0.16, 0.42, sz * 0.15]} b={[sx * 0.22, 0, sz * 0.21]} r={0.02} color="#d0ab7c" />))}
+      <Box size={[0.5, 0.1, 0.48]} position={[0, 0.46, 0.02]} material={fabric} radius={0.045} />
+      <mesh geometry={backGeo} material={fabric} position={[0, 0.66, 0.02]} rotation={[Math.PI / 2, 0, Math.PI * 0.99]} scale={[1, 1, 2.0]} castShadow />
+      <Box size={[0.34, 0.14, 0.07]} position={[0, 0.56, -0.19]} material={fabric} radius={0.03} />
     </group>
   )
 }
@@ -917,7 +1008,8 @@ function checkTexture(color: string, w: number, d: number) {
   c.width = cw
   c.height = ch
   const g = c.getContext('2d')!
-  const n = Math.max(3, Math.round(w / 0.4))
+  // custom.5: about 27 cm squares (lounge photos: six across the short side)
+  const n = Math.max(3, Math.round(w / 0.27))
   const s = cw / n
   for (let y = 0; y * s < ch; y++)
     for (let x = 0; x < n; x++) {

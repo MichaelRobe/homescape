@@ -33,6 +33,8 @@ export interface Room extends Rect {
   id: string
   name: string
   floor: FloorMaterial
+  /** custom: a color multiplied over the floor texture (a darker oak, grey carpet); optional, no card control yet */
+  floorColor?: string
   /** Linked Home Assistant area (area_id); room temperature and humidity are computed from it */
   areaId?: string | null
   /** Extra rectangular parts (for L, T, U shapes) */
@@ -45,6 +47,12 @@ export interface Room extends Rect {
    * space (geometry.ts > wallOpen). A balcony or terrace side here has no railing.
    */
   open?: string[]
+  /** custom: a balcony or terrace railing with an opaque privacy screen in this color instead of frosted glass */
+  railScreen?: string
+  /** custom: mosaic tiles in this color on every wall of the room (bathrooms) */
+  tiles?: string
+  /** custom: paint on this room's face of a wall, keyed like `open` (a neighbor room id or a side), '*' for every other wall; no card control yet */
+  paint?: Record<string, string>
   /**
    * Half walls (a low divider between a kitchen and a living room): the same keys as `open`; HALF_WALL_H high. A wall
    * listed in both is open.
@@ -375,6 +383,8 @@ export interface Item {
   /** Colors: top (desktop) and body (drawers, legs) */
   top?: string
   body?: string
+  /** custom: door and drawer fronts when they differ from the carcass (kitchen counter, hob unit); no card control yet */
+  front?: string
   /** Aquarium: last feeding time (ISO) */
   fedAt?: string
   /** Shape option: shower cabin square or round (quarter circle) */

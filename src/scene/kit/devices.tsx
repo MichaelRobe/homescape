@@ -567,6 +567,24 @@ export function Console({ v }: P) {
 export function Monitor({ v }: P) {
   // When on, a blurry desktop: editor and browser windows, scrolling lines (kit/screens.ts)
   const screen = useScreen(monitorOn(v), 1, mat(C.screenOff, { roughness: 0.25 }), Math.abs((v.at?.x ?? 0) * 3.1 + (v.at?.z ?? 0) * 1.7))
+  if (v.opts.style === 'ultrawide') {
+    // custom.5: a curved 34 inch ultrawide on a white V stand (lounge photo 05): three panels bent round the viewer
+    const shell = v.opts.body ?? '#e9eaec'
+    return (
+      <group>
+        {[-1, 1].map((s) => (
+          <Box key={s} size={[0.03, 0.015, 0.24]} position={[s * 0.1, 0.008, 0.02]} rotation={[0, s * 0.5, 0]} color={shell} />
+        ))}
+        <Box size={[0.05, 0.3, 0.03]} position={[0, 0.16, -0.06]} color={shell} />
+        {[-1, 0, 1].map((i) => (
+          <group key={i} position={[i * 0.27, 0.34, -0.03 + Math.abs(i) * 0.035]} rotation={[0, -i * 0.26, 0]}>
+            <Box size={[0.28, 0.36, 0.025]} color={shell} />
+            <Box size={[0.27, 0.34, 0.006]} position={[0, 0.005, 0.014]} material={screen} shadow={false} />
+          </group>
+        ))}
+      </group>
+    )
+  }
   return (
     <group>
       <Box size={[0.22, 0.02, 0.16]} position={[0, 0.01, 0]} color={C.ink} />
@@ -594,6 +612,25 @@ export function AcUnit({ v }: P) {
 export function Radiator({ v }: P) {
   const heating = v.on && (v.attrs.hvac_action === 'heating' || v.domain === 'switch' || v.attrs.hvac_action == null)
   const fins = useLitMaterial(C.white, heating, C.heat, 0.5, 0.6)
+  if (v.opts.style === 'cover') {
+    // custom.5: a white radiator cover (hall photo 04): an Item.len long cabinet 85 cm high with a slatted front and a top shelf
+    const L = v.opts.len ?? 1.2
+    const n = Math.max(6, Math.round((L - 0.12) / 0.045))
+    return (
+      <group>
+        <Box size={[L + 0.04, 0.025, 0.24]} position={[0, 0.86, 0.04]} color={C.white} />
+        {[-1, 1].map((s) => (
+          <Box key={s} size={[0.04, 0.85, 0.2]} position={[s * (L / 2 - 0.02), 0.425, 0.03]} color={C.white} />
+        ))}
+        <Box size={[L - 0.08, 0.08, 0.02]} position={[0, 0.04, 0.12]} color={C.white} />
+        <Box size={[L - 0.08, 0.06, 0.02]} position={[0, 0.8, 0.12]} color={C.white} />
+        {Array.from({ length: n }, (_, i) => (
+          <Box key={i} size={[0.018, 0.69, 0.015]} position={[-(L - 0.12) / 2 + ((i + 0.5) * (L - 0.12)) / n, 0.425, 0.12]} material={fins} shadow={false} />
+        ))}
+        <Box size={[L - 0.1, 0.6, 0.06]} position={[0, 0.42, -0.04]} color="#e8e9ec" />
+      </group>
+    )
+  }
   return (
     <group>
       {Array.from({ length: 8 }, (_, i) => (
@@ -1571,10 +1608,36 @@ function HingedDoor({ v }: P) {
         <Box size={[1.08, 0.08, 0.24]} position={[0, 2.19, EDGE_Z]} color={C.white} />
         <Mirror x={v.hingeRight} z={v.swingOut}>
           <group ref={leaf} position={[-0.46, 0, -0.12]}>
-            {/* custom.3: a leaf color from the plan (Item.body, e.g. oak veneer); no card control yet */}
-            <Box size={[0.92, 2.12, 0.045]} position={[0.46, 1.06, 0]} color={v.opts.body ?? C.brand} radius={0.015} />
-            <Box size={[0.66, 0.78, 0.01]} position={[0.46, 1.5, 0.026]} color={v.opts.body ? tone(v.opts.body, -0.06) : C.brandDark} shadow={false} />
-            <Ball r={0.035} position={[0.82, 1.02, 0.05]} color={lockColor} />
+            {v.opts.style === 'glazed' ? (
+              /* custom.5: a glazed door (balcony): a white uPVC frame around one glass pane */
+              <>
+                <Box size={[0.1, 2.12, 0.06]} position={[0.05, 1.06, 0]} color={v.opts.body ?? C.white} />
+                <Box size={[0.1, 2.12, 0.06]} position={[0.87, 1.06, 0]} color={v.opts.body ?? C.white} />
+                <Box size={[0.72, 0.1, 0.06]} position={[0.46, 2.07, 0]} color={v.opts.body ?? C.white} />
+                <Box size={[0.72, 0.14, 0.06]} position={[0.46, 0.07, 0]} color={v.opts.body ?? C.white} />
+                <Box size={[0.72, 1.88, 0.012]} position={[0.46, 1.08, 0]} material={mat('#cfe2ee', { opacity: 0.28, roughness: 0.08 })} shadow={false} />
+                <Box size={[0.02, 0.16, 0.03]} position={[0.84, 1.02, 0.045]} color="#c9ccd2" shadow={false} />
+              </>
+            ) : (
+              <>
+                {/* custom.3: a leaf color from the plan (Item.body, e.g. oak veneer); no card control yet */}
+                <Box size={[0.92, 2.12, 0.045]} position={[0.46, 1.06, 0]} color={v.opts.body ?? C.brand} radius={0.015} />
+                <Box size={[0.66, 0.78, 0.01]} position={[0.46, 1.5, 0.026]} color={v.opts.body ? tone(v.opts.body, -0.06) : C.brandDark} shadow={false} />
+              </>
+            )}
+            {v.opts.style === 'glazed' ? null : !lock && v.opts.body ? (
+              /* custom.5: a steel lever handle on both faces when no lock is bound */
+              <>
+                {[1, -1].map((f) => (
+                  <group key={f} position={[0.82, 1.02, f * 0.04]}>
+                    <Cyl r={0.026} h={0.012} rotation={[Math.PI / 2, 0, 0]} color="#c9ccd2" shadow={false} />
+                    <Box size={[0.13, 0.018, 0.018]} position={[-0.055, 0, f * 0.035]} color="#c9ccd2" radius={0.006} shadow={false} />
+                  </group>
+                ))}
+              </>
+            ) : (
+              <Ball r={0.035} position={[0.82, 1.02, 0.05]} color={lockColor} />
+            )}
           </group>
         </Mirror>
       </group>
@@ -1691,8 +1754,10 @@ function Shade({ v, W, B, T, yoff }: P & { W: number; B: number; T: number; yoff
     (f) => {
       if (type === 'curtain') {
         // Closed, the two panels meet in the middle; open, they gather at the sides (attached to the rod ends).
-        const ow = 0.12 + 0.035 * W
-        const w = ow + (1 - f) * (W / 2 + 0.12 - ow)
+        // custom.5: a single outer panel (style outerLeft / outerRight) gathers wider, and closes across the whole pane
+        const single = v.opts.style === 'outerLeft' || v.opts.style === 'outerRight'
+        const ow = single ? 0.3 : 0.12 + 0.035 * W
+        const w = ow + (1 - f) * ((single ? W : W / 2) + 0.12 - ow)
         if (left.current) {
           left.current.scale.x = w
           left.current.position.x = -anchor + w / 2
@@ -1748,15 +1813,24 @@ function Shade({ v, W, B, T, yoff }: P & { W: number; B: number; T: number; yoff
     const bottom = Math.max(B - 0.23, 0.02 - yoff)
     const ph = top - bottom
     const cy = (top + bottom) / 2
+    // custom.5: style 'outerLeft' / 'outerRight' (one side of a glazed unit with a door between, balcony photos): one
+    // panel at the outer end, and a dark metal rod running on over half a door towards the other side
+    const outer = v.opts.style === 'outerLeft' ? -1 : v.opts.style === 'outerRight' ? 1 : 0
+    const rodL = outer ? W + 0.25 + 0.56 : W + 0.5
+    const rodX = outer ? outer * (0.25 - 0.56) / 2 : 0
     return (
       <group>
-        <Box size={[W + 0.5, 0.03, 0.03]} position={[0, T + 0.1, 0.02]} color={C.kraftDark} shadow={false} />
-        <group ref={left} position={[-anchor + 0.3, cy, 0]}>
-          <CurtainPanel fabric={fabric} fold={fold} h={ph} />
-        </group>
-        <group ref={right} position={[anchor - 0.3, cy, 0]}>
-          <CurtainPanel fabric={fabric} fold={fold} h={ph} />
-        </group>
+        <Box size={[rodL, 0.025, 0.025]} position={[rodX, T + 0.1, 0.02]} color={outer ? '#3b3e44' : C.kraftDark} shadow={false} />
+        {outer !== 1 && (
+          <group ref={left} position={[-anchor + 0.3, cy, 0]}>
+            <CurtainPanel fabric={fabric} fold={fold} h={ph} />
+          </group>
+        )}
+        {outer !== -1 && (
+          <group ref={right} position={[anchor - 0.3, cy, 0]}>
+            <CurtainPanel fabric={fabric} fold={fold} h={ph} />
+          </group>
+        )}
       </group>
     )
   }

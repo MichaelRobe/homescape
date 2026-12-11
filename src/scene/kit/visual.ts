@@ -50,6 +50,8 @@ export interface ItemOpts {
   drawers?: 'none' | 'left' | 'right' | 'both'
   top?: string
   body?: string
+  /** custom: door and drawer front color where it differs from the carcass (Item.front) */
+  front?: string
   fedAt?: string
   shape?: 'square' | 'round'
   variant?: string
