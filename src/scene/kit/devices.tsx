@@ -14,7 +14,8 @@ import { useView } from '../camera'
 import { doorKey, useDoorTraffic } from '../doorTraffic'
 import { markShadows } from '../frame'
 import { Airflow, Glow, Mist, MusicNotes, Ripple, Spin, StripGlow, useAmbient, useEased, useLitMaterial, Wash } from './effects'
-import { C } from './palette'
+import { C, tone } from './palette'
+import { DrumPendant, StarPendant } from './custom'
 import { bandGlowTexture, glowTexture, siriTexture, softRectTexture, woodGrainTexture } from './textures'
 import { Ball, Box, Cyl, mat } from './primitives'
 import { gainOf, monitorOn, type Visual } from './visual'
@@ -33,6 +34,12 @@ const DIM = '#9aa0b8'
 /* ---------- lights ---------- */
 
 export function Pendant({ v }: P) {
+  if (v.opts.style === 'drum') return <DrumPendant v={v} />
+  if (v.opts.style === 'star') return <StarPendant v={v} />
+  return <PendantBase v={v} />
+}
+
+function PendantBase({ v }: P) {
   const bulb = useLitMaterial(C.offWhite, v.on, v.color, v.level)
   return (
     <group>
@@ -1564,8 +1571,9 @@ function HingedDoor({ v }: P) {
         <Box size={[1.08, 0.08, 0.24]} position={[0, 2.19, EDGE_Z]} color={C.white} />
         <Mirror x={v.hingeRight} z={v.swingOut}>
           <group ref={leaf} position={[-0.46, 0, -0.12]}>
-            <Box size={[0.92, 2.12, 0.045]} position={[0.46, 1.06, 0]} color={C.brand} radius={0.015} />
-            <Box size={[0.66, 0.78, 0.01]} position={[0.46, 1.5, 0.026]} color={C.brandDark} shadow={false} />
+            {/* custom.3: a leaf color from the plan (Item.body, e.g. oak veneer); no card control yet */}
+            <Box size={[0.92, 2.12, 0.045]} position={[0.46, 1.06, 0]} color={v.opts.body ?? C.brand} radius={0.015} />
+            <Box size={[0.66, 0.78, 0.01]} position={[0.46, 1.5, 0.026]} color={v.opts.body ? tone(v.opts.body, -0.06) : C.brandDark} shadow={false} />
             <Ball r={0.035} position={[0.82, 1.02, 0.05]} color={lockColor} />
           </group>
         </Mirror>

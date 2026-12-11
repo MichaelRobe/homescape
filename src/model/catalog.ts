@@ -337,6 +337,15 @@ export const CATALOG: Record<ItemKind, KindMeta> = {
   netCabinet: { label: t('Network cabinet'), group: 'furniture', domains: ['switch', 'sensor', 'binary_sensor'], size: [1.02, 0.31], labelY: 1.1, wall: true },
   ladderShelf: { label: t('Ladder shelf'), group: 'furniture', domains: [], size: [0.6, 0.38], labelY: 2.1, wall: true },
   arcLamp: { label: t('Arc floor lamp'), group: 'light', domains: LIGHTISH, size: [0.95, 0.42], labelY: 2 },
+  // custom.3: drawn from the photos of the flat (kit/custom.tsx)
+  donutLamp: { label: t('Donut lamp'), group: 'light', domains: LIGHTISH, size: [0.31, 0.31], labelY: 0.4 },
+  builtIn: { label: t('Built-in cupboard'), group: 'furniture', domains: [], size: [1.5, 0.6], labelY: 2.7, wall: true },
+  hobUnit: { label: t('Hob with hood'), group: 'appliance', domains: [], size: [0.62, 0.62], labelY: 1.2, wall: true },
+  cisternLedge: { label: t('Cistern ledge'), group: 'bath', domains: [], size: [1.6, 0.24], labelY: 1.9, wall: true },
+  moonChair: { label: t('Moon chair'), group: 'outdoor', domains: [], size: [0.86, 0.8], labelY: 1.1 },
+  bistroTable: { label: t('Bistro table'), group: 'outdoor', domains: [], size: [0.6, 0.6], labelY: 0.95 },
+  presents: { label: t('Presents'), group: 'decor', domains: [], size: [0.6, 0.6], labelY: 0.5 },
+  cubeShelf: { label: t('Cube shelf'), group: 'furniture', domains: [], size: [1.1, 0.39], labelY: 0.8, wall: true },
   // Yoga mat, walked on like a rug; rolled out or rolled up
   yogaMat: { label: t('Yoga mat'), group: 'furniture', domains: [], size: [0.61, 1.83], labelY: 0.2 },
   // Upright or digital piano against a wall
@@ -423,7 +432,7 @@ export const BODY_COLORS: [string, string][] = [
 ]
 
 /** Custom (fork): item kinds ported from the Home 3D model (kit/custom.tsx); not in upstream's sample home (tools/demo-check.mjs) */
-export const CUSTOM_KINDS: ItemKind[] = ['pullUpTower', 'dumbbells', 'footstool', 'bedBench', 'sideboard', 'drawerChest', 'consoleTable', 'netCabinet', 'ladderShelf', 'arcLamp']
+export const CUSTOM_KINDS: ItemKind[] = ['pullUpTower', 'dumbbells', 'footstool', 'bedBench', 'sideboard', 'drawerChest', 'consoleTable', 'netCabinet', 'ladderShelf', 'arcLamp', 'donutLamp', 'builtIn', 'hobUnit', 'cisternLedge', 'moonChair', 'bistroTable', 'presents', 'cubeShelf']
 
 /** Custom (fork): upholstery colors of the sofa, bed, footstool and bench. */
 export const FABRIC_COLORS: [string, string][] = [
@@ -573,6 +582,11 @@ export const OPTIONS: Partial<
       ['lLeft', t('L (left corner)')],
       ['lRight', t('L (right corner)')],
     ],
+    styleLabel: t('Wall cabinets'),
+    styles: [
+      ['classic', t('With wall cabinets')],
+      ['base', t('Base units only')],
+    ],
     led: [
       ['none', t('None')],
       ['under', t('Under wall cabinets')],
@@ -652,6 +666,54 @@ export const OPTIONS: Partial<
   },
   ladderShelf: { body: t('Wood color'), bodyList: WOOD_COLORS, bodyDef: '#d9a86c' },
   arcLamp: { body: t('Shade color'), bodyList: [[t('Terracotta'), '#ff8a7a'], [t('White'), '#f3f4fb'], [t('Black'), '#2a2c33'], [t('Sage'), '#a6bc9d']], bodyDef: '#ff8a7a' },
+  // custom.3
+  donutLamp: { body: t('Glass color'), bodyList: [[t('White'), '#f4efe6'], [t('Orange'), '#f08a3c']], bodyDef: '#f4efe6' },
+  builtIn: {
+    variantLabel: t('Doors'),
+    variants: [
+      ['sliding', t('Frosted sliding doors')],
+      ['door', t('One door')],
+      ['double', t('Double door')],
+    ],
+    variantDef: 'sliding',
+    body: t('Door color'),
+    bodyList: [[t('Veneer'), '#c98a52'], ...WOOD_COLORS],
+    bodyDef: '#c98a52',
+    note: t('It fills a recess from floor to ceiling: set its width and depth below. The door color is for the hinged doors.'),
+  },
+  hobUnit: { body: t('Drawer color'), bodyList: [[t('White'), '#ffffff'], ...WOOD_COLORS], bodyDef: '#ffffff', top: t('Worktop color'), topList: [[t('Walnut'), '#6b4630'], ...TOP_COLORS], topDef: '#6b4630' },
+  cisternLedge: {
+    variantLabel: t('Mirror'),
+    variants: [
+      ['mirror', t('Full width')],
+      ['plain', t('None')],
+    ],
+    variantDef: 'mirror',
+    body: t('Tile color'),
+    bodyList: [[t('Gray mosaic'), '#a9adb3'], [t('Beige mosaic'), '#cdbfa8'], [t('White'), '#f3f4fb']],
+    bodyDef: '#a9adb3',
+  },
+  moonChair: { body: t('Cushion color'), bodyList: FABRIC_COLORS, bodyDef: '#efebe3' },
+  bistroTable: { body: t('Color'), bodyList: [[t('White'), '#ffffff'], [t('Black'), '#2a2c33'], [t('Sage'), '#a6bc9d']], bodyDef: '#ffffff' },
+  cubeShelf: { body: t('Color'), bodyList: [[t('White'), '#ffffff'], ...WOOD_COLORS], bodyDef: '#ffffff' },
+  coffeeTable: { styleLabel: t('Style'), styles: [['classic', t('Classic')], ['oval', t('Pebble oak')]] },
+  diningTable: { styleLabel: t('Style'), styles: [['classic', t('Classic')], ['oak', t('Rounded oak')]] },
+  chair: { styleLabel: t('Style'), styles: [['classic', t('Classic')], ['boucle', t('Bouclé armchair')]] },
+  toilet: { styleLabel: t('Style'), styles: [['classic', t('Classic')], ['wallHung', t('Wall-hung')]] },
+  washbasin: { styleLabel: t('Style'), styles: [['classic', t('Classic')], ['round', t('Round bowl')]] },
+  nightstand: { styleLabel: t('Style'), styles: [['classic', t('Classic')], ['rattan', t('Dark wood and rattan')]] },
+  pendant: { styleLabel: t('Style'), styles: [['classic', t('Classic')], ['drum', t('Drum shade')], ['star', t('Paper star')]] },
+  presents: { styleLabel: t('Style'), styles: [['pile', t('Pile')], ['single', t('One big box')]] },
+  plant: {
+    styleLabel: t('Style'),
+    styles: [
+      ['classic', t('Classic')],
+      ['bird', t('Bird of paradise')],
+      ['calathea', t('Calathea on a stand')],
+    ],
+    body: t('Pot color'),
+    bodyList: [[t('White'), '#f3f1ec'], [t('Mint'), '#a8d8c4'], [t('Terracotta'), '#e98b6d']],
+  },
   bed: {
     // Single, double or king size: the width (Item.len); from 1.3 m two people sleep in it (people.ts)
     variantLabel: t('Size'),
@@ -666,6 +728,7 @@ export const OPTIONS: Partial<
     styles: [
       ['classic', t('Classic')],
       ['upholstered', t('Upholstered')],
+      ['slatted', t('Slatted pine')],
     ],
     body: t('Frame color'),
     bodyList: [...FABRIC_COLORS, ...WOOD_COLORS],
@@ -754,6 +817,11 @@ export const OPTIONS: Partial<
   },
   mirror: { variantLabel: t('Type'), variants: [['tall', t('Full-length mirror')], ['small', t('Small round')]], body: t('Frame color') },
   rug: {
+    styleLabel: t('Pattern'),
+    styles: [
+      ['classic', t('Plain')],
+      ['check', t('Shaggy check')],
+    ],
     variantLabel: t('Shape'),
     variants: RUG_SHAPES,
     variantDef: 'rect',
@@ -797,7 +865,7 @@ export const OPTIONS: Partial<
     body: t('Cabinet color'),
     note: t('Its doors open like the kitchen cabinets and things can go on its shelves. Bind the oven to see the oven column glow while it is on.'),
   },
-  desk: { top: t('Top color'), body: t('Leg and drawer color'), drawers: true },
+  desk: { top: t('Top color'), body: t('Leg and drawer color'), drawers: true, styleLabel: t('Style'), styles: [['classic', t('Classic')], ['sitStand', t('Sit-stand')]] },
   gamingChair: { body: t('Seat color'), bodyDef: '#1f2440', top: t('Stripe color'), topList: ACCENT_COLORS, topDef: '#e2564b' },
   tvUnit: { top: t('Door color'), body: t('Body color') },
   drawerUnit: { top: t('Top color'), body: t('Body color') },
@@ -847,6 +915,7 @@ export const OPTIONS: Partial<
     variants: [
       ['classic', t('Classic')],
       ['globe', t('Globe')],
+      ['mushroom', t('Mushroom')],
     ],
     variantDef: 'classic',
     top: t('Shade color'),
@@ -1088,6 +1157,7 @@ export const OPTIONS: Partial<
     variants: [
       ['pot', t('In a pot')],
       ['ground', t('Planted')],
+      ['basket', t('Wicker skirt')],
     ],
     variantDef: 'pot',
     note: t('Bind the smart plug (switch) or light that powers the tree: the lights twinkle and the star glows while it is on. Set its height below; indoors it must fit under the ceiling, outdoors it can grow up to 5 m.'),
@@ -1192,6 +1262,9 @@ export const OPTIONS: Partial<
 /** Kinds with adjustable length: length (local x) limits (m); the card shows label when given */
 export const RESIZABLE: Partial<Record<ItemKind, { min: number; max: number; label?: string; def?: number }>> = {
   desk: { min: 0.8, max: 2.6 },
+  builtIn: { min: 0.5, max: 4, label: t('Width') },
+  cisternLedge: { min: 0.6, max: 3, label: t('Width') },
+  cubeShelf: { min: 0.4, max: 1.5, label: t('Width') },
   kitchenCounter: { min: 0.6, max: 4, label: t('Counter length') },
   kitchenIsland: { min: 1.2, max: 3.6, label: t('Island length') },
   tvUnit: { min: 0.8, max: 3.2, label: t('Unit length') },
@@ -1293,6 +1366,7 @@ export const doorWidth = (it: { kind: ItemKind; variant?: string; len?: number }
 /** Second size (Item.len2): the arm of an L counter (L shapes only), the height of a window */
 export const RESIZABLE2: Partial<Record<ItemKind, { min: number; max: number; label: string; def: number; onlyL?: boolean }>> = {
   kitchenCounter: { min: 1.2, max: 4, label: t('L arm length (from the corner)'), def: 1.8, onlyL: true },
+  builtIn: { min: 0.3, max: 1.2, label: t('Depth'), def: 0.6 },
   sofa: { min: 1.5, max: 3.2, label: t('L arm length (from the corner)'), def: 2, onlyL: true },
   window: { min: 0.5, max: 2.3, label: t('Window height'), def: 1.2 },
   rug: { min: 0.5, max: 5, label: t('Rug length'), def: 1.8 },
@@ -1358,7 +1432,7 @@ export function sizeOf(kind: ItemKind, len?: number, len2?: number): [number, nu
   // A garden light's len is its height: its footprint is its width (len2), square
   if (kind === 'gardenLight') return [len2 ?? w, len2 ?? d]
   // The second size only for kinds that use it as depth (ceiling strip, rug); the L arm of a counter is computed separately.
-  if (kind === 'ceilingStrip' || kind === 'rug' || kind === 'doormat' || kind === 'pool' || kind === 'kitchenIsland' || kind === 'stairs') return [len ?? w, len2 ?? d]
+  if (kind === 'builtIn' || kind === 'ceilingStrip' || kind === 'rug' || kind === 'doormat' || kind === 'pool' || kind === 'kitchenIsland' || kind === 'stairs') return [len ?? w, len2 ?? d]
   // A garage door: its opening and the frame
   if (kind === 'garageDoor') return [(len ?? GARAGE_DOOR.def) + 0.2, d]
   // A ceiling fan is round: the blade span in both directions
@@ -1384,7 +1458,7 @@ export const consoleModel = (variant?: string) => ({ brand: variant?.startsWith(
 /** Beam angle of a downlight (degrees, full cone): limits of the card slider and the default (Item.beam). */
 export const BEAM = { min: 20, max: 150, def: 90 }
 
-export const LIGHT_KINDS: ItemKind[] = ['pendant', 'floorLamp', 'deskLamp', 'wallLight', 'ledStrip', 'mirrorLight', 'downlight', 'ceilingStrip', 'ceilingLight', 'trackLight', 'tableLamp', 'gardenLight', 'stringLights', 'streetLamp', 'utilityLight', 'arcLamp']
+export const LIGHT_KINDS: ItemKind[] = ['pendant', 'floorLamp', 'deskLamp', 'wallLight', 'ledStrip', 'mirrorLight', 'downlight', 'ceilingStrip', 'ceilingLight', 'trackLight', 'tableLamp', 'gardenLight', 'stringLights', 'streetLamp', 'utilityLight', 'arcLamp', 'donutLamp']
 
 export function isLightKind(kind: ItemKind) {
   return LIGHT_KINDS.includes(kind)

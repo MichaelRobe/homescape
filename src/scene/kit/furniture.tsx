@@ -1,4 +1,4 @@
-import { BoxySofa, UpholsteredBed } from './custom'
+import { BoucleChair, BoxySofa, CheckRug, OakDiningTable, OvalCoffeeTable, RattanNightstand, RoundBasin, SitStandDesk, SlattedBed, UpholsteredBed, WallHungToilet, BirdOfParadise, CalatheaOnStand } from './custom'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
@@ -161,6 +161,9 @@ export function Sofa({ v }: { v: Visual }) {
   // Custom (fork): upholstery color (Item.body) and the boxy modular style (kit/custom.tsx); the sectional keeps its shape
   const body = v.opts.body ?? C.brand
   const cushion = v.opts.body ? tone(v.opts.body, 0.1) : C.brandLight
+  // custom.3: a boxy sofa's L variant is a chaise on that side
+  if (v.opts.style === 'boxy' && isSectional(v.opts.variant))
+    return <BoxySofa W={W} body={v.opts.body ?? '#d6cdbd'} chaise={{ side: v.opts.variant === 'lRight' ? 1 : -1, len2: v.opts.len2 ?? 1.6 }} />
   if (isSectional(v.opts.variant)) return <Sectional W={W} variant={v.opts.variant!} len2={v.opts.len2} body={body} cushion={cushion} />
   if (v.opts.style === 'boxy') return <BoxySofa W={W} body={v.opts.body ?? '#d6cdbd'} />
   const n = W >= 2 ? 3 : 2
@@ -241,7 +244,8 @@ export function Armchair() {
   )
 }
 
-export function CoffeeTable() {
+export function CoffeeTable({ v }: { v: Visual }) {
+  if (v.opts.style === 'oval') return <OvalCoffeeTable />
   return (
     <group>
       <Box size={[1.1, 0.07, 0.6]} position={[0, 0.4, 0]} color={C.kraft} radius={0.03} />
@@ -320,6 +324,11 @@ function rugGeometry(shape: string) {
  * at the size's aspect ratio.
  */
 export function Rug({ v }: { v: Visual }) {
+  if (v.opts.style === 'check') return <CheckRug v={v} />
+  return <RugBase v={v} />
+}
+
+function RugBase({ v }: { v: Visual }) {
   const shape = v.opts.variant ?? 'rect'
   const w = v.opts.len ?? CATALOG.rug.size[0]
   const d = v.opts.len2 ?? CATALOG.rug.size[1]
@@ -452,11 +461,14 @@ export function Bed({ v }: { v: Visual }) {
   const pillows = W >= 1.3 ? [-(W / 4 - 0.025), W / 4 - 0.025] : [0]
   // Custom (fork): frame color (Item.body) and the upholstered style (kit/custom.tsx); the headboard light stays the same
   const upholstered = v.opts.style === 'upholstered'
+  const slatted = v.opts.style === 'slatted'
   const frame = v.opts.body ?? C.kraft
   return (
     <group>
       {upholstered ? (
         <UpholsteredBed W={W} body={v.opts.body ?? '#8d9099'} />
+      ) : slatted ? (
+        <SlattedBed W={W} body={v.opts.body ?? '#e3c28e'} />
       ) : (
         <>
           <Box size={[W, 0.3, 2.05]} position={[0, 0.2, 0]} color={frame} radius={0.04} />
@@ -497,6 +509,7 @@ export function Bed({ v }: { v: Visual }) {
 }
 
 export function Nightstand({ v }: { v: Visual }) {
+  if (v.opts.style === 'rattan') return <RattanNightstand />
   // Open compartment below, drawer on top (model/containers.ts: 0 lower compartment, 1 drawer)
   return (
     <group>
@@ -712,6 +725,7 @@ export function Desk({ v }: { v: Visual }) {
   const drawerColor = v.opts.body ?? C.white
   const dr = v.opts.drawers ?? 'none'
   const PED = 0.42
+  if (v.opts.style === 'sitStand') return <SitStandDesk L={L} top={top} frame={legs} />
   return (
     <group>
       <Box size={[L, 0.05, D]} position={[0, 0.725, 0]} color={top} radius={0.02} />
@@ -737,7 +751,8 @@ export function DrawerUnit({ v }: { v: Visual }) {
   )
 }
 
-export function Chair() {
+export function Chair({ v }: { v: Visual }) {
+  if (v.opts.style === 'boucle') return <BoucleChair />
   return (
     <group>
       {legs4(0.44, 0.44, 0.44, C.ink, 0.022)}
@@ -747,7 +762,8 @@ export function Chair() {
   )
 }
 
-export function DiningTable() {
+export function DiningTable({ v }: { v: Visual }) {
+  if (v.opts.style === 'oak') return <OakDiningTable />
   return (
     <group>
       <Box size={[1.4, 0.06, 0.85]} position={[0, 0.75, 0]} color={C.white} radius={0.03} />
@@ -838,7 +854,8 @@ export function KitchenCounter({ v }: { v: Visual }) {
   return (
     <group>
       {/* Away from a wall (an island, Visual.free) there is nothing to hang wall cabinets on */}
-      <CounterRun len={L} {...run} sinkAt={v.opts.sinkAt} uppers={!v.free} />
+      {/* custom.3: style 'base' has no wall cabinets (a run under a window) */}
+      <CounterRun len={L} {...run} sinkAt={v.opts.sinkAt} uppers={!v.free && v.opts.style !== 'base'} />
       {isL && (
         // Run along the side wall: starts after the corner square, its front faces into the room (towards the opposite corner).
         <group position={[sx * (L / 2 - D / 2), 0, D / 2 + (leg - D) / 2]} rotation-y={sx > 0 ? -Math.PI / 2 : Math.PI / 2}>
@@ -1030,7 +1047,8 @@ export function Bathtub() {
   )
 }
 
-export function Toilet() {
+export function Toilet({ v }: { v: Visual }) {
+  if (v.opts.style === 'wallHung') return <WallHungToilet />
   return (
     <group>
       <Box size={[0.38, 0.36, 0.16]} position={[0, 0.55, -0.24]} color={C.white} radius={0.04} />
@@ -1040,7 +1058,8 @@ export function Toilet() {
   )
 }
 
-export function Washbasin() {
+export function Washbasin({ v }: { v: Visual }) {
+  if (v.opts.style === 'round') return <RoundBasin />
   return (
     <group>
       <Box size={[0.6, 0.5, 0.42]} position={[0, 0.55, 0]} color={C.white} radius={0.03} />
@@ -1099,7 +1118,10 @@ export function Bookshelf() {
   )
 }
 
-export function Plant() {
+export function Plant({ v }: { v: Visual }) {
+  // custom.3: the bird of paradise and the calathea on its stand (kit/custom.tsx), pot color Item.body
+  if (v.opts.style === 'bird') return <BirdOfParadise pot={v.opts.body ?? '#f3f1ec'} />
+  if (v.opts.style === 'calathea') return <CalatheaOnStand pot={v.opts.body ?? '#a8d8c4'} />
   return (
     <group>
       <Cyl r={0.2} rTop={0.24} h={0.42} position={[0, 0.21, 0]} color={C.terracotta} />

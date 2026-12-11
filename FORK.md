@@ -30,7 +30,18 @@ release as below with the new upstream version in the tag.
   `classic` | `upholstered`. They stay the `sofa` and `bed` kinds on purpose, so people and pets keep using them; the
   drawing is in `scene/kit/furniture.tsx` (Sofa, Bed) with the new bodies in `custom.tsx`. Sofa and bed also take
   `Item.body` now (upholstery, frame).
-- `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds.
+- **custom.3 kinds** (also in `custom.tsx`, wired the same way): `donutLamp` (lit, `roomLights.ts` SPEC), `builtIn`
+  (floor-to-ceiling cupboard: frosted sliding doors, one or two veneer doors; width and depth sliders), `hobUnit`
+  (drawers, gas hob, chimney hood), `cisternLedge` (boxed cistern with shelf and mirror), `moonChair`, `bistroTable`,
+  `presents`, `cubeShelf`.
+- **More styles**, hooked in at the top of the upstream components with an early return (components that use hooks
+  were split into a wrapper and a `...Base`, so switching style remounts cleanly): coffee table `oval` (pebble oak),
+  dining table `oak`, chair `boucle`, toilet `wallHung`, washbasin `round`, nightstand `rattan`, pendant `drum` | `star`
+  (paper star), plant `bird` | `calathea`, desk `sitStand`, rug `check`, bed `slatted`, kitchen counter `base` (no wall
+  cabinets), presents `pile` | `single`; table lamp variant `mushroom`, Christmas tree variant `basket` (wicker skirt,
+  star topper). A door takes a leaf color from `Item.body` (plan only, no card control).
+- `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
+  `D:/homelab/home3d/photos` (private, not in this repo).
 
 The plan format and storage keys are unchanged, so a plan saved by upstream opens here and the other way around (until
 custom item kinds are added: upstream cannot draw those).

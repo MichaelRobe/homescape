@@ -7,6 +7,7 @@ import { WALL_H } from '@/model/geometry'
 import { markShadows } from '../frame'
 import { Airflow, Glow, Mist, MusicNotes, Ripple, Spin, useAmbient, useLitMaterial } from './effects'
 import { C } from './palette'
+import { MushroomLamp } from './custom'
 import { Ball, Box, Cyl, mat, rng } from './primitives'
 import { glowTexture, keyboardTexture } from './textures'
 import type { Visual } from './visual'
@@ -266,6 +267,11 @@ export function TrackLight({ v }: P) {
  * Body color Item.body, shade / globe color Item.top.
  */
 export function TableLamp({ v }: P) {
+  if (v.opts.variant === 'mushroom') return <MushroomLamp v={v} />
+  return <TableLampBase v={v} />
+}
+
+function TableLampBase({ v }: P) {
   const globe = v.opts.variant === 'globe'
   const body = bodyOf(v, globe ? '#c9a46a' : '#e8dcc8')
   const shade = useLitMaterial(v.opts.top ?? (globe ? '#f6f4ef' : '#f3ead8'), v.on, v.color, v.level, globe ? 1.4 : 0.9)

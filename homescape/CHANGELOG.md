@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0-custom.3
+
+- **New items:** donut table lamp (Lights; lies flat, glows in its light's color), built-in cupboard (frosted sliding
+  doors, or one or two veneer doors, floor to ceiling, width and depth on the card), hob unit with drawers, gas hob and
+  chimney hood, boxed cistern ledge with shelf and mirror, moon chair, bistro table, presents, cube shelf.
+- **More styles on the card:** pebble oak coffee table, rounded oak dining table, bouclé dining armchair, wall-hung toilet,
+  round basin, dark wood and rattan nightstand, drum and paper star pendants, bird of paradise and calathea plants,
+  sit-stand desk, shaggy checked rug, slatted pine bed, mushroom table lamp, kitchen counter without wall cabinets, a
+  single big present, and a Christmas tree in a wicker skirt with a star on top.
+- Sideboard redrawn (four doors with an open oak cubby), boxy sofa can have a chaise end, the arc lamp base is navy, and
+  a door can take a leaf color from the plan.
+
 ## 0.5.0-custom.2
 
 - **Furniture from the Home 3D model**, redrawn in Homescape's style: pull-up tower and dumbbells (Furniture), footstool,

@@ -14,6 +14,7 @@ import { Ball, Box, Cyl, mat } from './primitives'
 import { Flames } from './smart'
 import { artTexture } from './textures'
 import type { Visual } from './visual'
+import { starGeometry } from './custom'
 
 /*
  * Household items: lights, climate, media, security, sensors, smart devices, kitchen, bath, furniture, decor, pets, garden,
@@ -1494,6 +1495,7 @@ export function ChristmasTree({ v }: P) {
   const bulbs = useRef<THREE.Group>(null)
   const k = treeScale(v.opts.len)
   const planted = v.opts.variant === 'ground'
+  const basket = v.opts.variant === 'basket'
   const list = useMemo(() => treeBulbs(k > 1.4 ? 40 : 22), [k])
   useAmbient(v.on, true)
   useFrame(({ clock }) => {
@@ -1508,6 +1510,13 @@ export function ChristmasTree({ v }: P) {
         <>
           <Cyl r={0.34} rTop={0.3} h={0.03} position={[0, 0.015, 0]} color="#4a3a2c" segments={20} />
           <Cyl r={0.05} h={0.36} position={[0, 0.2, 0]} color="#6b4a34" segments={10} />
+        </>
+      ) : basket ? (
+        <>
+          {/* custom.3: a wicker tree skirt (photos: lounge 11) */}
+          <Cyl r={0.36} rTop={0.3} h={0.24} position={[0, 0.12, 0]} color="#b8925e" segments={14} />
+          <Cyl r={0.31} h={0.02} position={[0, 0.245, 0]} color="#8f6c42" segments={14} />
+          <Cyl r={0.04} h={0.2} position={[0, 0.3, 0]} color="#6b4a34" segments={10} />
         </>
       ) : (
         <>
@@ -1526,7 +1535,11 @@ export function ChristmasTree({ v }: P) {
           <Ball key={i} r={0.025} position={[b.x, b.y, b.z]} material={glowing(b.color, v.on, 2)} detail={1} shadow={false} />
         ))}
       </group>
-      <Ball r={0.06} position={[0, 1.95, 0]} material={glowing('#f5c04a', v.on, 2.2)} detail={0} flat />
+      {basket ? (
+        <mesh geometry={starGeometry(5, 0.11, 0.05, 0.03)} position={[0, 2.0, 0]} material={v.on ? glowing('#f5c04a', true, 2.2) : mat('#e8b83e', { roughness: 0.6 })} />
+      ) : (
+        <Ball r={0.06} position={[0, 1.95, 0]} material={glowing('#f5c04a', v.on, 2.2)} detail={0} flat />
+      )}
       {v.on && <Glow position={[0, 1.0, 0]} color="#ffd76a" opacity={v.night ? 0.5 : 0.2} size={1.6} />}
     </group>
   )

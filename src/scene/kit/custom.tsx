@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { useMemo } from 'react'
 import { BOOK_COLORS, C, tone } from './palette'
 import { useLitMaterial } from './effects'
 import { Ball, Box, Cyl, mat } from './primitives'
@@ -108,7 +109,7 @@ export function Dumbbells({ v }: P) {
  * cushion per seat, scatter cushions. W is the width (Item.len); the depth is the sofa footprint's 0.9 m. Seat top at
  * 0.48 m, like the classic sofa, so people sit the same way (model/people.ts).
  */
-export function BoxySofa({ W, body }: { W: number; body: string }) {
+export function BoxySofa({ W, body, chaise }: { W: number; body: string; chaise?: { side: 1 | -1; len2: number } }) {
   const D = 0.9
   const cushion = tone(body, 0.04)
   const n = W >= 2 ? 3 : 2
@@ -119,13 +120,20 @@ export function BoxySofa({ W, body }: { W: number; body: string }) {
   return (
     <group>
       <Box size={[W, 0.29, D]} position={[0, 0.165, 0]} color={body} radius={0.02} />
-      {[-1, 1].map((s) => (
-        <Box key={s} size={[0.2, 0.65, D]} position={[s * (W / 2 - 0.1), 0.345, 0]} color={body} radius={0.035} />
-      ))}
+      {[-1, 1].map((s) => {
+        // custom.3: the chaise (an L variant) runs this end's base, arm and seat forward to len2
+        const run = chaise && chaise.side === s ? chaise.len2 : D
+        return <Box key={s} size={[0.2, 0.65, run]} position={[s * (W / 2 - 0.1), 0.345, -D / 2 + run / 2]} color={body} radius={0.035} />
+      })}
+      {chaise && <Box size={[step + 0.2, 0.29, chaise.len2 - D]} position={[chaise.side * (W / 2 - (step + 0.2) / 2), 0.165, D / 2 + (chaise.len2 - D) / 2]} color={body} radius={0.02} />}
       <Box size={[W - 0.39, 0.6, 0.2]} position={[0, 0.35, -D / 2 + 0.1]} color={body} radius={0.035} />
       {seats.map((x) => (
         <group key={x}>
-          <Box size={[step - 0.012, 0.17, D - 0.24]} position={[x, 0.395, 0.1]} color={cushion} radius={0.03} />
+          {chaise && Math.sign(x) === chaise.side && Math.abs(x) > inner / 2 - step ? (
+            <Box size={[step - 0.012, 0.17, chaise.len2 - 0.24]} position={[x, 0.395, -D / 2 + 0.2 + (chaise.len2 - 0.24) / 2]} color={cushion} radius={0.03} />
+          ) : (
+            <Box size={[step - 0.012, 0.17, D - 0.24]} position={[x, 0.395, 0.1]} color={cushion} radius={0.03} />
+          )}
           <Box size={[step - 0.016, 0.4, 0.2]} position={[x, 0.66, -0.19]} rotation={[-0.14, 0, 0]} color={cushion} radius={0.06} />
         </group>
       ))}
@@ -216,32 +224,38 @@ export function BedBench({ v }: P) {
 }
 
 /**
- * Sideboard: a two-door cabinet, an open oak niche with books and a narrow cabinet on short oak legs; top at 0.77 m, where
- * lamps and decor can stand (rules.ts SURFACE_Y). Item.body: carcass, Item.top: the wood of the niche and legs.
+ * Sideboard (from the photo: four white doors, an open oak cubby with a shelf between the third and fourth, tapered oak
+ * legs); top at 0.77 m, where lamps and decor can stand (rules.ts SURFACE_Y). Item.body: carcass and doors, Item.top: the
+ * wood of the cubby and legs.
  */
 export function Sideboard({ v }: P) {
   const body = bodyOf(v, C.offWhite)
   const wood = v.opts.top ?? OAK
-  const seam = tone(body, -0.12)
+  const seam = tone(body, -0.14)
+  const dw = 0.31
+  const doors = [-0.81 + dw / 2, -0.81 + dw * 1.5, -0.81 + dw * 2.5, 0.81 - dw / 2]
+  const cub = [-0.81 + dw * 3, 0.81 - dw]
+  const cx = (cub[0] + cub[1]) / 2
+  const cw = cub[1] - cub[0]
   return (
     <group>
-      {[-0.72, 0.72].flatMap((x) => [-0.14, 0.14].map((z) => <Cyl key={`${x}${z}`} r={0.02} h={0.15} position={[x, 0.075, z]} color={wood} segments={12} />))}
-      <Box size={[0.91, 0.6, 0.4]} position={[-0.345, 0.45, 0]} color={body} radius={0.012} />
-      <Box size={[0.31, 0.6, 0.4]} position={[0.645, 0.45, 0]} color={body} radius={0.012} />
-      {/* the open niche: oak back, bottom, shelf and sides, with books */}
-      <Box size={[0.38, 0.6, 0.02]} position={[0.3, 0.45, -0.19]} color={wood} />
-      <Box size={[0.38, 0.02, 0.4]} position={[0.3, 0.16, 0]} color={wood} />
-      <Box size={[0.38, 0.02, 0.38]} position={[0.3, 0.46, 0]} color={wood} />
-      {[0.116, 0.484].map((x) => (
-        <Box key={x} size={[0.012, 0.6, 0.4]} position={[x, 0.45, 0]} color={wood} />
+      {[-0.74, 0.74].flatMap((x) => [-0.14, 0.14].map((z) => <Cyl key={`${x}${z}`} r={0.022} rTop={0.016} h={0.15} position={[x, 0.075, z]} color={wood} segments={12} />))}
+      <Box size={[1.62, 0.6, 0.4]} position={[0, 0.45, -0.005]} color={body} radius={0.008} />
+      {doors.map((x) => (
+        <Box key={x} size={[dw - 0.006, 0.59, 0.016]} position={[x, 0.45, 0.2]} color={body} radius={0.004} />
       ))}
-      <Books x0={0.14} y={0.17} z={0.02} n={7} seed={2} h={0.24} />
-      <Box size={[1.62, 0.025, 0.41]} position={[0, 0.7625, 0]} color={body} radius={0.008} />
-      {/* the seam between the two doors and the handle grooves */}
-      <Box size={[0.006, 0.58, 0.004]} position={[-0.345, 0.45, 0.201]} color={seam} shadow={false} />
-      {[-0.58, -0.11, 0.66].map((x) => (
-        <Box key={x} size={[0.12, 0.012, 0.01]} position={[x, 0.7, 0.2]} color={wood} shadow={false} />
+      {doors.slice(0, 2).map((x) => (
+        <Box key={x} size={[0.004, 0.58, 0.004]} position={[x + dw / 2, 0.45, 0.209]} color={seam} shadow={false} />
       ))}
+      {/* the open cubby: oak inside, a shelf, a few glasses */}
+      <Box size={[cw, 0.58, 0.37]} position={[cx, 0.45, 0.025]} color={wood} />
+      <Box size={[cw - 0.03, 0.27, 0.36]} position={[cx, 0.31, 0.04]} color={tone(wood, -0.2)} />
+      <Box size={[cw - 0.03, 0.25, 0.36]} position={[cx, 0.6, 0.04]} color={tone(wood, -0.2)} />
+      <Box size={[cw - 0.03, 0.018, 0.37]} position={[cx, 0.455, 0.035]} color={wood} />
+      {[-0.08, 0, 0.08].map((x) => (
+        <Cyl key={x} r={0.025} rTop={0.035} h={0.12} position={[cx + x, 0.53, 0.06]} material={mat('#e8f0f4', { opacity: 0.6 })} segments={12} shadow={false} />
+      ))}
+      <Box size={[1.64, 0.025, 0.41]} position={[0, 0.7625, 0]} color={body} radius={0.006} />
     </group>
   )
 }
@@ -382,7 +396,7 @@ export function ArcLamp({ v }: P) {
   const bulb = useLitMaterial(C.sunPale, v.on, v.color, v.level, 1.4)
   return (
     <group position={[-0.32, 0, 0]}>
-      <Cyl r={0.2} rTop={0.19} h={0.03} position={[0, 0.015, 0]} color={C.ink} segments={32} />
+      <Cyl r={0.2} rTop={0.19} h={0.035} position={[0, 0.0175, 0]} color="#26324f" segments={32} />
       {ARC.slice(1).map((p, i) => (
         <Rod key={i} a={[ARC[i][0], ARC[i][1], 0]} b={[p[0], p[1], 0]} r={0.014} color={C.ink} segments={10} />
       ))}
@@ -390,6 +404,594 @@ export function ArcLamp({ v }: P) {
       <mesh geometry={skirtGeo} material={domeMat(shade)} position={[0.64, 1.41, 0]} />
       <Ball r={0.055} position={[0.64, 1.44, 0]} material={bulb} shadow={false} />
       <Cyl r={0.2} h={0.004} position={[0.64, 1.37, 0]} material={bulb} segments={28} shadow={false} />
+    </group>
+  )
+}
+
+/* ---------- custom.3: pieces drawn from the photos of the flat ---------- */
+
+const WALNUT = '#6b4630'
+const DARK_WOOD = '#4a3426'
+const RATTAN = '#c9a46a'
+const BOUCLE = '#c4bfb6'
+const VENEER = '#c98a52'
+const FROSTED = mat('#e4ebee', { roughness: 0.25, opacity: 0.92 })
+const MIRROR = mat('#cfdbe6', { roughness: 0.08, metalness: 0.35 })
+
+const torusGeo = new THREE.TorusGeometry(0.095, 0.055, 16, 40)
+/**
+ * Donut lamp lying flat (like IKEA VARMBLIXT, 30 cm across): an opal glass torus that glows in the bound light's color.
+ * Item.body: the glass when off (white opal or orange). Light source in roomLights.ts SPEC.donutLamp.
+ */
+export function DonutLamp({ v }: P) {
+  const glass = useLitMaterial(bodyOf(v, '#f4efe6'), v.on, v.color, v.level, 1.8)
+  return (
+    <group>
+      <mesh geometry={torusGeo} material={glass} position={[0, 0.055, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow />
+      <Box size={[0.03, 0.006, 0.012]} position={[0, 0.003, 0.15]} color={C.white} shadow={false} />
+    </group>
+  )
+}
+
+/**
+ * Built-in cupboard or wardrobe filling a recess from floor to ceiling: Item.len wide, Item.len2 deep (sizeOf).
+ * Variant 'sliding': frosted glass sliding doors in white frames (the bedroom wardrobes); 'door' or 'double': a wall face
+ * with one or two veneer doors of door height in a white frame (the hall cupboards). Item.body: the door color.
+ */
+export function BuiltIn({ v }: P) {
+  const W = v.opts.len ?? 1.5
+  const D = v.opts.len2 ?? 0.6
+  const H = 2.58
+  const f = D / 2
+  const variant = v.opts.variant ?? 'sliding'
+  if (variant === 'sliding') {
+    const n = W > 2.1 ? 3 : 2
+    const dw = W / n + 0.03
+    return (
+      <group>
+        <Box size={[W, H, D - 0.08]} position={[0, H / 2, -0.04]} color={C.offWhite} />
+        <Box size={[W, 0.07, 0.1]} position={[0, H - 0.035, f - 0.05]} color={C.white} />
+        <Box size={[W, 0.04, 0.1]} position={[0, 0.02, f - 0.05]} color={C.white} />
+        {Array.from({ length: n }, (_, i) => {
+          const x = -W / 2 + (W / n) * (i + 0.5)
+          const z = f - (i % 2 ? 0.075 : 0.035)
+          return (
+            <group key={i} position={[x, 0, z]}>
+              <Box size={[dw, H - 0.13, 0.03]} position={[0, (H - 0.13) / 2 + 0.04, 0]} color={C.white} />
+              <Box size={[dw - 0.06, H - 0.2, 0.012]} position={[0, (H - 0.13) / 2 + 0.04, 0.012]} material={FROSTED} shadow={false} />
+            </group>
+          )
+        })}
+      </group>
+    )
+  }
+  const leaves = variant === 'double' ? 2 : 1
+  const lw = Math.min((W - 0.16) / leaves, leaves === 2 ? 0.46 : 0.76)
+  const door = bodyOf(v, VENEER)
+  return (
+    <group>
+      <Box size={[W, H, D]} position={[0, H / 2, 0]} color="#f4f1ea" />
+      <Box size={[lw * leaves + 0.12, 2.06, 0.02]} position={[0, 1.03, f + 0.005]} color={C.white} shadow={false} />
+      {Array.from({ length: leaves }, (_, i) => {
+        const x = leaves === 2 ? (i ? lw / 2 : -lw / 2) : 0
+        const hx = leaves === 2 ? (i ? -lw / 2 + 0.06 : lw / 2 - 0.06) : lw / 2 - 0.07
+        return (
+          <group key={i}>
+            <Box size={[lw - 0.008, 1.98, 0.03]} position={[x, 0.99, f + 0.02]} color={door} />
+            <Box size={[0.11, 0.018, 0.02]} position={[x + hx - (leaves === 2 && i ? -0.045 : 0.045), 1.02, f + 0.05]} color={C.steel} shadow={false} />
+          </group>
+        )
+      })}
+    </group>
+  )
+}
+
+/**
+ * Hob unit for a fitted kitchen, 60 cm: a four-drawer stack between steel side panels, the worktop (Item.top) with a gas
+ * hob, a stainless chimney hood up to the ceiling. Item.body: the drawer fronts.
+ */
+export function HobUnit({ v }: P) {
+  const body = bodyOf(v, C.white)
+  const top = v.opts.top ?? WALNUT
+  const steel = mat('#cfd3dc', { roughness: 0.3, metalness: 0.45 })
+  return (
+    <group>
+      <Box size={[0.56, 0.08, 0.5]} position={[0, 0.04, -0.05]} color={tone(body, -0.2)} />
+      <Box size={[0.56, 0.78, 0.56]} position={[0, 0.47, -0.02]} color={body} />
+      {[-0.29, 0.29].map((x) => (
+        <Box key={x} size={[0.02, 0.86, 0.6]} position={[x, 0.43, 0]} material={steel} />
+      ))}
+      {[0, 1, 2, 3].map((i) => (
+        <group key={i}>
+          <Box size={[0.552, 0.178, 0.02]} position={[0, 0.18 + i * 0.19, 0.27]} color={body} radius={0.004} />
+          <Box size={[0.3, 0.014, 0.02]} position={[0, 0.245 + i * 0.19, 0.29]} material={steel} shadow={false} />
+        </group>
+      ))}
+      <Box size={[0.62, 0.04, 0.62]} position={[0, 0.88, 0]} color={top} />
+      <Box size={[0.52, 0.012, 0.48]} position={[0, 0.906, 0.01]} material={steel} shadow={false} />
+      {[
+        [-0.13, -0.1, 0.05],
+        [0.13, -0.1, 0.04],
+        [-0.13, 0.13, 0.04],
+        [0.13, 0.13, 0.06],
+      ].map(([x, z, r]) => (
+        <group key={`${x}${z}`}>
+          <Cyl r={r} h={0.014} position={[x, 0.918, z]} color={C.ink} segments={20} shadow={false} />
+          <Box size={[r * 2.6, 0.01, 0.012]} position={[x, 0.93, z]} color={C.inkSoft} shadow={false} />
+          <Box size={[0.012, 0.01, r * 2.6]} position={[x, 0.93, z]} color={C.inkSoft} shadow={false} />
+        </group>
+      ))}
+      {/* chimney hood: canopy 65 cm above the hob, the chimney up to the ceiling */}
+      <Box size={[0.6, 0.05, 0.5]} position={[0, 1.6, -0.05]} material={steel} />
+      <Box size={[0.4, 0.14, 0.3]} position={[0, 1.69, -0.15]} material={steel} />
+      <Box size={[0.26, 0.84, 0.22]} position={[0, 2.18, -0.19]} material={steel} />
+    </group>
+  )
+}
+
+/**
+ * Boxed-in cistern ledge (a bathroom's duct wall): a tiled box 1 m high and Item.len wide, a white shelf on top and a
+ * mirror the full width above it (variant 'mirror', default; 'plain' without). Item.body: the tile color. A wall-hung
+ * toilet (Toilet style 'wallHung') and a round basin stand in front of it.
+ */
+export function CisternLedge({ v }: P) {
+  const W = v.opts.len ?? 1.6
+  const tile = bodyOf(v, '#a9adb3')
+  return (
+    <group>
+      <Box size={[W, 1.0, 0.22]} position={[0, 0.5, 0]} color={tile} />
+      {Array.from({ length: Math.floor(W / 0.1) }, (_, i) => -W / 2 + 0.1 * (i + 1)).map((x) => (
+        <Box key={x} size={[0.004, 0.98, 0.002]} position={[x, 0.5, 0.111]} color={tone(tile, -0.08)} shadow={false} />
+      ))}
+      <Box size={[W + 0.02, 0.025, 0.24]} position={[0, 1.0125, 0.005]} color={C.white} />
+      {v.opts.variant !== 'plain' && <Box size={[W - 0.04, 0.8, 0.01]} position={[0, 1.45, -0.1]} material={MIRROR} shadow={false} />}
+      <Cyl r={0.03} h={0.16} position={[W / 2 - 0.2, 1.105, 0.02]} color={C.white} segments={14} />
+      <Cyl r={0.025} h={0.12} position={[W / 2 - 0.28, 1.085, 0.03]} color={C.mint} segments={14} />
+      <Box size={[0.12, 0.05, 0.08]} position={[-W / 2 + 0.25, 1.05, 0.02]} color={C.kraft} radius={0.01} />
+    </group>
+  )
+}
+
+/** Wall-hung toilet (Toilet style 'wallHung'): a pan off the floor, its seat, the flush plate on the boxing behind it. */
+export function WallHungToilet() {
+  return (
+    <group>
+      <Box size={[0.36, 0.28, 0.5]} position={[0, 0.3, -0.07]} color={C.white} radius={0.12} />
+      <Box size={[0.37, 0.035, 0.46]} position={[0, 0.455, -0.06]} color={C.offWhite} radius={0.1} />
+      <Box size={[0.38, 0.06, 0.06]} position={[0, 0.42, -0.3]} color={C.white} radius={0.02} />
+      <Box size={[0.24, 0.16, 0.012]} position={[0, 0.86, -0.32]} color={C.white} radius={0.006} />
+      {[-0.05, 0.05].map((x) => (
+        <Box key={x} size={[0.09, 0.12, 0.008]} position={[x, 0.86, -0.311]} color={C.steel} radius={0.004} shadow={false} />
+      ))}
+    </group>
+  )
+}
+
+/** Round wall-hung basin (Washbasin style 'round'): a white bowl, a short spout from the boxing behind, the trap below. */
+export function RoundBasin() {
+  return (
+    <group>
+      <Cyl r={0.19} rTop={0.21} h={0.15} position={[0, 0.775, 0]} color={C.white} segments={32} />
+      <Cyl r={0.175} h={0.01} position={[0, 0.846, 0]} color="#e2e9ee" segments={32} shadow={false} />
+      <Cyl r={0.05} rTop={0.06} h={0.24} position={[0, 0.58, -0.1]} color={C.white} segments={16} />
+      <Cyl r={0.016} h={0.2} position={[0, 0.93, -0.13]} rotation={[Math.PI / 2, 0, 0]} color={C.steel} segments={12} />
+      <Cyl r={0.012} h={0.1} position={[0, 1.0, -0.2]} color={C.steel} segments={12} />
+    </group>
+  )
+}
+
+/**
+ * Folding padded moon chair (papasan): a round cushion tilted back in a padded rim, on crossed folding legs.
+ * Item.body: the cushion. 0.85 × 0.8 m.
+ */
+const rimGeo = new THREE.TorusGeometry(0.38, 0.075, 10, 32)
+export function MoonChair({ v }: P) {
+  const pad = bodyOf(v, '#efebe3')
+  const frame = '#6f737a'
+  const padMat = mat(pad, { roughness: 0.95 })
+  return (
+    <group>
+      {[-1, 1].map((s) => (
+        <group key={s}>
+          <Rod a={[s * 0.34, 0, 0.32]} b={[s * 0.26, 0.5, -0.18]} r={0.013} color={frame} />
+          <Rod a={[s * 0.34, 0, -0.3]} b={[s * 0.24, 0.46, 0.2]} r={0.013} color={frame} />
+        </group>
+      ))}
+      <group position={[0, 0.56, -0.02]} rotation={[-1.05, 0, 0]}>
+        <mesh geometry={rimGeo} material={padMat} castShadow />
+        <Cyl r={0.36} h={0.1} position={[0, 0, -0.03]} rotation={[Math.PI / 2, 0, 0]} material={padMat} segments={32} />
+      </group>
+    </group>
+  )
+}
+
+/** Small round metal bistro table: a 60 cm top on three splayed legs with a ring. Item.body: the paint. */
+export function BistroTable({ v }: P) {
+  const paint = bodyOf(v, C.white)
+  return (
+    <group>
+      <Cyl r={0.3} h={0.025} position={[0, 0.7, 0]} color={paint} segments={36} />
+      {[0, 1, 2].map((i) => {
+        const a = (i / 3) * Math.PI * 2
+        return <Rod key={i} a={[Math.sin(a) * 0.12, 0.69, Math.cos(a) * 0.12]} b={[Math.sin(a) * 0.26, 0, Math.cos(a) * 0.26]} r={0.012} color={paint} />
+      })}
+      <mesh position={[0, 0.25, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.205, 0.008, 6, 32]} />
+        <meshStandardMaterial color={paint} roughness={0.5} />
+      </mesh>
+    </group>
+  )
+}
+
+/** A pile of wrapped presents with ribbons, for under the Christmas tree. */
+export function Presents({ v }: P) {
+  if (v.opts.style === 'single') return <BigPresent />
+  const boxes: [number, number, number, number, number, number, string, string][] = [
+    [-0.16, 0.12, 0.3, 0.24, 0.26, 0.2, '#c0392b', '#f5c04a'],
+    [0.14, 0.08, 0.24, 0.16, 0.2, -0.3, '#2f6b46', '#f3f4fb'],
+    [0.02, 0.05, -0.12, 0.1, 0.18, 0.5, '#f5c04a', '#c0392b'],
+    [0.18, 0.06, 0.12, 0.12, 0.14, 0.1, '#3f56e0', '#f5c04a'],
+  ]
+  return (
+    <group>
+      {boxes.map(([x, hy, z, w, d, ry, col, rib], i) => (
+        <group key={i} position={[x, hy, z]} rotation={[0, ry, 0]}>
+          <Box size={[w, hy * 2, d]} color={col} radius={0.008} />
+          <Box size={[w + 0.004, hy * 2 + 0.004, 0.025]} color={rib} shadow={false} />
+          <Box size={[0.025, hy * 2 + 0.004, d + 0.004]} color={rib} shadow={false} />
+          <Ball r={0.03} position={[0, hy + 0.02, 0]} color={rib} flat />
+        </group>
+      ))}
+    </group>
+  )
+}
+
+/** One large present in red tartan with a lid (Presents style 'single'; photos: lounge 11). */
+function BigPresent() {
+  const W = 0.5
+  const D = 0.36
+  const H = 0.22
+  const line = '#1f4a34'
+  return (
+    <group rotation={[0, 0.15, 0]}>
+      <Box size={[W, H - 0.04, D]} position={[0, (H - 0.04) / 2, 0]} color="#b3313c" radius={0.006} />
+      <Box size={[W + 0.02, 0.045, D + 0.02]} position={[0, H - 0.022, 0]} color="#c43c45" radius={0.006} />
+      {[-0.15, 0, 0.15].map((x) => (
+        <Box key={x} size={[0.02, 0.002, D + 0.022]} position={[x, H + 0.001, 0]} color={line} shadow={false} />
+      ))}
+      {[-0.1, 0.1].map((z) => (
+        <Box key={z} size={[W + 0.022, 0.002, 0.02]} position={[0, H + 0.001, z]} color={line} shadow={false} />
+      ))}
+      {[-0.15, 0, 0.15].map((x) => (
+        <Box key={`f${x}`} size={[0.02, H - 0.05, 0.002]} position={[x, (H - 0.04) / 2, D / 2 + 0.001]} color={line} shadow={false} />
+      ))}
+      <Box size={[W + 0.004, 0.004, 0.006]} position={[0, H - 0.044, D / 2 + 0.012]} color="#e8c25a" shadow={false} />
+    </group>
+  )
+}
+
+/** Low open cube shelf on short legs (like IKEA KALLAX on its side): one row of 33 cm cubes, Item.len wide. Item.body. */
+export function CubeShelf({ v }: P) {
+  const W = v.opts.len ?? 1.1
+  const body = bodyOf(v, C.white)
+  const n = Math.max(1, Math.round(W / 0.36))
+  return (
+    <group>
+      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Cyl key={`${sx}${sz}`} r={0.018} h={0.1} position={[sx * (W / 2 - 0.05), 0.05, sz * 0.13]} color={body} segments={10} />))}
+      <Box size={[W, 0.03, 0.39]} position={[0, 0.115, 0]} color={body} />
+      <Box size={[W, 0.03, 0.39]} position={[0, 0.505, 0]} color={body} />
+      {Array.from({ length: n + 1 }, (_, i) => -W / 2 + 0.0125 + (i * (W - 0.025)) / n).map((x) => (
+        <Box key={x} size={[0.025, 0.36, 0.39]} position={[x, 0.31, 0]} color={body} />
+      ))}
+      <Box size={[W - 0.02, 0.36, 0.01]} position={[0, 0.31, -0.19]} color={tone(body, -0.06)} shadow={false} />
+      <Box size={[0.22, 0.2, 0.22]} position={[-W / 2 + 0.2, 0.23, 0.02]} color={C.kraft} radius={0.01} />
+    </group>
+  )
+}
+
+/* ---------- styles of upstream kinds (Item.style), drawn here and called from their kit components ---------- */
+
+/** Pine slatted bed (Bed style 'slatted', like IKEA TARVA): corner posts, slatted head and foot boards. */
+export function SlattedBed({ W, body }: { W: number; body: string }) {
+  const n = Math.max(4, Math.round(W / 0.13))
+  const slats = (y: number, h: number, z: number) =>
+    Array.from({ length: n }, (_, i) => -W / 2 + 0.06 + ((i + 0.5) * (W - 0.12)) / n).map((x) => (
+      <Box key={`${z}${x}`} size={[0.075, h, 0.018]} position={[x, y, z]} color={body} />
+    ))
+  return (
+    <group>
+      {[-1, 1].flatMap((sx) => [
+        <Box key={`h${sx}`} size={[0.07, 0.95, 0.07]} position={[sx * (W / 2 - 0.035), 0.475, -1.0]} color={body} />,
+        <Box key={`f${sx}`} size={[0.07, 0.58, 0.07]} position={[sx * (W / 2 - 0.035), 0.29, 1.0]} color={body} />,
+        <Box key={`s${sx}`} size={[0.025, 0.16, 1.93]} position={[sx * (W / 2 - 0.02), 0.3, 0]} color={body} />,
+      ])}
+      <Box size={[W, 0.07, 0.04]} position={[0, 0.915, -1.0]} color={body} />
+      <Box size={[W, 0.06, 0.04]} position={[0, 0.35, -1.0]} color={body} />
+      {slats(0.63, 0.5, -0.985)}
+      <Box size={[W, 0.06, 0.04]} position={[0, 0.55, 1.0]} color={body} />
+      <Box size={[W, 0.05, 0.04]} position={[0, 0.3, 1.0]} color={body} />
+      {slats(0.425, 0.2, 0.995)}
+      <Box size={[W - 0.08, 0.18, 1.94]} position={[0, 0.45, 0]} color={C.white} radius={0.05} />
+      <Box size={[W - 0.02, 0.07, 1.36]} position={[0, 0.565, 0.3]} color="#dfe3e8" radius={0.035} />
+      {(W >= 1.3 ? [-(W / 4 - 0.03), W / 4 - 0.03] : [0]).map((x) => (
+        <Pillow key={x} size={[0.6, 0.14, 0.38]} at={[x, 0.6, -0.74]} rot={[0.1, 0, 0]} color={C.white} />
+      ))}
+    </group>
+  )
+}
+
+/** Dark wood bedside table with a rattan door (Nightstand style 'rattan'), top at 0.5 m like the plain one. */
+export function RattanNightstand() {
+  return (
+    <group>
+      {[-0.19, 0.19].flatMap((x) => [-0.15, 0.15].map((z) => <Box key={`${x}${z}`} size={[0.03, 0.08, 0.03]} position={[x, 0.04, z]} color={DARK_WOOD} />))}
+      <Box size={[0.45, 0.42, 0.4]} position={[0, 0.29, 0]} color={DARK_WOOD} radius={0.008} />
+      <Box size={[0.38, 0.3, 0.01]} position={[0, 0.27, 0.2]} color={RATTAN} shadow={false} />
+      {[-0.12, -0.06, 0, 0.06, 0.12].map((x) => (
+        <Box key={x} size={[0.004, 0.3, 0.004]} position={[x, 0.27, 0.206]} color={tone(RATTAN, -0.15)} shadow={false} />
+      ))}
+      <Box size={[0.4, 0.06, 0.01]} position={[0, 0.46, 0.2]} color={tone(DARK_WOOD, 0.05)} shadow={false} />
+    </group>
+  )
+}
+
+const capGeo = new THREE.SphereGeometry(0.13, 28, 10, 0, Math.PI * 2, 0, Math.PI / 2)
+/** Mushroom table lamp (TableLamp variant 'mushroom'): a slim stem under a glowing dome cap. */
+export function MushroomLamp({ v }: P) {
+  const cap = useLitMaterial(v.opts.top ?? '#f6f0e4', v.on, v.color, v.level, 1.4)
+  const body = bodyOf(v, '#f6f0e4')
+  return (
+    <group>
+      <Cyl r={0.08} rTop={0.075} h={0.02} position={[0, 0.01, 0]} color={body} segments={24} />
+      <Cyl r={0.025} rTop={0.02} h={0.24} position={[0, 0.14, 0]} color={body} segments={16} />
+      <mesh geometry={capGeo} material={cap} position={[0, 0.255, 0]} scale={[1, 0.75, 1]} castShadow />
+      <Cyl r={0.13} h={0.006} position={[0, 0.255, 0]} material={cap} segments={28} shadow={false} />
+    </group>
+  )
+}
+
+const ovalLeg = (x: number, z: number, top: number, color: string, out = 0.06) => (
+  <Rod key={`${x}${z}`} a={[x, top, z]} b={[x * (1 + out / Math.abs(x || 1)), 0, z * (1 + out / Math.abs(z || 1))]} r={0.018} color={color} />
+)
+/** Oak coffee table (CoffeeTable style 'oval'): a soft egg-shaped top, a lower shelf, four splayed legs. */
+/** Pebble outline in plan (x along the length, z across): an egg, wider at +x, so the top reads as a soft rounded triangle. */
+function pebbleShape(a: number, b: number) {
+  const pts: THREE.Vector2[] = []
+  for (let i = 0; i < 48; i++) {
+    const t = (i / 48) * Math.PI * 2
+    pts.push(new THREE.Vector2(a * Math.cos(t), -b * Math.sin(t) * (1 + 0.28 * Math.cos(t))))
+  }
+  return new THREE.Shape(pts)
+}
+const pebbleCache = new Map<string, THREE.ExtrudeGeometry>()
+function pebble(a: number, b: number, h: number) {
+  const key = `${a}-${b}-${h}`
+  let g = pebbleCache.get(key)
+  if (!g) {
+    g = new THREE.ExtrudeGeometry(pebbleShape(a, b), { depth: h, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.008, bevelSegments: 2, curveSegments: 4 })
+    g.rotateX(-Math.PI / 2)
+    pebbleCache.set(key, g)
+  }
+  return g
+}
+
+/** Oak coffee table (CoffeeTable style 'oval'): a pebble-shaped top and lower shelf on four splayed legs (photos: lounge 12). */
+export function OvalCoffeeTable() {
+  const leg = tone(OAK, -0.05)
+  return (
+    <group>
+      <mesh geometry={pebble(0.55, 0.3, 0.03)} position={[0, 0.41, 0]} material={mat(OAK)} castShadow receiveShadow />
+      <mesh geometry={pebble(0.42, 0.22, 0.018)} position={[0, 0.15, 0]} material={mat(OAK)} castShadow receiveShadow />
+      {[
+        [-0.34, -0.1],
+        [0.3, -0.2],
+        [-0.34, 0.1],
+        [0.3, 0.2],
+      ].map(([x, z]) => ovalLeg(x, z, 0.405, leg, 0.05))}
+      <Box size={[0.26, 0.03, 0.19]} position={[0.18, 0.455, 0.02]} rotation={[0, 0.3, 0]} color="#9fb39a" radius={0.006} />
+      <Cyl r={0.05} h={0.08} position={[-0.22, 0.48, -0.02]} color={C.white} segments={18} />
+    </group>
+  )
+}
+
+/** Oak dining table (DiningTable style 'oak'): a top with well rounded corners on four tapered, splayed legs. */
+export function OakDiningTable() {
+  const W = 1.4
+  const D = 0.85
+  const r = 0.16
+  return (
+    <group>
+      <Box size={[W - 2 * r, 0.035, D]} position={[0, 0.745, 0]} color={OAK} />
+      <Box size={[W, 0.035, D - 2 * r]} position={[0, 0.745, 0]} color={OAK} />
+      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Cyl key={`${sx}${sz}`} r={r} h={0.035} position={[sx * (W / 2 - r), 0.745, sz * (D / 2 - r)]} color={OAK} segments={20} />))}
+      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Rod key={`l${sx}${sz}`} a={[sx * 0.52, 0.73, sz * 0.27]} b={[sx * 0.6, 0, sz * 0.34]} r={0.022} color={tone(OAK, -0.05)} />))}
+      <Cyl r={0.08} rTop={0.1} h={0.16} position={[0, 0.84, 0]} color={C.white} segments={20} />
+      <Ball r={0.07} position={[0.02, 0.96, 0]} color={C.leaf} flat detail={1} />
+    </group>
+  )
+}
+
+const backGeo = new THREE.TorusGeometry(0.23, 0.055, 10, 24, Math.PI * 1.25)
+/** Grey bouclé tub armchair on oak legs (Chair style 'boucle'): a padded seat and a rolled back that wraps round to the arms. */
+export function BoucleChair() {
+  const fabric = mat(BOUCLE, { roughness: 1 })
+  return (
+    <group>
+      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Rod key={`${sx}${sz}`} a={[sx * 0.17, 0.4, sz * 0.15]} b={[sx * 0.21, 0, sz * 0.19]} r={0.016} color={OAK} />))}
+      <Box size={[0.5, 0.09, 0.46]} position={[0, 0.45, 0.01]} material={fabric} radius={0.04} />
+      <mesh geometry={backGeo} material={fabric} position={[0, 0.6, 0.0]} rotation={[Math.PI / 2, 0, Math.PI * 1.125]} castShadow />
+      <Box size={[0.4, 0.22, 0.08]} position={[0, 0.62, -0.19]} material={fabric} radius={0.035} />
+    </group>
+  )
+}
+
+/** Sit-stand desk (Desk style 'sitStand'): a T frame with two columns and feet, a crossbar, a control pad; Item.top/body. */
+export function SitStandDesk({ L, top, frame }: { L: number; top: string; frame: string }) {
+  return (
+    <group>
+      <Box size={[L, 0.03, 0.7]} position={[0, 0.735, 0]} color={top} radius={0.01} />
+      {[-1, 1].map((s) => (
+        <group key={s}>
+          <Box size={[0.07, 0.68, 0.05]} position={[s * (L / 2 - 0.16), 0.37, -0.05]} color={frame} />
+          <Box size={[0.08, 0.035, 0.66]} position={[s * (L / 2 - 0.16), 0.018, -0.02]} color={frame} radius={0.008} />
+          <Box size={[0.06, 0.03, 0.6]} position={[s * (L / 2 - 0.16), 0.705, 0]} color={frame} />
+        </group>
+      ))}
+      <Box size={[L - 0.4, 0.05, 0.04]} position={[0, 0.69, -0.12]} color={frame} />
+      <Box size={[0.12, 0.02, 0.05]} position={[L / 2 - 0.25, 0.71, 0.33]} color={C.ink} shadow={false} />
+    </group>
+  )
+}
+
+/** Bird of paradise in a white pot (Plant style 'bird'): tall stems with long paddle leaves. Item.body: the pot. */
+export function BirdOfParadise({ pot }: { pot: string }) {
+  const leaves: [number, number, number][] = [
+    [0, 1.3, 0.05],
+    [1.2, 1.15, 0.35],
+    [2.3, 1.45, 0.25],
+    [3.3, 1.05, 0.45],
+    [4.3, 1.35, 0.3],
+    [5.4, 1.2, 0.4],
+  ]
+  return (
+    <group>
+      <Cyl r={0.17} rTop={0.2} h={0.36} position={[0, 0.18, 0]} color={pot} segments={24} />
+      {leaves.map(([a, h, lean], i) => {
+        const x = Math.sin(a) * lean * 0.6
+        const z = Math.cos(a) * lean * 0.6
+        return (
+          <group key={i}>
+            <Rod a={[0, 0.34, 0]} b={[x, h - 0.25, z]} r={0.01} color={C.leafDark} segments={6} />
+            <group position={[x * 1.15, h, z * 1.15]} rotation={[Math.cos(a) * lean, a, -Math.sin(a) * lean]}>
+              <Ball r={0.22} scale={[0.36, 1, 0.07]} color={i % 2 ? C.leafDark : '#4f8f60'} />
+            </group>
+          </group>
+        )
+      })}
+    </group>
+  )
+}
+
+/** Calathea in a mint pot on a three-legged wooden plant stand (Plant style 'calathea'). Item.body: the pot. */
+export function CalatheaOnStand({ pot }: { pot: string }) {
+  const leaves = Array.from({ length: 11 }, (_, i) => [(i * 2.4) % (Math.PI * 2), 0.18 + (i % 3) * 0.05, 0.5 + (i % 4) * 0.12] as const)
+  return (
+    <group>
+      {[0, 1, 2].map((i) => {
+        const a = (i / 3) * Math.PI * 2
+        return <Rod key={i} a={[Math.sin(a) * 0.1, 0.42, Math.cos(a) * 0.1]} b={[Math.sin(a) * 0.18, 0, Math.cos(a) * 0.18]} r={0.014} color={OAK} />
+      })}
+      <Cyl r={0.15} h={0.025} position={[0, 0.43, 0]} color={OAK} segments={24} />
+      <Cyl r={0.12} rTop={0.14} h={0.2} position={[0, 0.54, 0]} color={pot} segments={22} />
+      {leaves.map(([a, out, tilt], i) => (
+        <group key={i} position={[Math.sin(a) * out, 0.86 + (i % 3) * 0.06, Math.cos(a) * out]} rotation={[Math.cos(a) * tilt, a, -Math.sin(a) * tilt]}>
+          <Ball r={0.15} scale={[0.6, 1, 0.08]} color={i % 2 ? '#3f6b4a' : '#5b8a5e'} />
+        </group>
+      ))}
+    </group>
+  )
+}
+
+/** White drum pendant (Pendant style 'drum'): a fabric drum shade that glows, on a cord. */
+export function DrumPendant({ v }: P) {
+  const shade = useLitMaterial(v.unavailable ? '#9aa0b8' : '#fbfaf6', v.on, v.color, v.level, 1.1)
+  return (
+    <group>
+      <Cyl r={0.06} h={0.03} position={[0, 2.585, 0]} color={C.white} shadow={false} />
+      <Cyl r={0.006} h={0.4} position={[0, 2.37, 0]} color={C.white} shadow={false} />
+      <Cyl r={0.2} h={0.2} position={[0, 2.07, 0]} material={shade} segments={32} />
+    </group>
+  )
+}
+
+/** Orange and white checked shaggy rug (Rug style 'check'): squares in Item.body and cream, Item.len × Item.len2. */
+const checkCache = new Map<string, THREE.CanvasTexture>()
+function checkTexture(color: string, w: number, d: number) {
+  const key = `${color}-${w.toFixed(2)}-${d.toFixed(2)}`
+  let tex = checkCache.get(key)
+  if (tex) return tex
+  const px = 96
+  const cw = Math.round(w * px)
+  const ch = Math.round(d * px)
+  const c = document.createElement('canvas')
+  c.width = cw
+  c.height = ch
+  const g = c.getContext('2d')!
+  const n = Math.max(3, Math.round(w / 0.4))
+  const s = cw / n
+  for (let y = 0; y * s < ch; y++)
+    for (let x = 0; x < n; x++) {
+      g.fillStyle = (x + y) % 2 ? '#f1e8da' : color
+      g.fillRect(x * s, y * s, s + 1, s + 1)
+    }
+  const rand = (i: number) => {
+    const t = Math.sin(i * 12.9898) * 43758.5453
+    return t - Math.floor(t)
+  }
+  for (let i = 0; i < cw * ch * 0.08; i++) {
+    g.fillStyle = rand(i) > 0.5 ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)'
+    g.fillRect(rand(i + 1) * cw, rand(i + 2) * ch, 2, 2)
+  }
+  tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  checkCache.set(key, tex)
+  return tex
+}
+export function CheckRug({ v }: P) {
+  const w = v.opts.len ?? 1.6
+  const d = v.opts.len2 ?? 2.3
+  const color = v.opts.body ?? '#d9773f'
+  const m = useMemo(() => new THREE.MeshStandardMaterial({ map: checkTexture(color, w, d), roughness: 1 }), [color, w, d])
+  return <Box size={[w, 0.025, d]} position={[0, 0.0125, 0]} material={m} radius={0.012} shadow={false} />
+}
+
+/** Boxy sofa's chaise (BoxySofa with an L variant): the seat on that side runs forward, with the arm along it and no back. */
+export function Chaise({ W, len2, side, body }: { W: number; len2: number; side: 1 | -1; body: string }) {
+  const D = 0.9
+  const cw = 0.86
+  const x = side * (W / 2 - cw / 2)
+  const run = len2
+  const z = -D / 2 + run / 2
+  return (
+    <group>
+      <Box size={[cw, 0.29, run]} position={[x, 0.165, z]} color={body} radius={0.02} />
+      <Box size={[0.2, 0.65, run]} position={[side * (W / 2 - 0.1), 0.345, z]} color={body} radius={0.035} />
+      <Box size={[cw - 0.21, 0.17, run - 0.24]} position={[x - side * 0.1, 0.395, z + 0.1]} color={tone(body, 0.04)} radius={0.03} />
+    </group>
+  )
+}
+
+/** An n-pointed star outline, points up, in the xy plane. */
+function starShape(n: number, R: number, r: number) {
+  const pts: THREE.Vector2[] = []
+  for (let i = 0; i < n * 2; i++) {
+    const a = Math.PI / 2 + (i * Math.PI) / n
+    const k = i % 2 ? r : R
+    pts.push(new THREE.Vector2(Math.cos(a) * k, Math.sin(a) * k))
+  }
+  return new THREE.Shape(pts)
+}
+const starCache = new Map<string, THREE.ExtrudeGeometry>()
+/** A puffy star, centered on its thickness (cached per size). */
+export function starGeometry(n: number, R: number, r: number, depth: number) {
+  const key = `${n}-${R}-${r}-${depth}`
+  let g = starCache.get(key)
+  if (!g) {
+    const bevel = Math.min(depth * 0.45, r * 0.3)
+    g = new THREE.ExtrudeGeometry(starShape(n, R, r), { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.6, bevelSegments: 2 })
+    g.translate(0, 0, -depth / 2)
+    starCache.set(key, g)
+  }
+  return g
+}
+
+/** Paper star lamp (Pendant style 'star', like IKEA STRALA): a seven-pointed white star hung low on a cord, glowing while on. */
+export function StarPendant({ v }: P) {
+  const paper = useLitMaterial(v.unavailable ? '#9aa0b8' : '#fbf6e8', v.on, v.color ?? '#ffd9a0', v.level, 1.2)
+  return (
+    <group>
+      <Cyl r={0.004} h={1.0} position={[0, 2.1, 0]} color="#2a2c33" shadow={false} />
+      <mesh geometry={starGeometry(7, 0.3, 0.14, 0.05)} position={[0, 1.38, 0]} material={paper} castShadow />
     </group>
   )
 }
