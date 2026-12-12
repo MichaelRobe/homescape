@@ -6,7 +6,7 @@ import { useHa } from '@/ha/store'
 import { bindingsOf, boundAnywhere, emitsLight, isBound, ledOf, ledSource } from '@/model/bindings'
 import { BEAM, BODY_COLORS, CATALOG, CONSOLE_LEN, consoleModel, GARAGE_DOOR, isSlidingDoor, isWallOpening, ITEM_PRESETS, OPENING_DOOR_H, OPENING_FULL_H, OPTIONS, RESIZABLE, RESIZABLE2, SLIDING_DOOR, sizeOf, TOP_COLORS, WALL_OPENING, gardenLightDimensions } from '@/model/catalog'
 import { kindFor, modelName, variantFor } from '@/model/generate'
-import { doorSides, isOutdoor, isStreetSurface, rectsOf, openingMaxWidth, openingWallRun, ownsItem, roomArea, roomAt, WALL_IN, wallLengthAt, wallSnap, type Side } from '@/model/geometry'
+import { doorSides, isOutdoor, rectsOf, openingMaxWidth, openingWallRun, ownsItem, roomArea, roomAt, WALL_IN, wallLengthAt, wallSnap, type Side } from '@/model/geometry'
 import { groupFamily, groupMates, heatingSummary } from '@/model/groups'
 import { activeHomeId, activeLevel, homesOf, useLayout } from '@/model/layoutStore'
 import { usePlacement } from '@/model/placement'
@@ -18,7 +18,7 @@ import { counterSink, islandParts } from '@/model/counter'
 import { mountCenter, mountY, setMountY, setWallMount } from './mount'
 import type { FloorMaterial, Item, ItemKind, Room, RoomType } from '@/model/types'
 import { currentLang, floorNumber, formatNumber, lower, msg, t, tc, tn } from '@/i18n'
-import { clampFloor, DEFAULT_BUILDING_FLOOR, MAX_BUILDING_FLOOR } from '@/model/apartment'
+import { clampFloor, DEFAULT_BUILDING_FLOOR, homeRoom, MAX_BUILDING_FLOOR } from '@/model/apartment'
 import { useView } from '@/scene/camera'
 import { BindingEditor, BindingSummary, itemName, itemStateLabel } from './Bindings'
 import { EntityControls } from './Controls'
@@ -1830,6 +1830,7 @@ function BearingPicker() {
 
 function Overview({ stats }: { stats: Record<string, RoomStats> }) {
   const level = useLayout((s) => activeLevel(s))
+  const apartment = useLayout((s) => s.layout?.apartment)
   const entities = useHa((s) => s.entities)
   const source = useHa((s) => s.source)
   const select = useLayout((s) => s.select)
@@ -1888,7 +1889,7 @@ function Overview({ stats }: { stats: Record<string, RoomStats> }) {
           </div>
         )}
         {(level?.rooms ?? [])
-          .filter((r) => !isStreetSurface(r))
+          .filter((r) => homeRoom({ apartment }, r))
           .map((r) => {
           const s = stats[r.id]
           return (

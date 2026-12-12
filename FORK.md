@@ -47,6 +47,13 @@ release as below with the new upstream version in the tag.
   radiator style `cover` (`Item.len`); office chair frame from `Item.top`; round mirror diameter from `Item.len`; hob unit
   width (`RESIZABLE`, 0.62-2 m). Walk teleport takes `fov`, `eye` and `roll` (`fpsTeleport(x, z, yaw, pitch, opts)`), used
   by a private photo-matching script that renders the model from each reference photo's camera position.
+- **custom.6** (`kit/custom.tsx`): kind `building` (Garden and balcony, `Building`: `Item.len` × `Item.len2`, floors in
+  `Item.variant`, brick `Item.body`; style `cut` draws only the floors below a flat, no roof). `model/apartment.ts >
+  homeRoom` keeps street rooms of a flat out of the room bar, the panel's room list and view mode names. Plan-only styles:
+  sliding door `balcony` (`devices.tsx > BalconyUnit`), plant `bird` and `calathea` redrawn (curved leaf `ShapeGeometry`
+  with a canvas vein texture), chair `boucle` redrawn (a stretched `TubeGeometry` band), round mirror with `Item.len` gets a
+  flat ring frame, standing mirror `lean`, bathtub `panel`, shower `alcove`, drawer unit `bamboo`, trash bin `box`, robot
+  vacuum `station`.
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 

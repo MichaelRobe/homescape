@@ -15,7 +15,7 @@ import { doorKey, useDoorTraffic } from '../doorTraffic'
 import { markShadows } from '../frame'
 import { Airflow, Glow, Mist, MusicNotes, Ripple, Spin, StripGlow, useAmbient, useEased, useLitMaterial, Wash } from './effects'
 import { C, tone } from './palette'
-import { DrumPendant, StarPendant } from './custom'
+import { DrumPendant, StarPendant, VacuumStation } from './custom'
 import { bandGlowTexture, glowTexture, siriTexture, softRectTexture, woodGrainTexture } from './textures'
 import { Ball, Box, Cyl, mat } from './primitives'
 import { gainOf, monitorOn, type Visual } from './visual'
@@ -1229,12 +1229,22 @@ export function RobotVacuum({ v }: P) {
       state.invalidate()
     }
   })
+  const station = v.opts.style === 'station'
   return (
     <group>
-      <Box size={[0.36, 0.12, 0.12]} position={[0, 0.06, -0.06]} color={C.ink} radius={0.03} />
+      {station ? <VacuumStation /> : <Box size={[0.36, 0.12, 0.12]} position={[0, 0.06, -0.06]} color={C.ink} radius={0.03} />}
       <group ref={body} position={[0, 0, 0.22]}>
-        <Cyl r={0.17} h={0.08} position={[0, 0.04, 0]} color={C.white} />
-        <Cyl r={0.06} h={0.02} position={[0, 0.09, 0.02]} color={v.on ? C.ok : C.steel} shadow={false} />
+        <Cyl r={0.17} h={0.08} position={[0, 0.045, 0]} color={C.white} segments={32} />
+        {station ? (
+          // custom.6: the lidar turret, a dark bumper band and a button (lounge 03)
+          <>
+            <Cyl r={0.172} h={0.025} position={[0, 0.03, 0]} color="#c9ccd2" segments={32} shadow={false} />
+            <Cyl r={0.045} h={0.03} position={[0, 0.1, -0.06]} color={C.white} segments={20} />
+            <Cyl r={0.018} h={0.004} position={[0, 0.087, 0.06]} color={v.on ? C.ok : '#9aa3ad'} segments={12} shadow={false} />
+          </>
+        ) : (
+          <Cyl r={0.06} h={0.02} position={[0, 0.09, 0.02]} color={v.on ? C.ok : C.steel} shadow={false} />
+        )}
       </group>
     </group>
   )
@@ -1540,6 +1550,86 @@ function SlidePane({ w, h, glass, alu }: { w: number; h: number; glass: THREE.Ma
  * No swing arc. Cut with its wall like any door (useWallHeight).
  */
 function SlidingDoor({ v }: P) {
+  return v.opts.style === 'balcony' ? <BalconyUnit v={v} /> : <SlidingDoorBase v={v} />
+}
+
+/**
+ * custom.6: balcony glazing as ONE uPVC unit (Sliding door style 'balcony', balcony 01, 02, lounge 10): Item.len wide, three
+ * equal floor-to-head panes in a white frame, the middle one a door hinged on its right (seen from inside) that swings into
+ * the room when the door is open (sensor, cover or someone passing); a black rod above with a curtain gathered at each end
+ * (Item.body). It stays a sliding door in the rules: no swing area, daylight like a window.
+ */
+function BalconyUnit({ v }: P) {
+  const fps = useView((s) => s.fps)
+  const root = useRef<THREE.Group>(null)
+  const tall = useRef<THREE.Group>(null)
+  const leaf = useRef<THREE.Group>(null)
+  const { open } = doorState(v)
+  const passing = useDoorTraffic((s) => (v.at ? Boolean(s.open[doorKey(v.at.x, v.at.z)]) : false))
+  const W = v.opts.len ?? 3
+  const H = 2.16
+  const pw = W / 3
+  useFollow(
+    open || passing ? 1 : 0,
+    (f) => {
+      if (leaf.current) leaf.current.rotation.y = f * 1.35
+    },
+    W,
+  )
+  useWallHeight(root, v.interior, (h) => {
+    if (tall.current) tall.current.scale.y = Math.max(0.02, h / FULL_H)
+  })
+  const glass = fps ? mat(C.glass, { opacity: 0.12, roughness: 0.05 }) : mat(C.glass, { emissive: '#9fc8ff', emissiveIntensity: 0.25, roughness: 0.2 })
+  const pvc = mat('#f4f5f7', { roughness: 0.5 })
+  const curtain = mat(v.opts.body ?? '#eceae6', { roughness: 0.95 })
+  const z = EDGE_Z
+  const sw = pw - 0.1
+  const sash = (w: number) => (
+    <>
+      <Box size={[0.06, H - 0.1, 0.07]} position={[-w / 2 + 0.03, H / 2 + 0.03, 0]} material={pvc} />
+      <Box size={[0.06, H - 0.1, 0.07]} position={[w / 2 - 0.03, H / 2 + 0.03, 0]} material={pvc} />
+      <Box size={[w, 0.07, 0.07]} position={[0, H - 0.055, 0]} material={pvc} />
+      <Box size={[w, 0.09, 0.07]} position={[0, 0.125, 0]} material={pvc} />
+      <mesh position={[0, H / 2 + 0.03, 0]} material={glass}>
+        <boxGeometry args={[w - 0.1, H - 0.2, 0.01]} />
+      </mesh>
+    </>
+  )
+  return (
+    <group ref={root}>
+      <group ref={tall}>
+        <Box size={[0.07, H + 0.07, 0.1]} position={[-W / 2 + 0.035, (H + 0.07) / 2, z]} material={pvc} />
+        <Box size={[0.07, H + 0.07, 0.1]} position={[W / 2 - 0.035, (H + 0.07) / 2, z]} material={pvc} />
+        <Box size={[W, 0.07, 0.1]} position={[0, H + 0.035, z]} material={pvc} />
+        <Box size={[W, 0.08, 0.1]} position={[0, 0.04, z]} material={pvc} />
+        {[-1, 1].map((s) => (
+          <group key={s}>
+            <Box size={[0.08, H, 0.1]} position={[(s * pw) / 2, H / 2 + 0.03, z]} material={pvc} />
+            <group position={[s * pw, 0, z]}>{sash(sw)}</group>
+          </group>
+        ))}
+        {/* the door leaf, hinged at its right edge (+x), swinging toward the room (+z) */}
+        <group ref={leaf} position={[sw / 2, 0, z + 0.02]}>
+          <group position={[-sw / 2, 0, 0]}>
+            {sash(sw)}
+            <Box size={[0.03, 0.16, 0.025]} position={[-sw / 2 + 0.035, 1.05, 0.05]} material={mat('#e9ebee', { roughness: 0.3 })} />
+          </group>
+        </group>
+        {/* rod and curtains, gathered at the outer ends */}
+        <Cyl r={0.012} h={W + 0.6} position={[0, H + 0.2, z + 0.17]} rotation={[0, 0, Math.PI / 2]} color="#26282d" segments={10} />
+        {[-1, 1].map((s) => (
+          <group key={s} position={[s * (W / 2 - 0.02), 0, z + 0.17]}>
+            {[0, 1, 2, 3].map((i) => (
+              <Cyl key={i} r={0.035} h={H + 0.16} position={[(i - 1.5) * 0.05, (H + 0.16) / 2 + 0.03, (i % 2) * 0.022]} material={curtain} segments={10} />
+            ))}
+          </group>
+        ))}
+      </group>
+    </group>
+  )
+}
+
+function SlidingDoorBase({ v }: P) {
   const fps = useView((s) => s.fps)
   const root = useRef<THREE.Group>(null)
   const tall = useRef<THREE.Group>(null)

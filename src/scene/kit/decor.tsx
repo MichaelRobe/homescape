@@ -7,6 +7,7 @@ import { Ball, Box, Cyl, mat, rng } from './primitives'
 import { useScreen } from './screens'
 import { artTexture, keyboardTexture, pegboardTexture } from './textures'
 import { monitorOn, type Visual } from './visual'
+import { flatRing } from './custom'
 
 /*
  * Desk and decor: keyboard, mouse, mouse pad, portrait monitor, desk plant, pegboard (SKÅDIS style), painting, aquarium.
@@ -137,12 +138,19 @@ export function Mirror({ v }: P) {
     const ft = v.opts.len ? 0.028 : 0.018
     return (
       <group position={[0, v.opts.len ? 1.2 + R : 1.55, -0.012]}>
-        <mesh>
-          <torusGeometry args={[R - 0.01, ft, 10, 48]} />
-          <meshStandardMaterial color={frame} roughness={0.5} />
-        </mesh>
-        <mesh material={glass} position={[0, 0, 0.002]}>
-          <circleGeometry args={[R - 0.02, 48]} />
+        {v.opts.len ? (
+          // custom.6: a flat wooden band, not a tube (hall 01, 06)
+          <mesh geometry={flatRing(R)} position={[0, 0, -0.01]} castShadow>
+            <meshStandardMaterial color={frame} roughness={0.6} />
+          </mesh>
+        ) : (
+          <mesh>
+            <torusGeometry args={[R - 0.01, ft, 10, 48]} />
+            <meshStandardMaterial color={frame} roughness={0.5} />
+          </mesh>
+        )}
+        <mesh material={glass} position={[0, 0, v.opts.len ? 0.008 : 0.002]}>
+          <circleGeometry args={[v.opts.len ? R - 0.05 : R - 0.02, 48]} />
         </mesh>
       </group>
     )

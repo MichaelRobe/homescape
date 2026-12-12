@@ -898,24 +898,6 @@ export function OakDiningTable() {
   )
 }
 
-const backGeo = new THREE.TorusGeometry(0.235, 0.034, 10, 32, Math.PI * 1.52)
-const CHAIR_BOUCLE = '#93918c'
-/**
- * Grey bouclé dining armchair on oak legs (Chair style 'boucle', lounge photo 08): a thick padded seat, and a tall
- * upholstered band that wraps from one front corner round the back to the other, resting on the seat at the back.
- */
-export function BoucleChair() {
-  const fabric = mat(CHAIR_BOUCLE, { roughness: 1 })
-  return (
-    <group>
-      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Rod key={`${sx}${sz}`} a={[sx * 0.16, 0.42, sz * 0.15]} b={[sx * 0.22, 0, sz * 0.21]} r={0.02} color="#d0ab7c" />))}
-      <Box size={[0.5, 0.1, 0.48]} position={[0, 0.46, 0.02]} material={fabric} radius={0.045} />
-      <mesh geometry={backGeo} material={fabric} position={[0, 0.66, 0.02]} rotation={[Math.PI / 2, 0, Math.PI * 0.99]} scale={[1, 1, 2.0]} castShadow />
-      <Box size={[0.34, 0.14, 0.07]} position={[0, 0.56, -0.19]} material={fabric} radius={0.03} />
-    </group>
-  )
-}
-
 /** Sit-stand desk (Desk style 'sitStand'): a T frame with two columns and feet, a crossbar, a control pad; Item.top/body. */
 export function SitStandDesk({ L, top, frame }: { L: number; top: string; frame: string }) {
   return (
@@ -930,55 +912,6 @@ export function SitStandDesk({ L, top, frame }: { L: number; top: string; frame:
       ))}
       <Box size={[L - 0.4, 0.05, 0.04]} position={[0, 0.69, -0.12]} color={frame} />
       <Box size={[0.12, 0.02, 0.05]} position={[L / 2 - 0.25, 0.71, 0.33]} color={C.ink} shadow={false} />
-    </group>
-  )
-}
-
-/** Bird of paradise in a white pot (Plant style 'bird'): tall stems with long paddle leaves. Item.body: the pot. */
-export function BirdOfParadise({ pot }: { pot: string }) {
-  const leaves: [number, number, number][] = [
-    [0, 1.3, 0.05],
-    [1.2, 1.15, 0.35],
-    [2.3, 1.45, 0.25],
-    [3.3, 1.05, 0.45],
-    [4.3, 1.35, 0.3],
-    [5.4, 1.2, 0.4],
-  ]
-  return (
-    <group>
-      <Cyl r={0.17} rTop={0.2} h={0.36} position={[0, 0.18, 0]} color={pot} segments={24} />
-      {leaves.map(([a, h, lean], i) => {
-        const x = Math.sin(a) * lean * 0.6
-        const z = Math.cos(a) * lean * 0.6
-        return (
-          <group key={i}>
-            <Rod a={[0, 0.34, 0]} b={[x, h - 0.25, z]} r={0.01} color={C.leafDark} segments={6} />
-            <group position={[x * 1.15, h, z * 1.15]} rotation={[Math.cos(a) * lean, a, -Math.sin(a) * lean]}>
-              <Ball r={0.22} scale={[0.36, 1, 0.07]} color={i % 2 ? C.leafDark : '#4f8f60'} />
-            </group>
-          </group>
-        )
-      })}
-    </group>
-  )
-}
-
-/** Calathea in a mint pot on a three-legged wooden plant stand (Plant style 'calathea'). Item.body: the pot. */
-export function CalatheaOnStand({ pot }: { pot: string }) {
-  const leaves = Array.from({ length: 11 }, (_, i) => [(i * 2.4) % (Math.PI * 2), 0.18 + (i % 3) * 0.05, 0.5 + (i % 4) * 0.12] as const)
-  return (
-    <group>
-      {[0, 1, 2].map((i) => {
-        const a = (i / 3) * Math.PI * 2
-        return <Rod key={i} a={[Math.sin(a) * 0.1, 0.42, Math.cos(a) * 0.1]} b={[Math.sin(a) * 0.18, 0, Math.cos(a) * 0.18]} r={0.014} color={OAK} />
-      })}
-      <Cyl r={0.15} h={0.025} position={[0, 0.43, 0]} color={OAK} segments={24} />
-      <Cyl r={0.12} rTop={0.14} h={0.2} position={[0, 0.54, 0]} color={pot} segments={22} />
-      {leaves.map(([a, out, tilt], i) => (
-        <group key={i} position={[Math.sin(a) * out, 0.86 + (i % 3) * 0.06, Math.cos(a) * out]} rotation={[Math.cos(a) * tilt, a, -Math.sin(a) * tilt]}>
-          <Ball r={0.15} scale={[0.6, 1, 0.08]} color={i % 2 ? '#3f6b4a' : '#5b8a5e'} />
-        </group>
-      ))}
     </group>
   )
 }
@@ -1084,6 +1017,428 @@ export function StarPendant({ v }: P) {
     <group>
       <Cyl r={0.004} h={1.0} position={[0, 2.1, 0]} color="#2a2c33" shadow={false} />
       <mesh geometry={starGeometry(7, 0.3, 0.14, 0.05)} position={[0, 1.38, 0]} material={paper} castShadow />
+    </group>
+  )
+}
+
+/* ---------- custom.6: models matched to the flat's photos ---------- */
+
+/**
+ * A leaf: a pointed blade along +y (base at the origin), Item width along x, curling toward +z by `bend` at the tip.
+ * UVs span the blade (u across, v along) so a vein texture fits. Cached per size.
+ */
+const leafCache = new Map<string, THREE.BufferGeometry>()
+function leafGeo(L: number, W: number, bend: number, round = 0.85) {
+  const key = `${L}|${W}|${bend}|${round}`
+  let g = leafCache.get(key)
+  if (g) return g
+  const n = 10
+  const side = (t: number) => (W / 2) * Math.pow(Math.sin(Math.PI * Math.pow(t, round)), 0.9)
+  const s = new THREE.Shape().moveTo(0, 0)
+  for (let i = 1; i <= n; i++) s.lineTo(side(i / n), (L * i) / n)
+  for (let i = n - 1; i >= 0; i--) s.lineTo(-side(i / n), (L * i) / n)
+  g = new THREE.ShapeGeometry(s, 4)
+  const p = g.attributes.position as THREE.BufferAttribute
+  const uv = g.attributes.uv as THREE.BufferAttribute
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i)
+    const y = p.getY(i)
+    p.setZ(i, bend * L * Math.pow(y / L, 2) + Math.abs(x) * 0.25)
+    uv.setXY(i, x / W + 0.5, y / L)
+  }
+  g.computeVertexNormals()
+  leafCache.set(key, g)
+  return g
+}
+
+/** Leaf materials: a base color with a pale midrib and side veins, or calathea stripes (canvas drawn once per look). */
+const leafMats = new Map<string, THREE.MeshStandardMaterial>()
+function leafMat(base: string, vein: string, stripes = false) {
+  const key = `${base}|${vein}|${stripes}`
+  let m = leafMats.get(key)
+  if (m) return m
+  const c = document.createElement('canvas')
+  c.width = 64
+  c.height = 128
+  const g = c.getContext('2d')!
+  g.fillStyle = base
+  g.fillRect(0, 0, 64, 128)
+  g.strokeStyle = vein
+  g.lineWidth = stripes ? 3 : 1.5
+  g.globalAlpha = stripes ? 0.75 : 0.5
+  for (let i = 0; i < (stripes ? 9 : 12); i++) {
+    const y = 128 - (i + 1) * (stripes ? 13 : 10)
+    for (const s of [-1, 1]) {
+      g.beginPath()
+      g.moveTo(32, y)
+      g.quadraticCurveTo(32 + s * 16, y - 6, 32 + s * 31, y - (stripes ? 18 : 14))
+      g.stroke()
+    }
+  }
+  g.globalAlpha = 0.9
+  g.lineWidth = 2.5
+  g.beginPath()
+  g.moveTo(32, 128)
+  g.lineTo(32, 0)
+  g.stroke()
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.flipY = false
+  m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75, side: THREE.DoubleSide })
+  leafMats.set(key, m)
+  return m
+}
+
+type Stem = { a: number; len: number; lean: number; leaf: [number, number]; tilt: number; roll: number }
+/** Stems from a point (the soil), each ending in a leaf that carries on outward from the stem. */
+function Stems({ y, stems, stem, leaf, bend, round }: { y: number; stems: Stem[]; stem: string; leaf: THREE.Material; bend: number; round?: number }) {
+  return (
+    <group position={[0, y, 0]}>
+      {stems.map((s, i) => {
+        const tip: V3 = [Math.sin(s.a) * Math.sin(s.lean) * s.len, Math.cos(s.lean) * s.len, Math.cos(s.a) * Math.sin(s.lean) * s.len]
+        return (
+          <group key={i}>
+            {s.len > 0.03 && <Rod a={[0, 0, 0]} b={tip} r={0.007} color={stem} segments={5} />}
+            <mesh geometry={leafGeo(s.leaf[0], s.leaf[1], bend, round)} material={leaf} position={tip} rotation={new THREE.Euler(s.tilt, s.a, s.roll, 'YXZ')} castShadow />
+          </group>
+        )
+      })}
+    </group>
+  )
+}
+
+/** Seeded stem layout: n stems spread round (golden angle), lengths, leans and leaf sizes within the given ranges. */
+function stemSet(seed: number, n: number, len: [number, number], lean: [number, number], leaf: [number, number], wRatio: number, tiltAdd: number): Stem[] {
+  const r = rng(seed)
+  return Array.from({ length: n }, (_, i) => {
+    const k = r()
+    const L = leaf[0] + r() * (leaf[1] - leaf[0])
+    const ln = lean[0] + k * (lean[1] - lean[0])
+    return { a: i * 2.39996 + r() * 0.4, len: len[1] - k * (len[1] - len[0]), lean: ln, leaf: [L, L * wRatio], tilt: ln + tiltAdd + r() * 0.25, roll: (r() - 0.5) * 0.5 }
+  })
+}
+
+const BIRD_STEMS = stemSet(7, 8, [0.55, 1.12], [0.06, 0.45], [0.4, 0.55], 0.42, 0.18)
+/** Bird of paradise in a white pot (Plant style 'bird', lounge 06, 13): long upright stems with big paddle leaves. Item.body: the pot. */
+export function BirdOfParadise({ pot }: { pot: string }) {
+  return (
+    <group>
+      <Cyl r={0.17} rTop={0.2} h={0.36} position={[0, 0.18, 0]} color={pot} segments={28} />
+      <Cyl r={0.185} h={0.01} position={[0, 0.355, 0]} color="#4a3a2c" segments={28} shadow={false} />
+      <Stems y={0.36} stems={BIRD_STEMS} stem="#5d7f4a" leaf={leafMat('#2f6a3e', '#5f9467')} bend={0.14} />
+    </group>
+  )
+}
+
+const CAL_STEMS = stemSet(3, 20, [0.06, 0.22], [0.2, 1.0], [0.3, 0.42], 0.26, 0.35)
+/** Rattlesnake calathea in a pot on a three-legged wooden stand (Plant style 'calathea', lounge 06): long arching leaves with dark blotches. Item.body: the pot. */
+export function CalatheaOnStand({ pot }: { pot: string }) {
+  return (
+    <group>
+      {[0, 1, 2].map((i) => {
+        const a = (i / 3) * Math.PI * 2
+        return <Rod key={i} a={[Math.sin(a) * 0.1, 0.42, Math.cos(a) * 0.1]} b={[Math.sin(a) * 0.18, 0, Math.cos(a) * 0.18]} r={0.014} color={OAK} />
+      })}
+      <Cyl r={0.15} h={0.025} position={[0, 0.43, 0]} color={OAK} segments={24} />
+      <Cyl r={0.12} rTop={0.14} h={0.2} position={[0, 0.54, 0]} color={pot} segments={22} />
+      <Stems y={0.63} stems={CAL_STEMS} stem="#6f8f5c" leaf={leafMat('#5d8a4c', '#2b4a2e', true)} bend={0.22} />
+    </group>
+  )
+}
+
+/**
+ * The bouclé chair's band: a padded roll from one front corner round the back to the other, highest at the back (0.75 m)
+ * and dropping to the armrests (0.63 m). A tube, stretched upright so it reads as a band (taller than thick).
+ */
+let bandGeo: THREE.TubeGeometry | null = null
+function chairBand() {
+  if (bandGeo) return bandGeo
+  const S = 1.6
+  const end = Math.PI - 0.72
+  const pts = Array.from({ length: 25 }, (_, i) => {
+    const a = -end + (2 * end * i) / 24
+    const y = 0.63 + 0.12 * ((1 + Math.cos(a)) / 2)
+    return new THREE.Vector3(0.25 * Math.sin(a), y / S, -0.24 * Math.cos(a) + 0.02)
+  })
+  bandGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, 0.03, 10, false)
+  bandGeo.scale(1, S, 1)
+  return bandGeo
+}
+
+/**
+ * Grey bouclé dining armchair on oak legs (Chair style 'boucle', lounge photo 08): a thick padded seat and an upholstered
+ * band above it that wraps from one front corner round the back to the other, its ends forming the armrests; tipped back
+ * a little, it rests on the seat only at the back.
+ */
+export function BoucleChair() {
+  const fabric = mat('#96948f', { roughness: 1 })
+  return (
+    <group>
+      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Rod key={`${sx}${sz}`} a={[sx * 0.15, 0.42, sz * 0.14]} b={[sx * 0.21, 0, sz * 0.2]} r={0.018} color="#d0ab7c" />))}
+      <Box size={[0.5, 0.1, 0.47]} position={[0, 0.46, 0.02]} material={fabric} radius={0.045} />
+      {/* the back joint between seat and band */}
+      <Box size={[0.2, 0.2, 0.05]} position={[0, 0.6, -0.2]} rotation={[-0.12, 0, 0]} material={fabric} radius={0.02} />
+      <mesh geometry={chairBand()} material={fabric} castShadow />
+      {[-1, 1].map((sx) => (
+        <Ball key={sx} r={0.03} position={[sx * 0.25 * Math.sin(Math.PI - 0.72), 0.636, 0.24 * Math.cos(0.72) + 0.02]} scale={[1, 1.6, 1]} material={fabric} />
+      ))}
+    </group>
+  )
+}
+
+/** Round mirror frame: a flat wooden band (the hall mirror, hall 01, 06). Cached per radius. */
+const ringCache = new Map<number, THREE.ExtrudeGeometry>()
+export function flatRing(R: number, band = 0.055, depth = 0.022) {
+  let g = ringCache.get(R)
+  if (g) return g
+  const s = new THREE.Shape().absarc(0, 0, R, 0, Math.PI * 2, false)
+  s.holes.push(new THREE.Path().absarc(0, 0, R - band, 0, Math.PI * 2, true))
+  g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2, curveSegments: 64 })
+  ringCache.set(R, g)
+  return g
+}
+
+/** A rectangle with rounded top corners (the leaning mirror), x centered, y from 0. */
+function archRect(w: number, h: number, r: number) {
+  const s = new THREE.Shape().moveTo(-w / 2, 0).lineTo(w / 2, 0).lineTo(w / 2, h - r)
+  s.quadraticCurveTo(w / 2, h, w / 2 - r, h)
+  s.lineTo(-w / 2 + r, h)
+  s.quadraticCurveTo(-w / 2, h, -w / 2, h - r)
+  s.closePath()
+  return s
+}
+let leanGeos: { frame: THREE.ExtrudeGeometry; glass: THREE.ShapeGeometry } | null = null
+/**
+ * Leaning floor mirror (Standing mirror style 'lean', main bedroom 01): a tall mirror with rounded top corners in a light
+ * wooden frame, leaning back on a fold-out leg. Item.body: the frame.
+ */
+export function LeaningMirror({ v }: P) {
+  if (!leanGeos) {
+    const outer = archRect(0.56, 1.6, 0.1)
+    const inner = archRect(0.48, 1.52, 0.07)
+    const hole = new THREE.Path(inner.getPoints(24).map((p) => new THREE.Vector2(p.x, p.y + 0.04)))
+    outer.holes.push(hole)
+    const glassShape = new THREE.Shape(inner.getPoints(24).map((p) => new THREE.Vector2(p.x, p.y + 0.04)))
+    leanGeos = { frame: new THREE.ExtrudeGeometry(outer, { depth: 0.03, bevelEnabled: false, curveSegments: 12 }), glass: new THREE.ShapeGeometry(glassShape) }
+  }
+  const frame = mat(v.opts.body ?? '#e6dcc8', { roughness: 0.6 })
+  const glass = mat('#dfe8f5', { metalness: 0.75, roughness: 0.08, emissive: '#cfdcf0', emissiveIntensity: 0.15 })
+  return (
+    <group position={[0, 0, 0.1]} rotation-x={-0.17}>
+      <mesh geometry={leanGeos.frame} material={frame} position={[0, 0, -0.015]} castShadow />
+      <mesh geometry={leanGeos.glass} material={glass} position={[0, 0, 0.016]} />
+      <Box size={[0.04, 1.1, 0.025]} position={[0, 0.6, -0.15]} rotation={[0.3, 0, 0]} material={frame} />
+    </group>
+  )
+}
+
+/**
+ * Alcove shower (Shower style 'alcove', en-suite 01): a low white tray, a chrome-framed front of two overlapping sliding
+ * glass doors, a tiled pier on the open side (Item.body), and an electric shower with a riser rail on the back wall.
+ */
+export function AlcoveShower({ v, S, glass }: { v: Visual; S: number; glass: THREE.Material }) {
+  const chrome = mat('#d4d8dc', { roughness: 0.25, metalness: 0.35 })
+  const H = 1.9
+  const pw = S / 2 + 0.03
+  return (
+    <group>
+      <Box size={[S, 0.05, S]} position={[0, 0.025, 0]} color={C.white} radius={0.01} />
+      <Box size={[S - 0.12, 0.006, S - 0.12]} position={[0, 0.051, 0]} color="#eef1f3" shadow={false} />
+      <Cyl r={0.04} h={0.004} position={[-S / 2 + 0.25, 0.055, -S / 2 + 0.3]} material={chrome} segments={16} shadow={false} />
+      {/* tiled pier on the open side */}
+      <Box size={[0.1, 2.0, S]} position={[S / 2 - 0.05, 1.05, 0]} color={v.opts.body ?? '#c9b393'} />
+      {/* front: rails, posts and two sliding panes */}
+      <Box size={[S - 0.1, 0.035, 0.05]} position={[-0.05, 0.07, S / 2 - 0.03]} material={chrome} />
+      <Box size={[S - 0.1, 0.045, 0.06]} position={[-0.05, 0.05 + H, S / 2 - 0.03]} material={chrome} />
+      <Box size={[0.03, H, 0.04]} position={[-S / 2 + 0.015, 0.05 + H / 2, S / 2 - 0.03]} material={chrome} />
+      {[0, 1].map((i) => {
+        const x = -S / 2 + 0.03 + pw / 2 + i * (S - 0.1 - pw - 0.03)
+        return (
+          <group key={i} position={[x, 0.05 + H / 2, S / 2 - 0.02 - i * 0.025]}>
+            <mesh material={glass} renderOrder={4}>
+              <boxGeometry args={[pw, H - 0.06, 0.008]} />
+            </mesh>
+            <Box size={[0.02, H - 0.06, 0.02]} position={[(i ? -1 : 1) * (pw / 2 - 0.01), 0, 0]} material={chrome} shadow={false} />
+            <Cyl r={0.009} h={0.32} position={[(i ? -1 : 1) * (pw / 2 - 0.06), 0, 0.03]} material={chrome} segments={8} />
+          </group>
+        )
+      })}
+      {/* electric shower unit, riser rail and head on the back wall */}
+      <Box size={[0.2, 0.3, 0.09]} position={[-S / 2 + 0.2, 1.4, -S / 2 + 0.05]} color={C.white} radius={0.025} />
+      <Box size={[0.06, 0.04, 0.01]} position={[-S / 2 + 0.2, 1.47, -S / 2 + 0.096]} color="#9aa3ad" shadow={false} />
+      <Cyl r={0.011} h={0.95} position={[-S / 2 + 0.42, 1.55, -S / 2 + 0.04]} material={chrome} segments={8} />
+      <Cyl r={0.055} h={0.025} position={[-S / 2 + 0.42, 1.95, -S / 2 + 0.11]} rotation={[0.45, 0, 0]} material={chrome} segments={20} />
+    </group>
+  )
+}
+
+/**
+ * Panel bath (Bathtub style 'panel', bathroom 01, 02): a white acrylic bath with a flat front panel, a rolled rim round a
+ * hollow tub, a mixer at the +x end and a bamboo bath tray across.
+ */
+export function PanelBath() {
+  const chrome = mat('#d4d8dc', { roughness: 0.25, metalness: 0.35 })
+  const L = 1.6
+  const D = 0.72
+  const H = 0.56
+  return (
+    <group>
+      <Box size={[L, H - 0.04, 0.03]} position={[0, (H - 0.04) / 2, D / 2 - 0.015]} color={C.white} radius={0.008} />
+      <Box size={[L, 0.008, 0.02]} position={[0, 0.07, D / 2 + 0.002]} color="#e6e8eb" shadow={false} />
+      {/* rim */}
+      <Box size={[L, 0.04, 0.09]} position={[0, H - 0.02, D / 2 - 0.045]} color={C.white} radius={0.015} />
+      <Box size={[L, 0.04, 0.09]} position={[0, H - 0.02, -D / 2 + 0.045]} color={C.white} radius={0.015} />
+      <Box size={[0.14, 0.04, D - 0.16]} position={[-L / 2 + 0.07, H - 0.02, 0]} color={C.white} radius={0.015} />
+      <Box size={[0.14, 0.04, D - 0.16]} position={[L / 2 - 0.07, H - 0.02, 0]} color={C.white} radius={0.015} />
+      {/* the tub inside: floor and sloping walls */}
+      <Box size={[L - 0.34, 0.02, D - 0.26]} position={[0.03, 0.16, 0]} color="#f1f3f5" shadow={false} />
+      <Box size={[L - 0.26, H - 0.2, D - 0.18]} position={[0.03, 0.16 + (H - 0.2) / 2 - 0.02, 0]} color="#f7f8fa" radius={0.08} shadow={false} />
+      <Box size={[L - 0.1, H - 0.06, D - 0.04]} position={[0, (H - 0.06) / 2, 0]} color={C.white} shadow={false} />
+      <Cyl r={0.022} h={0.004} position={[L / 2 - 0.3, 0.172, 0]} material={chrome} segments={14} shadow={false} />
+      {/* mixer at the +x end */}
+      <Cyl r={0.02} h={0.12} position={[L / 2 - 0.08, H + 0.06, -0.12]} material={chrome} segments={10} />
+      <Cyl r={0.014} h={0.12} position={[L / 2 - 0.12, H + 0.11, -0.12]} rotation={[0, 0, Math.PI / 2]} material={chrome} segments={8} />
+      <Box size={[0.05, 0.015, 0.03]} position={[L / 2 - 0.08, H + 0.125, -0.12]} material={chrome} shadow={false} />
+      {/* bamboo tray across the bath */}
+      <Box size={[0.15, 0.02, D + 0.02]} position={[-0.3, H + 0.01, 0]} color="#c99a5e" />
+    </group>
+  )
+}
+
+/** Bamboo bathroom shelf (Drawer unit style 'bamboo', bathroom 02): open tiers between two ladder sides, a plant on top. */
+export function BambooShelf({ v }: P) {
+  const wood = v.opts.body ?? '#c9a26a'
+  return (
+    <group>
+      {[-1, 1].map((s) => (
+        <group key={s}>
+          <Box size={[0.025, 0.84, 0.03]} position={[s * 0.19, 0.42, 0.2]} color={wood} />
+          <Box size={[0.025, 0.84, 0.03]} position={[s * 0.19, 0.42, -0.2]} color={wood} />
+        </group>
+      ))}
+      {[0.08, 0.42, 0.8].map((y) => (
+        <Box key={y} size={[0.4, 0.018, 0.44]} position={[0, y, 0]} color={wood} />
+      ))}
+      <Cyl r={0.07} rTop={0.08} h={0.1} position={[0.08, 0.86, 0]} color="#2a2c33" segments={16} />
+      <Ball r={0.09} position={[0.08, 0.96, 0]} scale={[1.2, 0.6, 1.2]} color="#5b8a5e" flat detail={1} />
+      <Cyl r={0.035} h={0.22} position={[-0.1, 0.92, 0.05]} color="#3b8fd0" segments={12} />
+    </group>
+  )
+}
+
+/** Black woven box bin with a lid (Trash bin style 'box', lounge 10): 40 × 28 cm, 65 cm high. */
+export function BoxBin() {
+  const black = '#1f2024'
+  return (
+    <group>
+      <Box size={[0.38, 0.6, 0.27]} position={[0, 0.3, 0]} color={black} radius={0.01} />
+      {Array.from({ length: 11 }, (_, i) => (
+        <Box key={i} size={[0.384, 0.008, 0.274]} position={[0, 0.06 + i * 0.05, 0]} color="#34363b" shadow={false} />
+      ))}
+      <Box size={[0.4, 0.035, 0.29]} position={[0, 0.618, 0]} color={black} radius={0.012} />
+    </group>
+  )
+}
+
+/**
+ * Robot vacuum base station (Robot vacuum style 'station', lounge 03): a white auto-empty tower with a dust-bag lid and a
+ * low ramp in front where the robot parks.
+ */
+export function VacuumStation() {
+  return (
+    <group>
+      <Box size={[0.34, 0.02, 0.3]} position={[0, 0.01, 0.02]} color="#eceef1" radius={0.006} />
+      <Box size={[0.32, 0.4, 0.2]} position={[0, 0.2, -0.09]} color={C.white} radius={0.03} />
+      <Box size={[0.3, 0.02, 0.18]} position={[0, 0.405, -0.09]} color="#d9dce1" radius={0.008} />
+      <Box size={[0.08, 0.012, 0.004]} position={[0, 0.3, 0.012]} color="#9aa3ad" shadow={false} />
+    </group>
+  )
+}
+
+/**
+ * Apartment block (custom.6, kind 'building', Garden and balcony): the massing of a neighbouring block for the street
+ * around a flat (apartment mode). Item.len × Item.len2, Item.variant floors (2.8 m each). The facade is painted on a
+ * canvas per face: white render on the ground and top floors and in a vertical bay every 12 m, brick (Item.body) between,
+ * a window per 3.2 m bay and floor; a dark fascia and a low grey metal hip roof (Item.top). Like the real blocks round the
+ * flat (street view, aerial photos). Item.style 'cut': the rest of the flat's own block, drawn only up to the flat's
+ * floor (the floors below it, Item.variant minus one) with no fascia or roof, so it never hides the dollhouse flat.
+ */
+const blockFaces = new Map<string, THREE.MeshStandardMaterial>()
+function blockFace(len: number, floors: number, H: number, brick: string, render: string) {
+  const key = `${len.toFixed(1)}|${floors}|${H.toFixed(2)}|${brick}|${render}`
+  let m = blockFaces.get(key)
+  if (m) return m
+  const PX = 14
+  const c = document.createElement('canvas')
+  c.width = Math.min(2048, Math.max(32, Math.round(len * PX)))
+  c.height = Math.round(H * PX)
+  const sx = c.width / len
+  const g = c.getContext('2d')!
+  const y = (m_: number) => c.height - m_ * PX // metres above ground to canvas y
+  g.fillStyle = brick
+  g.fillRect(0, 0, c.width, c.height)
+  // brick courses
+  g.strokeStyle = 'rgba(255,255,255,0.10)'
+  g.lineWidth = 1
+  for (let h = 0; h < H; h += 0.3) {
+    g.beginPath()
+    g.moveTo(0, y(h))
+    g.lineTo(c.width, y(h))
+    g.stroke()
+  }
+  g.fillStyle = render
+  g.fillRect(0, y(2.8), c.width, 2.8 * PX) // ground floor
+  if (floors > 2) g.fillRect(0, 0, c.width, y((floors - 1) * 2.8)) // top floor
+  const bays = Math.max(1, Math.round(len / 3.2))
+  const bw = len / bays
+  for (let b = 0; b < bays; b++) {
+    const x0 = b * bw
+    if (bays > 3 && b % 4 === 1) g.fillRect(x0 * sx, 0, bw * sx, c.height) // a white render bay
+    for (let f = 0; f < floors; f++) {
+      const wx = (x0 + bw / 2 - 0.65) * sx
+      const wy = y(f * 2.8 + 2.25)
+      g.fillStyle = '#e9eaec'
+      g.fillRect(wx - 2, wy - 2, 1.3 * sx + 4, 1.3 * PX + 4)
+      g.fillStyle = '#3e4652'
+      g.fillRect(wx, wy, 1.3 * sx, 1.3 * PX)
+      g.fillStyle = '#e9eaec'
+      g.fillRect(wx + 0.62 * sx, wy, 2, 1.3 * PX)
+      g.fillStyle = render
+    }
+  }
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 4
+  m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })
+  blockFaces.set(key, m)
+  return m
+}
+
+let hipGeo: THREE.CylinderGeometry | null = null
+export function Building({ v }: P) {
+  const W = v.opts.len ?? 20
+  const D = v.opts.len2 ?? 12
+  const floors = Math.max(1, Math.min(8, Number(v.opts.variant ?? 4) || 4))
+  const cut = v.opts.style === 'cut'
+  const shown = cut ? Math.max(1, floors - 1) : floors
+  const H = shown * 2.8 + (cut ? 0 : 0.3)
+  const brick = v.opts.body ?? '#94503d'
+  const render = '#ecebe6'
+  hipGeo ??= new THREE.CylinderGeometry(0.16, Math.SQRT1_2, 1, 4, 1).rotateY(Math.PI / 4)
+  const front = blockFace(W, shown, H, brick, render)
+  const side = blockFace(D, shown, H, brick, render)
+  const top = mat(v.opts.top ?? (cut ? '#6f7378' : '#8f959c'), { roughness: 0.55, metalness: 0.15 })
+  return (
+    <group>
+      <mesh position={[0, H / 2, 0]} material={[side, side, top, top, front, front]} castShadow receiveShadow>
+        <boxGeometry args={[W, H, D]} />
+      </mesh>
+      {!cut && (
+        <>
+          <Box size={[W + 0.3, 0.35, D + 0.3]} position={[0, H + 0.17, 0]} color="#3a3d42" />
+          <mesh geometry={hipGeo} material={top} position={[0, H + 0.35 + 0.9, 0]} scale={[W + 0.3, 1.8, D + 0.3]} castShadow />
+        </>
+      )}
     </group>
   )
 }

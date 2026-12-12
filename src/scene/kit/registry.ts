@@ -252,6 +252,7 @@ export const KIT: Record<ItemKind, ComponentType<{ v: Visual }>> = {
   arcLamp: X.ArcLamp,
   donutLamp: X.DonutLamp,
   builtIn: X.BuiltIn,
+  building: X.Building,
   hobUnit: X.HobUnit,
   cisternLedge: X.CisternLedge,
   moonChair: X.MoonChair,

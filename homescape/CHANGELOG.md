@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0-custom.6
+
+- **Apartment blocks for the street:** a new Apartment block item (Garden and balcony) draws a neighbouring block: width,
+  depth and 2 to 5 floors on the card, white render on the ground and top floors with brick between, a window per bay and
+  floor, a dark fascia and a low grey metal roof. Under a flat, the street's lawns, paths and car parks no longer crowd
+  the room bar, the room list or the room names.
+- **Balcony glazing as one unit:** a sliding door style draws a three-pane white uPVC unit whose middle pane is a door
+  that swings in when it opens, with curtains gathered on a black rod.
+- **New models:** a bird of paradise with long paddle leaves and a calathea with arching blotched leaves, a bouclé dining
+  chair with a raised band that drops to the arms, a flat oak frame on the round mirror, a leaning floor mirror with
+  rounded corners, a white panel bath with a bamboo tray, an alcove shower with sliding glass doors and an electric
+  shower, an open bamboo bathroom shelf, a robot vacuum base station, and a black lidded box bin. These are styles in the
+  plan file; the cards have no control for them yet.
+
 ## 0.5.0-custom.5
 
 - **Closer to the real flat:** a tiled-wall finish for bathrooms (small mosaic squares), floor tints, painted feature

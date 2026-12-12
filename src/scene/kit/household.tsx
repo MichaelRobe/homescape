@@ -14,7 +14,7 @@ import { Ball, Box, Cyl, mat } from './primitives'
 import { Flames } from './smart'
 import { artTexture } from './textures'
 import type { Visual } from './visual'
-import { starGeometry } from './custom'
+import { LeaningMirror, starGeometry } from './custom'
 
 /*
  * Household items: lights, climate, media, security, sensors, smart devices, kitchen, bath, furniture, decor, pets, garden,
@@ -1601,6 +1601,7 @@ export function Whiteboard({ v }: P) {
 
 /** Standing (cheval) mirror: a full-length mirror tilted back slightly between two posts on feet; the frame in Item.body. */
 export function ChevalMirror({ v }: P) {
+  if (v.opts.style === 'lean') return <LeaningMirror v={v} />
   const frame = mat(v.opts.body ?? '#8a5a3b', { roughness: 0.6 })
   const glass = mat('#dfe8f5', { metalness: 0.75, roughness: 0.08, emissive: '#cfdcf0', emissiveIntensity: 0.15 })
   const W = 0.5

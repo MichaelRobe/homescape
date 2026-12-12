@@ -307,6 +307,7 @@ export type ItemKind =
   | 'arcLamp'
   | 'donutLamp'
   | 'builtIn'
+  | 'building'
   | 'hobUnit'
   | 'cisternLedge'
   | 'moonChair'

@@ -1,4 +1,4 @@
-import { isAperture, roomAt } from './geometry'
+import { isAperture, isStreetSurface, roomAt } from './geometry'
 import type { Item, Layout, Level, Room } from './types'
 
 /*
@@ -38,6 +38,13 @@ export const clampFloor = (n: number) => Math.max(0, Math.min(MAX_BUILDING_FLOOR
  * they lie at street level; balconies and terraces belong to the flat.
  */
 export const isStreetRoom = (room: Pick<Room, 'type'>) => room.type === 'garden'
+
+/**
+ * Custom (fork): whether a room is part of the home's own room lists (room bar, the panel's list, view mode names). Street
+ * surfaces never are (isStreetSurface); under a flat no street room is either (lawns, paths, the next block's ground).
+ */
+export const homeRoom = (layout: Pick<Layout, 'apartment'> | null | undefined, room: Pick<Room, 'type' | 'floor'>) =>
+  !isStreetSurface(room) && !(isApartment(layout) && isStreetRoom(room))
 
 /**
  * Whether an item stands on the street: the room under it (roomAt) is a street room. Doors and windows stay in the home's

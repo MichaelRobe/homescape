@@ -340,6 +340,7 @@ export const CATALOG: Record<ItemKind, KindMeta> = {
   // custom.3: drawn from the photos of the flat (kit/custom.tsx)
   donutLamp: { label: t('Donut lamp'), group: 'light', domains: LIGHTISH, size: [0.31, 0.31], labelY: 0.4 },
   builtIn: { label: t('Built-in cupboard'), group: 'furniture', domains: [], size: [1.5, 0.6], labelY: 2.7, wall: true },
+  building: { label: t('Apartment block'), group: 'outdoor', domains: [], size: [20, 12], labelY: 13 },
   hobUnit: { label: t('Hob with hood'), group: 'appliance', domains: [], size: [0.62, 0.62], labelY: 1.2, wall: true },
   cisternLedge: { label: t('Cistern ledge'), group: 'bath', domains: [], size: [1.6, 0.24], labelY: 1.9, wall: true },
   moonChair: { label: t('Moon chair'), group: 'outdoor', domains: [], size: [0.86, 0.8], labelY: 1.1 },
@@ -432,7 +433,7 @@ export const BODY_COLORS: [string, string][] = [
 ]
 
 /** Custom (fork): item kinds ported from the Home 3D model (kit/custom.tsx); not in upstream's sample home (tools/demo-check.mjs) */
-export const CUSTOM_KINDS: ItemKind[] = ['pullUpTower', 'dumbbells', 'footstool', 'bedBench', 'sideboard', 'drawerChest', 'consoleTable', 'netCabinet', 'ladderShelf', 'arcLamp', 'donutLamp', 'builtIn', 'hobUnit', 'cisternLedge', 'moonChair', 'bistroTable', 'presents', 'cubeShelf']
+export const CUSTOM_KINDS: ItemKind[] = ['pullUpTower', 'dumbbells', 'footstool', 'bedBench', 'sideboard', 'drawerChest', 'consoleTable', 'netCabinet', 'ladderShelf', 'arcLamp', 'donutLamp', 'builtIn', 'hobUnit', 'cisternLedge', 'moonChair', 'bistroTable', 'presents', 'cubeShelf', 'building']
 
 /** Custom (fork): upholstery colors of the sofa, bed, footstool and bench. */
 export const FABRIC_COLORS: [string, string][] = [
@@ -668,6 +669,19 @@ export const OPTIONS: Partial<
   arcLamp: { body: t('Shade color'), bodyList: [[t('Terracotta'), '#ff8a7a'], [t('White'), '#f3f4fb'], [t('Black'), '#2a2c33'], [t('Sage'), '#a6bc9d']], bodyDef: '#ff8a7a' },
   // custom.3
   donutLamp: { body: t('Glass color'), bodyList: [[t('White'), '#f4efe6'], [t('Orange'), '#f08a3c']], bodyDef: '#f4efe6' },
+  building: {
+    variantLabel: t('Floors'),
+    variants: [
+      ['2', t('2 floors')],
+      ['3', t('3 floors')],
+      ['4', t('4 floors')],
+      ['5', t('5 floors')],
+    ],
+    variantDef: '4',
+    body: t('Brick color'),
+    bodyList: [[t('Red brick'), '#94503d'], [t('Buff brick'), '#c4a27a'], [t('White'), '#ecebe6'], [t('Gray'), '#8f959c']],
+    bodyDef: '#94503d',
+  },
   builtIn: {
     variantLabel: t('Doors'),
     variants: [
@@ -1264,6 +1278,7 @@ export const OPTIONS: Partial<
 export const RESIZABLE: Partial<Record<ItemKind, { min: number; max: number; label?: string; def?: number }>> = {
   desk: { min: 0.8, max: 2.6 },
   builtIn: { min: 0.5, max: 4, label: t('Width') },
+  building: { min: 4, max: 80, label: t('Width'), def: 20 },
   cisternLedge: { min: 0.6, max: 3, label: t('Width') },
   hobUnit: { min: 0.62, max: 2, label: t('Width'), def: 0.62 },
   cubeShelf: { min: 0.4, max: 1.5, label: t('Width') },
@@ -1369,6 +1384,7 @@ export const doorWidth = (it: { kind: ItemKind; variant?: string; len?: number }
 export const RESIZABLE2: Partial<Record<ItemKind, { min: number; max: number; label: string; def: number; onlyL?: boolean }>> = {
   kitchenCounter: { min: 1.2, max: 4, label: t('L arm length (from the corner)'), def: 1.8, onlyL: true },
   builtIn: { min: 0.3, max: 1.2, label: t('Depth'), def: 0.6 },
+  building: { min: 4, max: 30, label: t('Depth'), def: 12 },
   sofa: { min: 1.5, max: 3.2, label: t('L arm length (from the corner)'), def: 2, onlyL: true },
   window: { min: 0.5, max: 2.3, label: t('Window height'), def: 1.2 },
   rug: { min: 0.5, max: 5, label: t('Rug length'), def: 1.8 },
@@ -1434,7 +1450,7 @@ export function sizeOf(kind: ItemKind, len?: number, len2?: number): [number, nu
   // A garden light's len is its height: its footprint is its width (len2), square
   if (kind === 'gardenLight') return [len2 ?? w, len2 ?? d]
   // The second size only for kinds that use it as depth (ceiling strip, rug); the L arm of a counter is computed separately.
-  if (kind === 'builtIn' || kind === 'ceilingStrip' || kind === 'rug' || kind === 'doormat' || kind === 'pool' || kind === 'kitchenIsland' || kind === 'stairs') return [len ?? w, len2 ?? d]
+  if (kind === 'builtIn' || kind === 'building' || kind === 'ceilingStrip' || kind === 'rug' || kind === 'doormat' || kind === 'pool' || kind === 'kitchenIsland' || kind === 'stairs') return [len ?? w, len2 ?? d]
   // A garage door: its opening and the frame
   if (kind === 'garageDoor') return [(len ?? GARAGE_DOOR.def) + 0.2, d]
   // A ceiling fan is round: the blade span in both directions

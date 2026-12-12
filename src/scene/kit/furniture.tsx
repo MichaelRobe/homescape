@@ -1,4 +1,4 @@
-import { BoucleChair, BoxySofa, CheckRug, OakDiningTable, OvalCoffeeTable, RattanNightstand, RoundBasin, SitStandDesk, SlattedBed, UpholsteredBed, WallHungToilet, BirdOfParadise, CalatheaOnStand } from './custom'
+import { AlcoveShower, BambooShelf, BoxBin, PanelBath, BoucleChair, BoxySofa, CheckRug, OakDiningTable, OvalCoffeeTable, RattanNightstand, RoundBasin, SitStandDesk, SlattedBed, UpholsteredBed, WallHungToilet, BirdOfParadise, CalatheaOnStand } from './custom'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
@@ -603,7 +603,8 @@ export function LaundryBasket() {
 }
 
 /** Trash bin: pedal bin, stainless body, white lid. */
-export function TrashBin() {
+export function TrashBin({ v }: { v: Visual }) {
+  if (v.opts.style === 'box') return <BoxBin />
   return (
     <group>
       <Cyl r={0.14} rTop={0.15} h={0.42} position={[0, 0.21, 0]} color={C.steel} segments={24} />
@@ -640,6 +641,7 @@ export function Shower({ v }: { v: Visual }) {
   )
   const tray = mat(C.white, { roughness: 0.4 })
   const frame = C.steel
+  if (v.opts.style === 'alcove') return <group scale-x={v.hingeRight ? -1 : 1}><AlcoveShower v={v} S={S} glass={glass} /></group>
   return (
     <group scale-x={v.hingeRight ? -1 : 1}>
       {round ? (
@@ -743,6 +745,7 @@ export function Desk({ v }: { v: Visual }) {
 
 /** Drawer unit (like a rolling pedestal): four drawers, top in a separate color. Fits under a desk. */
 export function DrawerUnit({ v }: { v: Visual }) {
+  if (v.opts.style === 'bamboo') return <BambooShelf v={v} />
   return (
     <group>
       <Drawers w={0.42} h={0.69} d={0.5} color={v.opts.body ?? C.white} n={4} v={v} />
@@ -1037,7 +1040,8 @@ export function Sink() {
   )
 }
 
-export function Bathtub() {
+export function Bathtub({ v }: { v: Visual }) {
+  if (v.opts.style === 'panel') return <PanelBath />
   return (
     <group>
       <Box size={[1.6, 0.55, 0.75]} position={[0, 0.275, 0]} color={C.white} radius={0.08} />

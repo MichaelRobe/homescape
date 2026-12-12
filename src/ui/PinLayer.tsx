@@ -7,7 +7,8 @@ import { usePlacement } from '@/model/placement'
 import { itemName, itemStateLabel, quickReadings } from './Bindings'
 import { hasQuick } from './quickState'
 import type { Item, Room } from '@/model/types'
-import { isStreetSurface, roomArea } from '@/model/geometry'
+import { roomArea } from '@/model/geometry'
+import { homeRoom } from '@/model/apartment'
 import { registerLabel } from '@/scene/labels'
 import { useView } from '@/scene/camera'
 import { t, tn } from '@/i18n'
@@ -154,6 +155,7 @@ function GhostTag() {
 /** Label layer above the 3D scene and below the UI */
 export default function PinLayer({ stats }: { stats: Record<string, RoomStats> }) {
   const level = useLayout((s) => activeLevel(s))
+  const apartment = useLayout((s) => s.layout?.apartment)
   const edit = useLayout((s) => s.mode === 'edit')
   // While placing, the ghost's tag stands out: room tags fade and the selection tag hides
   const placing = usePlacement((s) => Boolean(s.target))
@@ -162,9 +164,9 @@ export default function PinLayer({ stats }: { stats: Record<string, RoomStats> }
   return (
     <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
       <div className={`transition-opacity duration-200 ${placing ? 'opacity-25' : ''}`}>
-        {/* Street surfaces (road, sidewalk, crosswalk, parking) show no name in view mode; in edit mode they show with their size */}
+        {/* Street surfaces (road, sidewalk, crosswalk, parking; under a flat the whole street) show no name in view mode; in edit mode they show with their size */}
         {(level?.rooms ?? [])
-          .filter((r) => edit || (labels && !isStreetSurface(r)))
+          .filter((r) => edit || (labels && homeRoom({ apartment }, r)))
           .map((r) => (
             <RoomTag key={r.id} room={r} stats={stats[r.id]} edit={edit} />
           ))}
