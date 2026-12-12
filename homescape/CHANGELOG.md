@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0-custom.9
+
+- **Built-in cupboards are closets:** a built-in cupboard with hinged doors is now a small walled space, open from
+  above, instead of a solid block up to the ceiling. In the doll's house view it reads like the cupboards on a floor
+  plan, and anything hung inside it shows. Narrow cupboards get a slimmer frame, so the door fills the front.
+- **Desk mats:** a plan can give a mouse pad its own size and colour, for a large desk mat.
+
 ## 0.5.0-custom.8
 
 - **The flat's own block, whole:** a block drawn with the new host style stands at full height with its roof, like the

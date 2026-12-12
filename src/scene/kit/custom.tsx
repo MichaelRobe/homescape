@@ -469,16 +469,27 @@ export function BuiltIn({ v }: P) {
   // Cupboard doors match the room doors beside them (devices.tsx > Door: a 2.12 m leaf, 8 cm frame up to 2.19 m).
   // Leaves: 0.62 m single, 0.45 m each double. Item.style 'left' / 'right' (seen from the front) puts the door 8 cm
   // from that end, so a strip of wall shows on the other side (hall 03: wall between the end cupboard and the corner).
+  // custom.9: a closet, not a solid block (the floor plan's C cupboards): side, back and front walls 5 cm thick with the
+  // inside open from above, so the doll's house view shows a small walled space (and what hangs in it) rather than a
+  // pillar. Narrow cupboards (under 0.8 m) get a 4 cm frame so the leaf fills the front, as on the plan.
   const leaves = variant === 'double' ? 2 : 1
-  const FR = 0.08
+  const FR = W < 0.8 ? 0.04 : 0.08
   const lw = Math.min((W - 2 * FR - 0.04) / leaves, leaves === 2 ? 0.45 : 0.62)
   const fw = lw * leaves + 2 * FR
   const room = Math.max(0, W / 2 - fw / 2 - 0.08)
   const cx = v.opts.style === 'left' ? -room : v.opts.style === 'right' ? room : 0
   const door = bodyOf(v, VENEER)
+  const tw = 0.05
+  const shell = '#f4f1ea'
+  const l0 = -W / 2, l1 = cx - fw / 2, r0 = cx + fw / 2, r1 = W / 2
   return (
     <group>
-      <Box size={[W, H, D]} position={[0, H / 2, 0]} color="#f4f1ea" />
+      <Box size={[W, H, tw]} position={[0, H / 2, -D / 2 + tw / 2]} color={shell} />
+      <Box size={[tw, H, D]} position={[-W / 2 + tw / 2, H / 2, 0]} color={shell} />
+      <Box size={[tw, H, D]} position={[W / 2 - tw / 2, H / 2, 0]} color={shell} />
+      {l1 - l0 > 0.005 && <Box size={[l1 - l0, H, tw]} position={[(l0 + l1) / 2, H / 2, f - tw / 2]} color={shell} />}
+      {r1 - r0 > 0.005 && <Box size={[r1 - r0, H, tw]} position={[(r0 + r1) / 2, H / 2, f - tw / 2]} color={shell} />}
+      <Box size={[fw, H - 2.19, tw]} position={[cx, (H + 2.19) / 2, f - tw / 2]} color={shell} />
       <group position={[cx, 0, 0]}>
         <Box size={[FR, 2.19, 0.03]} position={[-fw / 2 + FR / 2, 1.095, f + 0.012]} color={C.white} shadow={false} />
         <Box size={[FR, 2.19, 0.03]} position={[fw / 2 - FR / 2, 1.095, f + 0.012]} color={C.white} shadow={false} />

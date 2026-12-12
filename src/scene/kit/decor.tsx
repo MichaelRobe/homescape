@@ -39,8 +39,11 @@ export function Mouse() {
   )
 }
 
-export function MousePad() {
-  return <Box size={[0.36, 0.004, 0.28]} position={[0, 0.002, 0]} color={C.inkSoft} radius={0.002} shadow={false} />
+export function MousePad({ v }: P) {
+  // Custom (fork): a plan can set Item.len x Item.len2 and Item.body for a large desk mat (plan-only, no card option)
+  const w = v.opts.len ?? 0.36
+  const d = v.opts.len2 ?? 0.28
+  return <Box size={[w, 0.004, d]} position={[0, 0.002, 0]} color={v.opts.body ?? C.inkSoft} radius={0.002} shadow={false} />
 }
 
 /** Portrait monitor: the screen glows while on. */

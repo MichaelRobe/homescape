@@ -66,6 +66,9 @@ release as below with the new upstream version in the tag.
   (`runOpenings`) and balconies (`balconyStack`) on every floor below. `EditLayer > Ground` takes `shadows`, off when a
   flat's surroundings are hidden. `BuiltIn` doors are 2.12 m with an optional `Item.style` 'left' / 'right'. Check in
   `check:apartment`.
+- **custom.9**: `BuiltIn` door and double variants draw a hollow closet (5 cm side, back and front walls, a header over
+  the door frame; 4 cm frame under 0.8 m wide). `decor.tsx > MousePad` reads `Item.len`, `Item.len2` and `Item.body`
+  (plan-only).
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 
