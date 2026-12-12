@@ -60,6 +60,12 @@ release as below with the new upstream version in the tag.
   `model/apartment.ts > framedRooms` (a flat's own rooms) is what `CameraRig` and `HomeFlight` frame, so the orbit target
   is the flat. Under a flat `StreetLife` turns off `castShadow` on its actors and never calls `markShadows`. Checks in
   `check:apartment`.
+- **custom.8**: `kit/block.tsx` (`blockFace` moved here; `HostBlock` for `Building` style `host`: full height, about
+  12 m segments, each with a lower part and an upper part from the flat's floor that sinks when a ray from the camera to
+  points spread over `framedRooms` crosses it; test hook `hostDebug`). `scene/Apartment.tsx` draws the flat's openings
+  (`runOpenings`) and balconies (`balconyStack`) on every floor below. `EditLayer > Ground` takes `shadows`, off when a
+  flat's surroundings are hidden. `BuiltIn` doors are 2.12 m with an optional `Item.style` 'left' / 'right'. Check in
+  `check:apartment`.
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 

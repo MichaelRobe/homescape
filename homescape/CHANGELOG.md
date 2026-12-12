@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0-custom.8
+
+- **The flat's own block, whole:** a block drawn with the new host style stands at full height with its roof, like the
+  blocks around it, and is cut away like a doll's house. It is split into segments about 12 m long. A segment that would
+  hide part of the flat from the camera sinks to the flat's floor, showing a cut top. It rises again as you rotate away.
+- **The building under a flat matches the flat:** the floors below repeat the flat's own windows and glazed doors on each
+  side instead of a window every 1.6 m. They also repeat its balconies, each with a slab and railing. Brick, with a
+  rendered ground floor.
+- **No floating flat:** with the surroundings hidden, the ground no longer shows the flat's shadow.
+- **Fixes:** a plant's soil no longer flickers in stripes against the pot rim. Built-in cupboard doors are as tall as the
+  room doors beside them, and can sit at one end of the cupboard.
+
 ## 0.5.0-custom.7
 
 - **Surroundings on and off:** a flat gets a trees button in the map controls (and a row in the phone menu) that hides or

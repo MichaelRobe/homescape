@@ -590,7 +590,8 @@ function Contents() {
       <Pets />
       <StreetLife />
       <SoundScape />
-      <Ground night={night} y={groundY} />
+      {/* Custom (fork): a flat alone (surroundings hidden) throws no shadow on the street far below, so it does not look adrift */}
+      <Ground night={night} y={groundY} shadows={!apartment || exterior} />
       {apartment && exterior && <ApartmentFacade />}
       <Levels night={night} />
       <Roofs />

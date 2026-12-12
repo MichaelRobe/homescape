@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { BOOK_COLORS, C, tone } from './palette'
 import { useLitMaterial } from './effects'
 import { Ball, Box, Cyl, mat, rng } from './primitives'
+import { blockFace, hip, HostBlock } from './block'
 import type { Visual } from './visual'
 
 /*
@@ -435,7 +436,8 @@ export function DonutLamp({ v }: P) {
 /**
  * Built-in cupboard or wardrobe filling a recess from floor to ceiling: Item.len wide, Item.len2 deep (sizeOf).
  * Variant 'sliding': frosted glass sliding doors in white frames (the bedroom wardrobes); 'door' or 'double': a wall face
- * with one or two veneer doors of door height in a white frame (the hall cupboards). Item.body: the door color.
+ * with one or two veneer doors of room-door height in a white frame (the hall cupboards); Item.style 'left' / 'right'
+ * moves the door to that end. Item.body: the door color.
  */
 export function BuiltIn({ v }: P) {
   const W = v.opts.len ?? 1.5
@@ -464,23 +466,34 @@ export function BuiltIn({ v }: P) {
       </group>
     )
   }
+  // Cupboard doors match the room doors beside them (devices.tsx > Door: a 2.12 m leaf, 8 cm frame up to 2.19 m).
+  // Leaves: 0.62 m single, 0.45 m each double. Item.style 'left' / 'right' (seen from the front) puts the door 8 cm
+  // from that end, so a strip of wall shows on the other side (hall 03: wall between the end cupboard and the corner).
   const leaves = variant === 'double' ? 2 : 1
-  const lw = Math.min((W - 0.16) / leaves, leaves === 2 ? 0.46 : 0.76)
+  const FR = 0.08
+  const lw = Math.min((W - 2 * FR - 0.04) / leaves, leaves === 2 ? 0.45 : 0.62)
+  const fw = lw * leaves + 2 * FR
+  const room = Math.max(0, W / 2 - fw / 2 - 0.08)
+  const cx = v.opts.style === 'left' ? -room : v.opts.style === 'right' ? room : 0
   const door = bodyOf(v, VENEER)
   return (
     <group>
       <Box size={[W, H, D]} position={[0, H / 2, 0]} color="#f4f1ea" />
-      <Box size={[lw * leaves + 0.12, 2.06, 0.02]} position={[0, 1.03, f + 0.005]} color={C.white} shadow={false} />
-      {Array.from({ length: leaves }, (_, i) => {
-        const x = leaves === 2 ? (i ? lw / 2 : -lw / 2) : 0
-        const hx = leaves === 2 ? (i ? -lw / 2 + 0.06 : lw / 2 - 0.06) : lw / 2 - 0.07
-        return (
-          <group key={i}>
-            <Box size={[lw - 0.008, 1.98, 0.03]} position={[x, 0.99, f + 0.02]} color={door} />
-            <Box size={[0.11, 0.018, 0.02]} position={[x + hx - (leaves === 2 && i ? -0.045 : 0.045), 1.02, f + 0.05]} color={C.steel} shadow={false} />
-          </group>
-        )
-      })}
+      <group position={[cx, 0, 0]}>
+        <Box size={[FR, 2.19, 0.03]} position={[-fw / 2 + FR / 2, 1.095, f + 0.012]} color={C.white} shadow={false} />
+        <Box size={[FR, 2.19, 0.03]} position={[fw / 2 - FR / 2, 1.095, f + 0.012]} color={C.white} shadow={false} />
+        <Box size={[fw, FR, 0.03]} position={[0, 2.19 - FR / 2, f + 0.012]} color={C.white} shadow={false} />
+        {Array.from({ length: leaves }, (_, i) => {
+          const x = leaves === 2 ? (i ? lw / 2 : -lw / 2) : 0
+          const hx = leaves === 2 ? (i ? -lw / 2 + 0.06 : lw / 2 - 0.06) : lw / 2 - 0.07
+          return (
+            <group key={i}>
+              <Box size={[lw - 0.008, 2.11, 0.035]} position={[x, 1.06, f + 0.018]} color={door} />
+              <Box size={[0.11, 0.018, 0.02]} position={[x + hx - (leaves === 2 && i ? -0.045 : 0.045), 1.02, f + 0.05]} color={C.steel} shadow={false} />
+            </group>
+          )
+        })}
+      </group>
     </group>
   )
 }
@@ -1124,7 +1137,8 @@ export function BirdOfParadise({ pot }: { pot: string }) {
   return (
     <group>
       <Cyl r={0.17} rTop={0.2} h={0.36} position={[0, 0.18, 0]} color={pot} segments={28} />
-      <Cyl r={0.185} h={0.01} position={[0, 0.355, 0]} color="#4a3a2c" segments={28} shadow={false} />
+      {/* soil 4 mm proud of the pot top (level with it, the two faces fought and showed as stripes) */}
+      <Cyl r={0.185} h={0.008} position={[0, 0.364, 0]} color="#4a3a2c" segments={28} shadow={false} />
       <Stems y={0.36} stems={BIRD_STEMS} stem="#5d7f4a" leaf={leafMat('#2f6a3e', '#5f9467')} bend={0.14} />
     </group>
   )
@@ -1141,6 +1155,7 @@ export function CalatheaOnStand({ pot }: { pot: string }) {
       })}
       <Cyl r={0.15} h={0.025} position={[0, 0.43, 0]} color={OAK} segments={24} />
       <Cyl r={0.12} rTop={0.14} h={0.2} position={[0, 0.54, 0]} color={pot} segments={22} />
+      <Cyl r={0.128} h={0.008} position={[0, 0.644, 0]} color="#4a3a2c" segments={22} shadow={false} />
       <Stems y={0.63} stems={CAL_STEMS} stem="#6f8f5c" leaf={leafMat('#5d8a4c', '#2b4a2e', true)} bend={0.22} />
     </group>
   )
@@ -1362,71 +1377,20 @@ export function VacuumStation() {
  * a window per 3.2 m bay and floor; a dark fascia and a low grey metal hip roof (Item.top). Like the real blocks round the
  * flat (street view, aerial photos). Item.style 'cut': the rest of the flat's own block, drawn only up to the flat's
  * floor (the floors below it, Item.variant minus one) with no fascia or roof, so it never hides the dollhouse flat.
+ * Item.style 'host' (custom.8): the flat's own block at full height, cut away only where it stands in front of the flat
+ * (kit/block.tsx > HostBlock).
  */
-const blockFaces = new Map<string, THREE.MeshStandardMaterial>()
-function blockFace(len: number, floors: number, H: number, brick: string, render: string) {
-  const key = `${len.toFixed(1)}|${floors}|${H.toFixed(2)}|${brick}|${render}`
-  let m = blockFaces.get(key)
-  if (m) return m
-  const PX = 14
-  const c = document.createElement('canvas')
-  c.width = Math.min(2048, Math.max(32, Math.round(len * PX)))
-  c.height = Math.round(H * PX)
-  const sx = c.width / len
-  const g = c.getContext('2d')!
-  const y = (m_: number) => c.height - m_ * PX // metres above ground to canvas y
-  g.fillStyle = brick
-  g.fillRect(0, 0, c.width, c.height)
-  // brick courses
-  g.strokeStyle = 'rgba(255,255,255,0.10)'
-  g.lineWidth = 1
-  for (let h = 0; h < H; h += 0.3) {
-    g.beginPath()
-    g.moveTo(0, y(h))
-    g.lineTo(c.width, y(h))
-    g.stroke()
-  }
-  g.fillStyle = render
-  g.fillRect(0, y(2.8), c.width, 2.8 * PX) // ground floor
-  if (floors > 2) g.fillRect(0, 0, c.width, y((floors - 1) * 2.8)) // top floor
-  const bays = Math.max(1, Math.round(len / 3.2))
-  const bw = len / bays
-  for (let b = 0; b < bays; b++) {
-    const x0 = b * bw
-    if (bays > 3 && b % 4 === 1) g.fillRect(x0 * sx, 0, bw * sx, c.height) // a white render bay
-    for (let f = 0; f < floors; f++) {
-      const wx = (x0 + bw / 2 - 0.65) * sx
-      const wy = y(f * 2.8 + 2.25)
-      g.fillStyle = '#e9eaec'
-      g.fillRect(wx - 2, wy - 2, 1.3 * sx + 4, 1.3 * PX + 4)
-      g.fillStyle = '#3e4652'
-      g.fillRect(wx, wy, 1.3 * sx, 1.3 * PX)
-      g.fillStyle = '#e9eaec'
-      g.fillRect(wx + 0.62 * sx, wy, 2, 1.3 * PX)
-      g.fillStyle = render
-    }
-  }
-  const tex = new THREE.CanvasTexture(c)
-  tex.colorSpace = THREE.SRGBColorSpace
-  tex.anisotropy = 4
-  m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })
-  blockFaces.set(key, m)
-  return m
-}
-
-let hipGeo: THREE.CylinderGeometry | null = null
 export function Building({ v }: P) {
   const W = v.opts.len ?? 20
   const D = v.opts.len2 ?? 12
   const floors = Math.max(1, Math.min(8, Number(v.opts.variant ?? 4) || 4))
+  const brick = v.opts.body ?? '#94503d'
+  if (v.opts.style === 'host') return <HostBlock W={W} D={D} floors={floors} brick={brick} top={v.opts.top} />
   const cut = v.opts.style === 'cut'
   const shown = cut ? Math.max(1, floors - 1) : floors
   const H = shown * 2.8 + (cut ? 0 : 0.3)
-  const brick = v.opts.body ?? '#94503d'
-  const render = '#ecebe6'
-  hipGeo ??= new THREE.CylinderGeometry(0.16, Math.SQRT1_2, 1, 4, 1).rotateY(Math.PI / 4)
-  const front = blockFace(W, shown, H, brick, render)
-  const side = blockFace(D, shown, H, brick, render)
+  const front = blockFace(W, shown, H, brick)
+  const side = blockFace(D, shown, H, brick)
   const top = mat(v.opts.top ?? (cut ? '#6f7378' : '#8f959c'), { roughness: 0.55, metalness: 0.15 })
   return (
     <group>
@@ -1436,7 +1400,7 @@ export function Building({ v }: P) {
       {!cut && (
         <>
           <Box size={[W + 0.3, 0.35, D + 0.3]} position={[0, H + 0.17, 0]} color="#3a3d42" />
-          <mesh geometry={hipGeo} material={top} position={[0, H + 0.35 + 0.9, 0]} scale={[W + 0.3, 1.8, D + 0.3]} castShadow />
+          <mesh geometry={hip()} material={top} position={[0, H + 0.35 + 0.9, 0]} scale={[W + 0.3, 1.8, D + 0.3]} castShadow />
         </>
       )}
     </group>

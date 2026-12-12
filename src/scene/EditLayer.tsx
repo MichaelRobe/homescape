@@ -92,7 +92,8 @@ function tintGround(m: THREE.MeshStandardMaterial, base: string) {
 }
 
 /** y: height of the ground plane (on an upper floor it drops to the ground floor level so the lower floors show). */
-export function Ground({ night, y = 0 }: { night: boolean; y?: number }) {
+/** `shadows` false (custom fork: a flat with its surroundings hidden): nothing casts a shadow on the ground far below. */
+export function Ground({ night, y = 0, shadows = true }: { night: boolean; y?: number; shadows?: boolean }) {
   const [draft, setDraft] = useState<Draft | null>(null)
   const drawing = useRef(false)
   const rooms = () => activeLevel(useLayout.getState())?.rooms ?? []
@@ -160,7 +161,7 @@ export function Ground({ night, y = 0 }: { night: boolean; y?: number }) {
       <mesh
         rotation-x={-Math.PI / 2}
         position={[0, -0.125 + y, 0]}
-        receiveShadow
+        receiveShadow={shadows}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}

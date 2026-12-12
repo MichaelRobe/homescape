@@ -380,6 +380,27 @@ await settle(1200)
 const on1 = await exteriorShown()
 ok(on1.pressed === 'true' && on1.stored === '1' && on1.tree && on1.lamp && on1.groups > 0, `Showing them again brings the street back (${JSON.stringify(on1)})`)
 
+// Custom (fork): the flat's own block ('building', style 'host') is drawn whole; a segment standing between the camera
+// and the flat sinks to the flat's floor, the others stay up
+await H(() => {
+  const st = window.__homescape.getState().layout
+  const L = structuredClone(st.layout)
+  L.levels[0].items.push({ id: 's-host', kind: 'building', x: 0, z: 9.25, rot: 0, len: 36, len2: 2.5, variant: '4', style: 'host', name: 'Block' })
+  st.setLayout(L)
+  window.__homescape.setMode('view')
+  window.__homescape.select(null)
+})
+await settle(1200)
+await p.click('button[title^="Whole home"]')
+await settle(2000)
+const host = () => H(() => import('/src/scene/kit/block.tsx').then((m) => ({ ...m.hostDebug })))
+const front = await host()
+await H(() => import('/src/scene/camera.ts').then((m) => m.cameraApi.rotate(180)))
+await settle(2200)
+const behind = await host()
+ok(front.segments === 3 && front.cut >= 1 && front.cut < 3 && behind.cut === 0, `The flat's block sinks only where it hides the flat, and stands up again from the other side (${JSON.stringify({ front, behind })})`)
+await p.screenshot({ path: 'shots/apartment-host-block.png' })
+
 // Back to a house: everything is at the house's level again
 await H(() => {
   window.__homescape.setMode('edit')
