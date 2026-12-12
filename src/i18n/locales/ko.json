@@ -1945,5 +1945,9 @@
  "{room} deleted. ⌘Z undoes it.": "{room} 삭제됨. ⌘Z로 되돌릴 수 있어요.",
  "{value}%": "{value}%",
  "Ø {d} m · can be oval": "Ø {d} m · 타원도 가능해요",
- "⌥ or ⇧ + left drag": "⌥ 또는 ⇧ + 왼쪽 드래그"
+ "⌥ or ⇧ + left drag": "⌥ 또는 ⇧ + 왼쪽 드래그",
+ "Surroundings are shown. Click to hide them and keep the flat alone": "주변이 표시됩니다. 클릭하면 숨기고 집만 남깁니다",
+ "Surroundings are hidden. Click to show the street and the building": "주변이 숨겨져 있습니다. 클릭하면 거리와 건물을 표시합니다",
+ "Hide surroundings": "주변 숨기기",
+ "Show surroundings": "주변 표시"
 }

@@ -1945,5 +1945,9 @@
  "{room} deleted. ⌘Z undoes it.": "{room}を削除しました。⌘Zで元に戻せます。",
  "{value}%": "{value}%",
  "Ø {d} m · can be oval": "Ø{d} m · 楕円にもできます",
- "⌥ or ⇧ + left drag": "⌥ または ⇧ + 左ドラッグ"
+ "⌥ or ⇧ + left drag": "⌥ または ⇧ + 左ドラッグ",
+ "Surroundings are shown. Click to hide them and keep the flat alone": "周辺を表示中。クリックで隠して住戸だけにします",
+ "Surroundings are hidden. Click to show the street and the building": "周辺は非表示です。クリックで道路と建物を表示します",
+ "Hide surroundings": "周辺を隠す",
+ "Show surroundings": "周辺を表示"
 }

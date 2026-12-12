@@ -15,7 +15,7 @@ import { cameraApi, FOV, useView } from './camera'
 import { CameraRig } from './CameraRig'
 import { Ground, RoomHandles } from './EditLayer'
 import { ApartmentFacade } from './Apartment'
-import { dropFloors, isApartment, isStreetRoom, streetFloors } from '@/model/apartment'
+import { dropFloors, homePart, isApartment, isStreetRoom, streetFloors } from '@/model/apartment'
 import { HomeFlight } from './HomeFlight'
 import { QuickAnchor } from './QuickAnchor'
 import { ItemNode } from './ItemNode'
@@ -485,13 +485,16 @@ function RoomLightSync({ night, real }: { night: boolean; real: RealSun | null }
   const level = useLayout((s) => activeLevel(s))
   // A flat's street lamps and garden lights are down on the street (model/apartment.ts)
   const street = useLayout((s) => streetFloors(s.layout, activeLevel(s)) * FLOOR_H)
+  // Custom (fork): with a flat's surroundings hidden its street lamps light nothing (and take no light slots)
+  const exterior = useView((s) => s.exterior)
   const entities = useHa((s) => s.entities)
   const invalidate = useThree((s) => s.invalidate)
   useEffect(() => {
     const sky = real && !night ? { level: real.level, sun: real.dir, strength: real.strength } : undefined
-    setRoomLights(level ? computeRoomLights(level, entities, night, sky, street) : [])
+    const lit = level && street && !exterior ? homePart(level) : level
+    setRoomLights(lit ? computeRoomLights(lit, entities, night, sky, street) : [])
     invalidate()
-  }, [level, entities, night, real, street, invalidate])
+  }, [level, entities, night, real, street, exterior, invalidate])
   return null
 }
 
@@ -517,6 +520,8 @@ function Levels({ night }: { night: boolean }) {
   const level = useLayout((s) => activeLevel(s))
   const lower = useView((s) => s.lowerFloors)
   const fps = useView((s) => s.fps)
+  // Custom (fork): a flat's surroundings can be hidden (map controls); its street rooms and their items are then not drawn
+  const exterior = useView((s) => s.exterior)
   const entities = useHa((s) => s.entities)
   if (!layout || !level) return null
   const e0 = level.elevation ?? 0
@@ -533,10 +538,12 @@ function Levels({ night }: { night: boolean }) {
         return (
           <group key={l.id} name={active ? ACTIVE_LEVEL : undefined} position-y={((l.elevation ?? 0) - e0) * FLOOR_H}>
             {l.rooms.filter((r) => !isStreetRoom(r)).map(room)}
-            <group name="street" position-y={-street}>
-              {l.rooms.filter(isStreetRoom).map(room)}
-            </group>
-            {l.items.map((it) => (
+            {(exterior || !street) && (
+              <group name="street" position-y={-street}>
+                {l.rooms.filter(isStreetRoom).map(room)}
+              </group>
+            )}
+            {(exterior || !street ? l.items : homePart(l).items).map((it) => (
               <ItemNode
                 key={it.id}
                 item={it}
@@ -566,6 +573,9 @@ function Contents() {
   const fps = useView((s) => s.fps)
   const flat = useLayout((s) => streetFloors(s.layout, activeLevel(s)))
   const apartment = useLayout((s) => isApartment(s.layout))
+  const exterior = useView((s) => s.exterior)
+  // Custom (fork): the surroundings' shadows go and come with them
+  useEffect(() => markShadows(2), [exterior])
   const groundY = apartment ? -flat * FLOOR_H : lower || fps ? -Math.max(0, level?.elevation ?? 0) * FLOOR_H : 0
 
   if (!level) return null
@@ -581,7 +591,7 @@ function Contents() {
       <StreetLife />
       <SoundScape />
       <Ground night={night} y={groundY} />
-      {apartment && <ApartmentFacade />}
+      {apartment && exterior && <ApartmentFacade />}
       <Levels night={night} />
       <Roofs />
       <RoomHandles />

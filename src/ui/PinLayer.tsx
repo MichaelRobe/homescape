@@ -8,7 +8,7 @@ import { itemName, itemStateLabel, quickReadings } from './Bindings'
 import { hasQuick } from './quickState'
 import type { Item, Room } from '@/model/types'
 import { roomArea } from '@/model/geometry'
-import { homeRoom } from '@/model/apartment'
+import { homeRoom, isStreetRoom } from '@/model/apartment'
 import { registerLabel } from '@/scene/labels'
 import { useView } from '@/scene/camera'
 import { t, tn } from '@/i18n'
@@ -161,12 +161,14 @@ export default function PinLayer({ stats }: { stats: Record<string, RoomStats> }
   const placing = usePlacement((s) => Boolean(s.target))
   // Room names can be turned off for view mode (MapControls > #labels-toggle): from afar they crowd the home
   const labels = useView((s) => s.labels)
+  // Custom (fork): a flat's hidden surroundings show no names either, edit mode included
+  const exterior = useView((s) => s.exterior)
   return (
     <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
       <div className={`transition-opacity duration-200 ${placing ? 'opacity-25' : ''}`}>
         {/* Street surfaces (road, sidewalk, crosswalk, parking; under a flat the whole street) show no name in view mode; in edit mode they show with their size */}
         {(level?.rooms ?? [])
-          .filter((r) => edit || (labels && homeRoom({ apartment }, r)))
+          .filter((r) => (exterior || !apartment || !isStreetRoom(r)) && (edit || (labels && homeRoom({ apartment }, r))))
           .map((r) => (
             <RoomTag key={r.id} room={r} stats={stats[r.id]} edit={edit} />
           ))}

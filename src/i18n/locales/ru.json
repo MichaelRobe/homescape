@@ -1945,5 +1945,9 @@
  "{room} deleted. ⌘Z undoes it.": "Комната {room} удалена. Отменить: ⌘Z.",
  "{value}%": "{value} %",
  "Ø {d} m · can be oval": "Ø {d} m · может быть овальным",
- "⌥ or ⇧ + left drag": "⌥ или ⇧ + перетаскивание левой кнопкой"
+ "⌥ or ⇧ + left drag": "⌥ или ⇧ + перетаскивание левой кнопкой",
+ "Surroundings are shown. Click to hide them and keep the flat alone": "Окружение показано. Нажмите, чтобы скрыть его и оставить только квартиру",
+ "Surroundings are hidden. Click to show the street and the building": "Окружение скрыто. Нажмите, чтобы показать улицу и здание",
+ "Hide surroundings": "Скрыть окружение",
+ "Show surroundings": "Показать окружение"
 }

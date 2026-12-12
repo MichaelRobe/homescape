@@ -1945,5 +1945,9 @@
  "{room} deleted. ⌘Z undoes it.": "{room} हटा दिया गया। पूर्ववत करने के लिए ⌘Z दबाएँ।",
  "{value}%": "{value}%",
  "Ø {d} m · can be oval": "Ø {d} m · अंडाकार भी हो सकता है",
- "⌥ or ⇧ + left drag": "⌥ या ⇧ + बायाँ ड्रैग"
+ "⌥ or ⇧ + left drag": "⌥ या ⇧ + बायाँ ड्रैग",
+ "Surroundings are shown. Click to hide them and keep the flat alone": "आसपास का क्षेत्र दिख रहा है। छिपाने और केवल फ़्लैट रखने के लिए क्लिक करें",
+ "Surroundings are hidden. Click to show the street and the building": "आसपास का क्षेत्र छिपा है। सड़क और इमारत दिखाने के लिए क्लिक करें",
+ "Hide surroundings": "आसपास का क्षेत्र छिपाएँ",
+ "Show surroundings": "आसपास का क्षेत्र दिखाएँ"
 }

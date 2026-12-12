@@ -3,7 +3,7 @@ import type CameraControlsImpl from 'camera-controls'
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { bounds } from '@/model/geometry'
-import { buildingBase } from '@/model/apartment'
+import { buildingBase, framedRooms } from '@/model/apartment'
 import { activeHomeId, activeLevel, FLOOR_H, useLayout } from '@/model/layoutStore'
 import type { Layout } from '@/model/types'
 import { registerHomeFlight, type FlightRequest } from '@/ui/homeSwitch'
@@ -138,7 +138,10 @@ function put(c: CameraControlsImpl, p: Pose) {
   void c.setFocalOffset(p.fx, p.fy, 0, false)
 }
 
-const homeRooms = () => activeLevel(useLayout.getState())?.rooms ?? []
+const homeRooms = () => {
+  const s = useLayout.getState()
+  return framedRooms(s.layout, activeLevel(s))
+}
 
 /** During the flight the user's camera input is off and the distance limit is wide; restored afterwards */
 function hold(c: CameraControlsImpl, restore: Flight['restore']) {
@@ -170,7 +173,7 @@ export function HomeFlight() {
       // Also the framing of the target home when known (so the camera does not climb again while landing at a large home)
       const next = req.peek?.()
       const lv = next ? (next.levels.find((l) => (l.elevation ?? 0) === 0) ?? next.levels[0]) : null
-      const nextD = lv ? poseOf(cameraApi.framePose(lv.rooms, 0.4)).d : 0
+      const nextD = lv ? poseOf(cameraApi.framePose(framedRooms(next, lv), 0.4)).d : 0
       const plan = useView.getState().plan
       // Top: the distance that shows both homes completely or one and a half times the current distance (capped so the fog stays within the far plane)
       const peak = { d: Math.min(200, Math.max(30, Math.max(from.d, fit.d, nextD) * 1.5)), polar: plan ? from.polar : PEAK_POLAR, az: fit.az }

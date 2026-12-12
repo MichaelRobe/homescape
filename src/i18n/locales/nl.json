@@ -1945,5 +1945,9 @@
  "{room} deleted. ⌘Z undoes it.": "{room} verwijderd. Ongedaan maken met ⌘Z.",
  "{value}%": "{value}%",
  "Ø {d} m · can be oval": "Ø {d} m · kan ovaal zijn",
- "⌥ or ⇧ + left drag": "⌥ of ⇧ + met links slepen"
+ "⌥ or ⇧ + left drag": "⌥ of ⇧ + met links slepen",
+ "Surroundings are shown. Click to hide them and keep the flat alone": "Omgeving wordt getoond. Klik om die te verbergen en alleen de woning te houden",
+ "Surroundings are hidden. Click to show the street and the building": "Omgeving is verborgen. Klik om de straat en het gebouw te tonen",
+ "Hide surroundings": "Omgeving verbergen",
+ "Show surroundings": "Omgeving tonen"
 }

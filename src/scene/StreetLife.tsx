@@ -250,7 +250,9 @@ export function StreetLife() {
   const rain = Boolean(weather && /rain|pouring|lightning|hail|snow/.test(weather))
   const net = useMemo(() => (level ? streetNet(level) : null), [level])
   const has = Boolean(net && (net.roads.length || net.walks.length || net.play.length))
-  const visible = show && !lite && mode === 'view' && Boolean(level) && has
+  // Custom (fork): a flat's hidden surroundings have no street life either
+  const exterior = useView((s) => s.exterior)
+  const visible = show && !lite && mode === 'view' && Boolean(level) && has && (exterior || !street)
   useEffect(() => {
     if (visible) return
     streetDebug.active = false
@@ -265,13 +267,19 @@ export function StreetLife() {
   if (!visible || !level || !net) return null
   return (
     <group position-y={-street}>
-      <Street key={net.key} level={level} net={net} night={night} rain={rain} kinds={kinds} />
+      <Street key={`${net.key}${street ? ':flat' : ''}`} level={level} net={net} night={night} rain={rain} kinds={kinds} flat={street > 0} />
     </group>
   )
 }
 
-function Street({ level, net, night, rain, kinds }: { level: Level; net: StreetNet; night: boolean; rain: boolean; kinds: StreetKinds }) {
+/**
+ * Custom (fork) `flat`: under a flat the street is seen from a storey or more above, and a long street keeps cars and
+ * walkers moving all the time. There street life casts no real shadows (walkers keep their blob shadow) and never asks
+ * for the shadow map to be redrawn: redrawing it every frame for the moving actors was the exterior's main cost.
+ */
+function Street({ level, net, night, rain, kinds, flat }: { level: Level; net: StreetNet; night: boolean; rain: boolean; kinds: StreetKinds; flat: boolean }) {
   const invalidate = useThree((s) => s.invalidate)
+  const root = useRef<THREE.Group>(null)
   const rnd = useMemo(() => rng(Math.floor(Math.random() * 1e6) + 1), [])
   const ids = useRef(1)
   const cars = useRef<CarActor[]>(Array.from({ length: CAR_SLOTS }, () => ({ on: false, id: 0, t: null as unknown as Track, s: 0, v: 0 })))
@@ -902,7 +910,7 @@ function Street({ level, net, night, rain, kinds }: { level: Level; net: StreetN
     streetDebug.playAt = playing.length ? { x: playing.reduce((s, p) => s + p.spot!.x, 0) / playing.length, z: playing.reduce((s, p) => s + p.spot!.z, 0) / playing.length } : null
 
     if (moving) {
-      markShadows(1)
+      if (!flat) markShadows(1)
       state.invalidate()
     }
     if (!alive && busyRef.current) {
@@ -911,9 +919,13 @@ function Street({ level, net, night, rain, kinds }: { level: Level; net: StreetN
     }
   })
 
+  // Under a flat nothing here casts a real shadow (see above); looks remount meshes, so this runs again when they change
+  useEffect(() => {
+    if (flat) root.current?.traverse((o) => void (o.castShadow = false))
+  }, [flat, carLooks, walkLooks, dogLook, night])
   const visual = (i: number): Visual => ({ ...OFF_VISUAL, night, opts: { variant: carLooks[i].variant, body: carLooks[i].body } })
   return (
-    <>
+    <group ref={root}>
       {carLooks.map((_, i) => (
         <group key={i} ref={(g) => void (carGroups.current[i] = g)} visible={false}>
           <Car v={visual(i)} />
@@ -930,6 +942,6 @@ function Street({ level, net, night, rain, kinds }: { level: Level; net: StreetN
         <Human key={`k${i}`} look={look} register={regPlay[i]} />
       ))}
       <Human key="parent" look={PARENT} register={regPlay[KID_SLOTS]} />
-    </>
+    </group>
   )
 }

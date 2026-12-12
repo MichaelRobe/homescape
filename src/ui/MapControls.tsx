@@ -1,4 +1,4 @@
-import { Box, BrickWall, CircleHelp, Hand, House, Map, Minus, PanelRightClose, PanelRightOpen, Plus, Rotate3d, RotateCcw, RotateCw, Tag, Users, Warehouse, X } from 'lucide-react'
+import { Box, BrickWall, CircleHelp, Hand, House, Map, Minus, PanelRightClose, PanelRightOpen, Plus, Rotate3d, RotateCcw, RotateCw, Tag, Trees, Users, Warehouse, X } from 'lucide-react'
 import { useState } from 'react'
 import { cameraApi, type StreetKinds, toggleRoof, useView } from '@/scene/camera'
 import { usePeoplePlan } from '@/scene/People'
@@ -170,6 +170,7 @@ export default function MapControls() {
   // A flat (apartment mode) has no roof, so no roof button either
   const flat = useLayout((s) => isApartment(s.layout))
   const labels = useView((s) => s.labels)
+  const exterior = useView((s) => s.exterior)
   const setInnerWalls = useView((s) => s.setInnerWalls)
   const setLeftDrag = useView((s) => s.setLeftDrag)
   const panelOpen = usePanel((s) => s.open)
@@ -239,6 +240,19 @@ export default function MapControls() {
             aria-pressed={roof !== 'off'}
           >
             <Warehouse size={16} />
+          </button>
+        )}
+        {/* Custom (fork): a flat's surroundings (street, neighbouring blocks, the facade below) in place of the roof button */}
+        {flat && (
+          <button
+            type="button"
+            id="exterior-toggle"
+            className={`${btn} ${exterior ? 'text-brand' : 'text-ink-3'}`}
+            onClick={() => useView.getState().setExterior(!exterior)}
+            title={exterior ? t('Surroundings are shown. Click to hide them and keep the flat alone') : t('Surroundings are hidden. Click to show the street and the building')}
+            aria-pressed={exterior}
+          >
+            <Trees size={16} />
           </button>
         )}
         {/* Room names in view mode (remembered); edit mode always shows them */}

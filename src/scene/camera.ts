@@ -37,6 +37,7 @@ const INNER_KEY = 'homescape-inner-walls'
 const PEOPLE_KEY = 'homescape-people'
 const STREET_KEY = 'homescape-street'
 const LABELS_KEY = 'homescape-labels'
+const EXTERIOR_KEY = 'homescape-exterior'
 
 export interface StreetKinds {
   cars: boolean
@@ -118,6 +119,11 @@ interface ViewState {
   lowerFloors: boolean
   /** Room names on the 3D view in view mode (remembered); edit mode always shows them with their size */
   labels: boolean
+  /**
+   * Custom (fork): whether a flat's surroundings are drawn (its street rooms, what stands on them, the facade below and
+   * street life). Remembered. Off keeps the flat alone, floating at its height.
+   */
+  exterior: boolean
   /** Roof display (scene/Roofs.tsx). Remembered. */
   roof: RoofMode
   /** Roof type of the homes (by home id; tile when missing). Remembered. */
@@ -140,6 +146,7 @@ interface ViewState {
   setResidents: (n: number) => void
   setLowerFloors: (on: boolean) => void
   setLabels: (on: boolean) => void
+  setExterior: (on: boolean) => void
   setRoof: (mode: RoofMode) => void
   setRoofStyle: (homeId: string, style: RoofStyle) => void
   setFps: (on: boolean) => void
@@ -159,6 +166,7 @@ export const useView = create<ViewState>()((set, get) => ({
   residents: Math.min(4, Math.max(1, Number(readPref(RESIDENTS_KEY)) || 2)),
   lowerFloors: readPref(LOWER_KEY) !== '0',
   labels: readPref(LABELS_KEY) !== '0',
+  exterior: readPref(EXTERIOR_KEY) !== '0',
   roof: (['auto', 'on', 'off'] as const).find((m) => m === readPref(ROOF_KEY)) ?? 'auto',
   roofStyle: readRoofStyle(),
   fps: false,
@@ -200,6 +208,10 @@ export const useView = create<ViewState>()((set, get) => ({
   setLabels: (labels) => {
     writePref(LABELS_KEY, labels ? '1' : '0')
     set({ labels })
+  },
+  setExterior: (exterior) => {
+    writePref(EXTERIOR_KEY, exterior ? '1' : '0')
+    set({ exterior })
   },
   setRoof: (roof) => {
     writePref(ROOF_KEY, roof)

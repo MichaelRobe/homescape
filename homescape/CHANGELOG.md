@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0-custom.7
+
+- **Surroundings on and off:** a flat gets a trees button in the map controls (and a row in the phone menu) that hides or
+  shows its surroundings: the street, the neighbouring blocks, the facade below, street lamps and street life. The choice
+  is remembered.
+- **The camera stays on the flat:** Whole home, the first view and the flight between homes frame the flat itself, so
+  rotating turns around the flat instead of the middle of the street.
+- **Lighter street:** under a flat, passing cars and walkers no longer redraw every shadow on each frame; walkers keep
+  their soft shadow. A large street now costs about a fifth more to draw than the flat alone.
+
 ## 0.5.0-custom.6
 
 - **Apartment blocks for the street:** a new Apartment block item (Garden and balcony) draws a neighbouring block: width,

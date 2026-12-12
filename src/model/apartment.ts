@@ -74,6 +74,18 @@ export function homePart(level: Level): Level {
   return { ...level, rooms: level.rooms.filter((r) => !isStreetRoom(r)), items: level.items.filter((it) => !onStreet(level.rooms, it)) }
 }
 
+/**
+ * Custom (fork): the rooms the camera frames and orbits around (the whole home view, the flight between homes). In a flat
+ * that is the flat alone: its street (often far larger, a whole block round it) would zoom the camera out and turn it
+ * around a point beside the flat. Falls back to every room when the flat has none of its own yet.
+ */
+export function framedRooms(layout: Pick<Layout, 'apartment'> | null | undefined, level: Pick<Level, 'rooms'> | null | undefined): Room[] {
+  const rooms = level?.rooms ?? []
+  if (!isApartment(layout)) return rooms
+  const own = rooms.filter((r) => !isStreetRoom(r))
+  return own.length ? own : rooms
+}
+
 /** The street part of a level: its street rooms and what stands on them (street life under a flat) */
 export function streetPart(level: Level): Level {
   return { ...level, rooms: level.rooms.filter(isStreetRoom), items: level.items.filter((it) => onStreet(level.rooms, it)) }

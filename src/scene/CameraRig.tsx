@@ -2,7 +2,7 @@ import { useThree } from '@react-three/fiber'
 import type CameraControlsImpl from 'camera-controls'
 import { useEffect } from 'react'
 import { activeLevel, FLOOR_H, useLayout } from '@/model/layoutStore'
-import { dropFloors } from '@/model/apartment'
+import { dropFloors, framedRooms } from '@/model/apartment'
 import { usePanel } from '@/ui/panelState'
 import { cameraApi, homeFlight, registerControls, useView } from './camera'
 
@@ -17,7 +17,8 @@ function apply() {
     // A room on a flat's street is framed down there (model/apartment.ts)
     if (room) return cameraApi.frame([room], 0.6, -dropFloors(s.layout, level, room) * FLOOR_H)
   }
-  cameraApi.frame(level.rooms, 0.4)
+  // A flat is framed (and orbited) on its own rooms, not its street (model/apartment.ts > framedRooms)
+  cameraApi.frame(framedRooms(s.layout, level), 0.4)
 }
 
 /** Applies framing requests (home, room, plan view); fits the home on first load and when the window changes. */

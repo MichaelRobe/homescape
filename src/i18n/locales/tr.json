@@ -1945,5 +1945,9 @@
  "{room} deleted. ⌘Z undoes it.": "{room} silindi. Geri almak için ⌘Z.",
  "{value}%": "%{value}",
  "Ø {d} m · can be oval": "Ø {d} m · oval de olur",
- "⌥ or ⇧ + left drag": "⌥ ya da ⇧ + sol sürükle"
+ "⌥ or ⇧ + left drag": "⌥ ya da ⇧ + sol sürükle",
+ "Surroundings are shown. Click to hide them and keep the flat alone": "Çevre gösteriliyor. Gizleyip yalnızca daireyi bırakmak için tıklayın",
+ "Surroundings are hidden. Click to show the street and the building": "Çevre gizli. Sokağı ve binayı göstermek için tıklayın",
+ "Hide surroundings": "Çevreyi gizle",
+ "Show surroundings": "Çevreyi göster"
 }

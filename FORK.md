@@ -54,6 +54,12 @@ release as below with the new upstream version in the tag.
   with a canvas vein texture), chair `boucle` redrawn (a stretched `TubeGeometry` band), round mirror with `Item.len` gets a
   flat ring frame, standing mirror `lean`, bathtub `panel`, shower `alcove`, drawer unit `bamboo`, trash bin `box`, robot
   vacuum `station`.
+- **custom.7**: `useView.exterior` (`homescape-exterior`, map controls `#exterior-toggle`, phone menu
+  `#exterior-toggle-mobile`, flats only): off, `Scene > Levels` skips a flat's street rooms and draws only
+  `homePart(level).items`, and the facade, street life, street room names and street lights (`RoomLightSync`) go too.
+  `model/apartment.ts > framedRooms` (a flat's own rooms) is what `CameraRig` and `HomeFlight` frame, so the orbit target
+  is the flat. Under a flat `StreetLife` turns off `castShadow` on its actors and never calls `markShadows`. Checks in
+  `check:apartment`.
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 

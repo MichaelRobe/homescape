@@ -354,6 +354,32 @@ await H(() => window.__homescape.focusRoom('s-garden'))
 await settle(1800)
 await p.screenshot({ path: 'shots/apartment-street.png' })
 
+// Custom (fork): the whole home view frames and orbits the flat, not its street; the surroundings can be hidden
+await p.click('button[title^="Whole home"]')
+await settle(1500)
+const target = (await H(() => window.__homescape.camera())).target
+ok(target[0] > 0 && target[0] < 6 && target[2] > -1.8 && target[2] < 7, `The whole home view centers on the flat, not its street (target ${target[0].toFixed(2)}, ${target[2].toFixed(2)})`)
+const streetGroups = () => H(() => import('/src/scene/frame.ts').then((m) => { let n = 0; m.sceneRef.scene?.traverse((o) => void (o.name === 'street' && n++)); return n }))
+const exteriorShown = async () => ({
+  pressed: await p.getAttribute('#exterior-toggle', 'aria-pressed'),
+  stored: await H(() => localStorage.getItem('homescape-exterior')),
+  tree: Boolean(await obj('s-tree')),
+  lamp: Boolean(await obj('s-lamp')),
+  groups: await streetGroups(),
+  life: (await H(() => window.__homescape.street())).active,
+})
+const on0 = await exteriorShown()
+ok(on0.pressed === 'true' && on0.tree && on0.lamp && on0.groups > 0, `A flat's surroundings are shown by default with a pressed button in the map controls (${JSON.stringify(on0)})`)
+await p.click('#exterior-toggle')
+await settle(1200)
+const off = await exteriorShown()
+ok(off.pressed === 'false' && off.stored === '0' && !off.tree && !off.lamp && off.groups === 0 && !off.life, `Hiding the surroundings removes the street, what stands on it and street life, and is remembered (${JSON.stringify(off)})`)
+ok(Boolean(await obj('s-plant')) && Boolean(await obj('s-blight')), 'The balcony and what stands on it stay with the flat')
+await p.click('#exterior-toggle')
+await settle(1200)
+const on1 = await exteriorShown()
+ok(on1.pressed === 'true' && on1.stored === '1' && on1.tree && on1.lamp && on1.groups > 0, `Showing them again brings the street back (${JSON.stringify(on1)})`)
+
 // Back to a house: everything is at the house's level again
 await H(() => {
   window.__homescape.setMode('edit')
@@ -368,6 +394,7 @@ ok(
   (await apartment()) === null && Object.values(back.ys).every((y) => near(y, 0)) && Object.values(back.ground).every((y) => near(y, 0, 0.02)) && near(back.lamp?.pos[1], house.lamp?.pos[1] ?? 0, 0.01),
   `House brings the garden, the road and their items back to the house's level (${JSON.stringify(back.ys)})`,
 )
+ok(!(await p.$('#exterior-toggle')), 'A house has no surroundings button (its garden and street are part of the plan)')
 const railHouse = await across()
 ok(!railHouse || railHouse.distance > 2, 'In a house the balcony needs no railing toward the garden next to it')
 

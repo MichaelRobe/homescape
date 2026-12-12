@@ -1945,5 +1945,9 @@
  "{room} deleted. ⌘Z undoes it.": "Usunięto pokój {room}. Cofnij: ⌘Z.",
  "{value}%": "{value}%",
  "Ø {d} m · can be oval": "Ø {d} m · może być owalny",
- "⌥ or ⇧ + left drag": "⌥ lub ⇧ + przeciągnięcie lewym przyciskiem"
+ "⌥ or ⇧ + left drag": "⌥ lub ⇧ + przeciągnięcie lewym przyciskiem",
+ "Surroundings are shown. Click to hide them and keep the flat alone": "Otoczenie jest widoczne. Kliknij, aby je ukryć i zostawić samo mieszkanie",
+ "Surroundings are hidden. Click to show the street and the building": "Otoczenie jest ukryte. Kliknij, aby pokazać ulicę i budynek",
+ "Hide surroundings": "Ukryj otoczenie",
+ "Show surroundings": "Pokaż otoczenie"
 }

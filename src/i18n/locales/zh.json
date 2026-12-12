@@ -1945,5 +1945,9 @@
  "{room} deleted. ⌘Z undoes it.": "已删除 {room}。按 ⌘Z 可撤销。",
  "{value}%": "{value}%",
  "Ø {d} m · can be oval": "Ø {d} m · 也可做成椭圆",
- "⌥ or ⇧ + left drag": "⌥ 或 ⇧ + 左键拖动"
+ "⌥ or ⇧ + left drag": "⌥ 或 ⇧ + 左键拖动",
+ "Surroundings are shown. Click to hide them and keep the flat alone": "正在显示周边环境。点击隐藏，只保留公寓",
+ "Surroundings are hidden. Click to show the street and the building": "周边环境已隐藏。点击显示街道和楼房",
+ "Hide surroundings": "隐藏周边环境",
+ "Show surroundings": "显示周边环境"
 }
