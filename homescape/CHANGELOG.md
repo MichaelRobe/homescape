@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0-custom.10
+
+- **Christmas tree light shows:** bind an entity that describes the real lights (a `colours` list, a `motion` such as
+  spiral, stripes, flow, marquee, sparkle or meteor, and a speed) and the tree's bulbs play the same show: a light string
+  spiralling round the branches, moving in its colours. Per-bulb designs show their colours from bottom to top, a
+  plain colour lights every bulb, and the room takes the show's colour.
+- **Scene and colour buttons:** a bound select with colour swatches (a `swatches` attribute) is shown open on the card
+  as buttons, each with its colours, so scenes and static colours are one tap away.
+
 ## 0.5.0-custom.9
 
 - **Built-in cupboards are closets:** a built-in cupboard with hinged doors is now a small walled space, open from

@@ -69,6 +69,12 @@ release as below with the new upstream version in the tag.
 - **custom.9**: `BuiltIn` door and double variants draw a hollow closet (5 cm side, back and front walls, a header over
   the door frame; 4 cm frame under 0.8 m wide). `decor.tsx > MousePad` reads `Item.len`, `Item.len2` and `Item.body`
   (plan-only).
+- **custom.10**: Christmas tree light shows. `model/treeShow.ts` reads the first bound entity with a `colours` attribute
+  (`motion`, `speed`, `show` 'design' for per-bulb colours bottom to top) and `bulbAt` gives each bulb's colour and level
+  over time; `household.tsx > ShowLights` draws 130 (220 on tall trees) bulbs on the cone outline as one InstancedMesh,
+  animated through `useAmbient` only while the show moves; `roomLights.ts` lights the room in the show's average colour.
+  `Controls.tsx > swatchesOf` / `SwatchSelect`: a select with a `swatches` attribute (option to a colour or a list of
+  colours) is a grid of buttons, shown open in `Bindings.tsx > BindingSummary` even though selects count as readings.
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 

@@ -6,6 +6,7 @@ import { BEAM, gardenLightDimensions, gardenLightScale, isSlidingDoor, isWallOpe
 import { apertureOf, doorSides, isOutdoor, rectsOf, roomAt, WALL_H, WALL_T } from '@/model/geometry'
 import type { Item, ItemKind, Level, Rect, Room } from '@/model/types'
 import { openNeighbors } from '@/model/walls'
+import { showAverage, treeShowOf } from '@/model/treeShow'
 import { isStreetRoom, onStreet } from '@/model/apartment'
 import { STREET_LAMP_AUTO } from './kit/palette'
 import { DEFAULT_Y } from './kit/registry'
@@ -509,7 +510,9 @@ export function computeRoomLights(level: Level, entities: Record<string, HassEnt
       } else if (it.kind === 'christmasTree') {
         // The tree scales with its height (Item.len): the light rises to its middle, a big outdoor tree reaches further and shines brighter
         const k = treeScale(it.len)
-        push(it, [0, spec.at[1] * k, 0], (spec.range as number) * Math.max(0.7, k), spec.power * Math.max(0.6, Math.sqrt(k)), 0, _c.set(lightColor(e)).multiplyScalar(level))
+        // custom.10: while a light show is bound, the tree throws the show's average colour
+        const show = treeShowOf(bindingsOf(it).map((id) => entities[id]).filter(Boolean))
+        push(it, [0, spec.at[1] * k, 0], (spec.range as number) * Math.max(0.7, k), spec.power * Math.max(0.6, Math.sqrt(k)), 0, _c.set(show ? showAverage(show) : lightColor(e)).multiplyScalar(level))
       } else {
         // An LED strip and a utility light shine along their length
         const half = it.kind === 'utilityLight' ? (it.len ?? 1.2) / 2 : it.kind === 'ledStrip' && it.len ? it.len / 2 : spec.half

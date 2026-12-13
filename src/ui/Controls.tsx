@@ -337,6 +337,7 @@ export function ValueControl({ e }: { e: HassEntity }) {
     const unit = typeof e.attributes.unit_of_measurement === 'string' ? e.attributes.unit_of_measurement : ''
     return <Slider label={t('Value')} unit={unit ? ` ${unit}` : ''} value={num(e.state) ?? min} min={min} max={max} onCommit={(v) => setNumber(e, v)} />
   }
+  if ((d === 'select' || d === 'input_select') && swatchesOf(e)) return <SwatchSelect e={e} />
   if (d === 'select' || d === 'input_select') {
     return (
       <select value={e.state} onChange={(ev) => selectOption(e, ev.target.value)} className="min-h-10 rounded-xl border border-line bg-surface px-3 text-[13px]">
@@ -349,6 +350,55 @@ export function ValueControl({ e }: { e: HassEntity }) {
     )
   }
   return null
+}
+
+/**
+ * custom.10: colour swatches of a select's options, from its `swatches` attribute ({ option: '#rrggbb' } or
+ * { option: ['#rrggbb', ...] }, e.g. light show scenes and static colours). Null when it has none.
+ */
+export function swatchesOf(e: HassEntity): Record<string, string[]> | null {
+  const raw = e.attributes.swatches
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const out: Record<string, string[]> = {}
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    const list = (Array.isArray(v) ? v : [v]).filter((c): c is string => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c))
+    if (list.length) out[k] = list
+  }
+  return Object.keys(out).length ? out : null
+}
+
+/** A select with swatches as a grid of buttons: a colour dot or a strip of a scene's colours, then the option's name. */
+export function SwatchSelect({ e }: { e: HassEntity }) {
+  const sw = swatchesOf(e) ?? {}
+  const options = listOf(e.attributes.options)
+  const multi = options.some((o) => (sw[o]?.length ?? 0) > 1)
+  return (
+    <div className={`grid gap-1.5 ${multi ? 'grid-cols-2' : 'grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))]'}`} data-swatch-select={e.entity_id}>
+      {options.map((o) => {
+        const cols = sw[o] ?? []
+        const on = e.state === o
+        return (
+          <button
+            key={o}
+            type="button"
+            onClick={() => selectOption(e, o)}
+            aria-pressed={on}
+            title={o}
+            className={`flex min-h-10 min-w-0 items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-[12px] font-medium transition-colors ${
+              on ? 'bg-brand-50 text-ink ring-2 ring-brand' : 'bg-surface-2 text-ink-2 hover:text-ink'
+            }`}
+          >
+            {cols.length > 1 ? (
+              <span className="h-4 w-7 shrink-0 rounded-md ring-1 ring-black/10" style={{ background: `linear-gradient(90deg, ${cols.join(', ')})` }} />
+            ) : (
+              <span className="size-4 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: cols[0] ?? 'transparent' }} />
+            )}
+            <span className="min-w-0 truncate">{o}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
 }
 
 /**

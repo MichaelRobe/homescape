@@ -9,7 +9,7 @@ import { activeLevel, useLayout } from '@/model/layoutStore'
 import type { Item, ItemKind, Room } from '@/model/types'
 import { canToggle, MOMENTARY, toggle } from '@/ha/actions'
 import { currentLang, lower, t } from '@/i18n'
-import { EntityControls } from './Controls'
+import { EntityControls, SwatchSelect, swatchesOf } from './Controls'
 
 /*
  * Binding Home Assistant entities to items. An item is independent of HA; any entity can be bound to any item. The first
@@ -261,8 +261,9 @@ export function BindingSummary({ item }: { item: Item }) {
     .map((id) => entities[id])
     .filter((e): e is HassEntity => Boolean(e))
   if (!extras.length) return null
-  const readings = extras.filter(isReading)
-  const actions = extras.filter((e) => !isReading(e))
+  // custom.10: selects with colour swatches are controls even where a select counts as a reading
+  const readings = extras.filter((e) => isReading(e) && !swatchesOf(e))
+  const actions = extras.filter((e) => !isReading(e) || swatchesOf(e))
   return (
     <div className="grid gap-2">
       {readings.length > 0 && (
@@ -275,9 +276,17 @@ export function BindingSummary({ item }: { item: Item }) {
           ))}
         </div>
       )}
-      {actions.map((e) => (
-        <ExtraRow key={e.entity_id} e={e} tag={socketLabel(item, e.entity_id) ?? ledTag(item, e.entity_id)} />
-      ))}
+      {actions.map((e) =>
+        // custom.10: a select with colour swatches (light show scenes, static colours) is shown open, as buttons
+        swatchesOf(e) ? (
+          <div key={e.entity_id} className="grid gap-1.5">
+            <p className="truncate text-[12px] font-medium text-ink-2">{friendlyName(e)}</p>
+            <SwatchSelect e={e} />
+          </div>
+        ) : (
+          <ExtraRow key={e.entity_id} e={e} tag={socketLabel(item, e.entity_id) ?? ledTag(item, e.entity_id)} />
+        ),
+      )}
     </div>
   )
 }

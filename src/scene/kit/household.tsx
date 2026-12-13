@@ -7,6 +7,7 @@ import { formatNumber } from '@/i18n'
 import { treeScale } from '@/model/catalog'
 import { WALL_H } from '@/model/geometry'
 import { assistRing, clockHands, clockText, distanceM, parkingBar, phoneState } from '@/model/household'
+import { bulbAt, showAverage, showMoves, treeShowOf, type TreeShow } from '@/model/treeShow'
 import { markShadows } from '../frame'
 import { Airflow, Glow, Mist, MusicNotes, Ripple, Spin, useAmbient, useLitMaterial } from './effects'
 import { C } from './palette'
@@ -1498,10 +1499,13 @@ export function ChristmasTree({ v }: P) {
   const planted = v.opts.variant === 'ground'
   const basket = v.opts.variant === 'basket'
   const list = useMemo(() => treeBulbs(k > 1.4 ? 40 : 22), [k])
-  useAmbient(v.on, true)
+  // custom.10: a bound entity that describes the real lights' show (model/treeShow.ts) replaces the twinkling bulbs
+  const show = useMemo(() => treeShowOf(entitiesOf(v)), [v])
+  const showKey = show ? JSON.stringify(show) : ''
+  useAmbient(v.on && !show, true)
   useFrame(({ clock }) => {
     const g = bulbs.current
-    if (!g || !v.on) return
+    if (!g || !v.on || show) return
     const t = clock.elapsedTime
     for (let i = 0; i < g.children.length; i++) g.children[i].visible = Math.sin(t * 2.2 + i * 1.3) > -0.5
   })
@@ -1531,19 +1535,106 @@ export function ChristmasTree({ v }: P) {
           <meshStandardMaterial color="#2f6b46" roughness={0.9} />
         </mesh>
       ))}
-      <group ref={bulbs}>
-        {list.map((b, i) => (
-          <Ball key={i} r={0.025} position={[b.x, b.y, b.z]} material={glowing(b.color, v.on, 2)} detail={1} shadow={false} />
-        ))}
-      </group>
+      {show ? (
+        <ShowLights show={show} showKey={showKey} on={v.on} count={k > 1.4 ? 220 : 130} />
+      ) : (
+        <group ref={bulbs}>
+          {list.map((b, i) => (
+            <Ball key={i} r={0.025} position={[b.x, b.y, b.z]} material={glowing(b.color, v.on, 2)} detail={1} shadow={false} />
+          ))}
+        </group>
+      )}
       {basket ? (
         <mesh geometry={starGeometry(5, 0.11, 0.05, 0.03)} position={[0, 2.0, 0]} material={v.on ? glowing('#f5c04a', true, 2.2) : mat('#e8b83e', { roughness: 0.6 })} />
       ) : (
         <Ball r={0.06} position={[0, 1.95, 0]} material={glowing('#f5c04a', v.on, 2.2)} detail={0} flat />
       )}
-      {v.on && <Glow position={[0, 1.0, 0]} color="#ffd76a" opacity={v.night ? 0.5 : 0.2} size={1.6} />}
+      {v.on && <Glow position={[0, 1.0, 0]} color={show ? showAverage(show) : '#ffd76a'} opacity={v.night ? 0.5 : 0.2} size={1.6} />}
     </group>
   )
+}
+
+const SHOW_TURNS = 9
+/** Outer radius of the three stacked cones (ChristmasTree: centers 0.65 / 1.05 / 1.45 m, 0.7 m tall) at height y. */
+function treeRadius(y: number) {
+  let r = 0.02
+  for (let i = 0; i < 3; i++) {
+    const base = 0.3 + i * 0.4
+    const R = 0.5 - i * 0.13
+    if (y >= base && y <= base + 0.7) r = Math.max(r, R * (1 - (y - base) / 0.7))
+  }
+  return r
+}
+const AID = { userData: { selectionAid: true }, raycast: () => null } as const
+const _bulb = new THREE.Object3D()
+const _c1 = new THREE.Color()
+const _c2 = new THREE.Color()
+const OFF = new THREE.Color('#262830')
+
+/**
+ * custom.10: the tree's lights playing a show (model/treeShow.ts): bulbs spiral up the tree evenly like a real light
+ * string, one InstancedMesh whose colours change every frame while the show moves (24 fps through useAmbient), else once.
+ * Excluded from the selection outline and clicks (the cones are the tree).
+ */
+function ShowLights({ show, showKey, on, count }: { show: TreeShow; showKey: string; on: boolean; count: number }) {
+  const ref = useRef<THREE.InstancedMesh>(null)
+  const invalidate = useThree((s) => s.invalidate)
+  const geo = useMemo(() => new THREE.SphereGeometry(1, 8, 6), [])
+  const material = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), [])
+  useEffect(() => () => {
+    geo.dispose()
+    material.dispose()
+  }, [geo, material])
+  const colours = useMemo(() => show.colours.map((c) => new THREE.Color(c)), [showKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  const places = useMemo(
+    () =>
+      Array.from({ length: count }, (_, i) => {
+        const h = (i + 0.5) / count
+        const y = 0.32 + h * 1.5
+        const r = treeRadius(y) + 0.014
+        const turn = (h * SHOW_TURNS) % 1
+        const a = turn * Math.PI * 2
+        return { h, turn, x: Math.sin(a) * r, y, z: Math.cos(a) * r }
+      }),
+    [count],
+  )
+  const moving = on && showMoves(show)
+  useAmbient(moving)
+  useEffect(() => {
+    const m = ref.current
+    if (!m) return
+    places.forEach((p, i) => {
+      _bulb.position.set(p.x, p.y, p.z)
+      _bulb.scale.setScalar(0.019)
+      _bulb.updateMatrix()
+      m.setMatrixAt(i, _bulb.matrix)
+    })
+    m.instanceMatrix.needsUpdate = true
+    invalidate()
+  }, [places, invalidate])
+  useEffect(() => invalidate(), [showKey, on, invalidate])
+  useFrame(({ clock }) => {
+    const m = ref.current
+    if (!m) return
+    const t = clock.elapsedTime
+    const len = colours.length
+    for (let i = 0; i < places.length; i++) {
+      if (!on) {
+        m.setColorAt(i, OFF)
+        continue
+      }
+      const p = places[i]
+      const b = bulbAt(show, p.h, p.turn, i, places.length, t)
+      if (b.at < 0) _c1.set('#ffffff')
+      else if (b.blend) {
+        const a = Math.floor(b.at) % len
+        _c1.copy(colours[a]).lerp(_c2.copy(colours[(a + 1) % len]), b.at - Math.floor(b.at))
+      } else _c1.copy(colours[Math.floor(b.at) % len])
+      m.setColorAt(i, _c1.multiplyScalar(0.15 + 1.6 * b.level))
+    }
+    if (m.instanceColor) m.instanceColor.needsUpdate = true
+  })
+  return <instancedMesh ref={ref} args={[geo, material, count]} frustumCulled={false} {...AID} />
 }
 
 /** Wall shelf (on the wall, top at 1.52 m): a floating board on two brackets; small items stand on it (rules.ts > surfaceAt). */
