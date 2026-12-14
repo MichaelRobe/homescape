@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { play } from '@/audio/engine'
 import { passDoors } from './doorTraffic'
-import { useHa } from '@/ha/store'
 import { activeLevel, useLayout } from '@/model/layoutStore'
 import { homePart, isApartment } from '@/model/apartment'
 import {
@@ -51,6 +50,7 @@ import { usePetLive, petKey } from './petLive'
 import { petsDebug } from './petsDebug'
 import { birdParts, butterflyParts, CAT_LOOKS, DOG_LOOKS, FRAME, petLook, petMaterial, squirrelParts, type BirdKind, type PetLook } from './petModel'
 import { rng } from './kit/primitives'
+import { useSceneEntities } from '@/ha/sceneEntities'
 
 /*
  * Pets and animals passing by outside. Cats and dogs in the home move on their own like NPCs and can be interacted with.
@@ -305,7 +305,7 @@ function reactSound(a: Agent, plan: ReactionPlan) {
 export function Pets() {
   const mode = useLayout((s) => s.mode)
   const active = useLayout((s) => activeLevel(s))
-  const entities = useHa((s) => s.entities)
+  const entities = useSceneEntities()
   const [hour, setHour] = useState<number | null>(null)
   // visitors are decoration: none in light mode or while the dashboard is open, and none at a flat (apartment mode: the
   // street is far below, nothing passes by outside)

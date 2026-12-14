@@ -11,7 +11,7 @@ import { kick } from '@/scene/frame'
 import { itemName, itemStateLabel, quickReadings } from './Bindings'
 import { t } from '@/i18n'
 import { QuickExtras, QuickMain } from './QuickActions'
-import { quickPill, quickTarget, resetPill, useQuick, useQuickId } from './quickState'
+import { quickPill, quickPress, quickTarget, resetPill, useQuick, useQuickId } from './quickState'
 
 /*
  * Quick pill (ui/quickState.ts): a single instance in the app, in the #quick-layer layer (outside the scene's event
@@ -38,11 +38,18 @@ export default function QuickPill() {
     if (!view || fps || dashboard) useQuick.getState().hide()
   }, [view, fps, dashboard])
 
-  // A pill opened by touch closes on a touch outside it (touching another item opens that one)
+  // A pill opened by touch closes on a touch outside it (touching another item opens that one). Custom (fork): a touch on
+  // its own item keeps it (that tap toggles the item again), so it does not close and reopen; the scene records the
+  // pressed item after this capture listener, so the decision waits a tick
   useEffect(() => {
     if (!pinned) return
     const onDown = (e: PointerEvent) => {
-      if (!ref.current?.contains(e.target as Node)) useQuick.getState().hide()
+      if (ref.current?.contains(e.target as Node)) return
+      quickPress.id = null
+      setTimeout(() => {
+        const s = useQuick.getState()
+        if (s.pinned && s.id && quickPress.id !== s.id) s.hide()
+      }, 0)
     }
     window.addEventListener('pointerdown', onDown, true)
     return () => window.removeEventListener('pointerdown', onDown, true)
@@ -52,7 +59,7 @@ export default function QuickPill() {
   // On every render (item changes, state text grows or shrinks): the scene draws a frame and the pill centers above the item again
   useLayoutEffect(() => {
     quickPill.el = shownId ? ref.current : null
-    resetPill()
+    resetPill(shownId)
     if (shownId) kick()
   })
 

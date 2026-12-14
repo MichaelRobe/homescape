@@ -75,6 +75,17 @@ release as below with the new upstream version in the tag.
   animated through `useAmbient` only while the show moves; `roomLights.ts` lights the room in the show's average colour.
   `Controls.tsx > swatchesOf` / `SwatchSelect`: a select with a `swatches` attribute (option to a colour or a list of
   colours) is a grid of buttons, shown open in `Bindings.tsx > BindingSummary` even though selects count as readings.
+- **custom.11**: responsiveness. The quick pill is centered above its item's screen box (`quickState.ts > placePill`
+  ignores the pointed spot; it only widens while open, so it does not jump when the state text changes). Leaving the item,
+  the pill stays while the cursor is in the corridor between item and pill (`inCorridor`); items crossed on the way take
+  it only after `DWELL_MS`. A mouse click toggles lights and switches without pinning the pill, and a tap on a pinned
+  pill's own item keeps it (`quickPress`). On touch a 450 ms hold on an item opens its card without toggling
+  (`ItemNode > startLongPress`). Commands show their result at once: `store.ts > predict` lays the expected state over
+  the real one until Home Assistant reports a new state, the command fails or 4 s pass (`actions.ts` predicts toggles,
+  brightness, colour, temperature, HVAC mode, fan speed, number and select). `ha/sceneEntities.ts > useSceneEntities`
+  gives the scene (`Scene`, `People`, `Pets`, `Weather`) entities that ignore reports from sensors no item binds, so a
+  live home's once-a-second sensor readings no longer recompute room lights and redraw the scene; `App` reads entities
+  only while there is no plan. Checks in `check:pill`.
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 

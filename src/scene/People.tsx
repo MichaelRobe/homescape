@@ -14,6 +14,7 @@ import { Human } from './Human'
 import { animateHuman, type HumanRefs } from './humanAnim'
 import { LOOKS } from './humanModel'
 import { useAmbient } from './kit/effects'
+import { useSceneEntities } from '@/ha/sceneEntities'
 
 /*
  * People in the home (logic in model/people.ts): one person per spot of the plan; when the spot changes they walk through
@@ -370,7 +371,7 @@ function Crowd({ plan, level, apartment }: { plan: PeoplePlan; level: Level; apa
 export function usePeoplePlan() {
   const residents = useView((s) => s.residents)
   const level = useLayout((s) => activeLevel(s))
-  const entities = useHa((s) => s.entities)
+  const entities = useSceneEntities()
   const registry = useHa((s) => s.registry)
   // Clock for the wait after motion ends and for bedtime (every 15 s)
   const [now, setNow] = useState(() => Date.now())

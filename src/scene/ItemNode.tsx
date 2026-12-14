@@ -22,7 +22,7 @@ import type { Item } from '@/model/types'
 import { cameraApi, cameraKey, clickSlop, DRAG_PX, isTouchPointer, pointerKind } from './camera'
 import { DEFAULT_Y, KIT } from './kit/registry'
 import { useFps } from './fps'
-import { pointAt, quickTarget, useQuick } from '@/ui/quickState'
+import { quickPress, quickTarget, useQuick } from '@/ui/quickState'
 import { quickObjects } from './hoverTargets'
 import { ItemSelection } from './Selection'
 import { OFF_VISUAL, type Visual } from './kit/visual'
@@ -35,6 +35,38 @@ const DRAWER_KINDS: Item['kind'][] = ['dresser', 'drawerUnit', 'nightstand']
 const hit = new THREE.Vector3()
 /** Custom: domains a mouse click toggles directly in view mode (the card still opens from the pill's Details) */
 const CLICK_TOGGLES = ['light', 'switch']
+/** Custom: holding a finger this long on an item opens its card instead of toggling it (ms), unless it moves this far (px) */
+const LONG_PRESS_MS = 450
+const LONG_PRESS_SLOP = 10
+/** The long press that just opened a card: the click that follows the release is ignored */
+const longPress = { timer: undefined as ReturnType<typeof setTimeout> | undefined, fired: null as string | null, off: () => {} }
+
+/** Starts a long press on a touch screen: a finger held still on a bound item opens its card (detail view) */
+function startLongPress(id: string, x: number, y: number) {
+  longPress.off()
+  longPress.fired = null
+  const cancel = () => {
+    clearTimeout(longPress.timer)
+    window.removeEventListener('pointermove', onMove, true)
+    window.removeEventListener('pointerup', cancel, true)
+    window.removeEventListener('pointercancel', cancel, true)
+  }
+  const onMove = (e: PointerEvent) => {
+    if (Math.hypot(e.clientX - x, e.clientY - y) > LONG_PRESS_SLOP) cancel()
+  }
+  window.addEventListener('pointermove', onMove, true)
+  window.addEventListener('pointerup', cancel, true)
+  window.addEventListener('pointercancel', cancel, true)
+  longPress.off = cancel
+  longPress.timer = setTimeout(() => {
+    cancel()
+    if (busy() || useLayout.getState().mode !== 'view') return
+    longPress.fired = id
+    useQuick.getState().hide()
+    useLayout.getState().select({ type: 'item', id })
+    navigator.vibrate?.(12)
+  }, LONG_PRESS_MS)
+}
 
 interface Props {
   item: Item
@@ -207,6 +239,12 @@ function ItemNodeImpl({ item, entity, related, night, levelId, still = false, dr
     // A camera on a tree, a fence or a gate stays on it (model/cameraMount.ts): it moves with its support or from its card
     if (item.kind === 'camera' && item.mountTargetId && (item.mountSurface ?? 'wall') !== 'wall') return
     const s = useLayout.getState()
+    // View mode (custom): note the pressed item (a pinned pill on it stays open) and, on touch, start the long press
+    if (s.mode === 'view' && !still) {
+      quickPress.id = item.id
+      if (e.pointerType !== 'mouse' && e.button === 0 && !busy()) startLongPress(item.id, e.nativeEvent.clientX, e.nativeEvent.clientY)
+      return
+    }
     if (s.mode !== 'edit' || s.tool !== 'select' || e.button !== 0 || busy()) return
     if (!e.ray.intersectPlane(plane.set(UP, drop), hit)) return
     e.stopPropagation()
@@ -288,6 +326,11 @@ function ItemNodeImpl({ item, entity, related, night, levelId, still = false, dr
           const s = useLayout.getState()
           // An unlinked item is not clickable but does not pass the click through either (a sofa in front must not toggle the lamp behind it)
           if (!interactive) return e.stopPropagation()
+          // A long press already opened the card: releasing the finger does not toggle
+          if (longPress.fired === item.id) {
+            longPress.fired = null
+            return e.stopPropagation()
+          }
           // In first person walk mode with a locked pointer FpsControls handles the click (crosshair)
           if (document.pointerLockElement) return
           if (s.tool !== 'select' || e.delta > clickSlop(pointerKind.last) || busy()) return
@@ -296,7 +339,6 @@ function ItemNodeImpl({ item, entity, related, night, levelId, still = false, dr
           // On a cabinet with a linked light (such as an under-counter LED) a tap does not open the doors but the pill,
           // which offers both the LED and the doors; with a mouse the pill already shows on hover, so a click opens the doors
           if (s.mode === 'view' && opens && isTouchPointer() && quickTarget(entity, related)) {
-            pointAt(item.id, e.point)
             useQuick.getState().show(item.id, true)
             return
           }
@@ -304,22 +346,14 @@ function ItemNodeImpl({ item, entity, related, night, levelId, still = false, dr
           // On touch in view mode a tap toggles the item directly; the pill stays for a few seconds with "Details".
           // A mouse click does the same on the demo home's locally simulated devices and (custom) on real lights and
           // switches; other real devices (locks, covers, alarms...) open the detail card, so they are not toggled by accident
+          // Custom: with a mouse the hover pill simply stays open (it used to be pinned, so the next click closed and
+          // reopened it); on touch it is pinned for a few seconds with "Details"
           const touch = isTouchPointer()
           const sim = s.mode === 'view' ? quickTarget(entity, related) : null
-          if (sim && (isSimulated(sim.entity_id) || CLICK_TOGGLES.includes(domainOf(sim.entity_id)))) {
+          if (sim && (touch || isSimulated(sim.entity_id) || CLICK_TOGGLES.includes(domainOf(sim.entity_id)))) {
             void toggle(sim)
-            pointAt(item.id, e.point)
-            useQuick.getState().show(item.id, true)
+            useQuick.getState().show(item.id, touch)
             return
-          }
-          if (touch && s.mode === 'view') {
-            const target = quickTarget(entity, related)
-            if (target) {
-              void toggle(target)
-              pointAt(item.id, e.point)
-              useQuick.getState().show(item.id, true)
-              return
-            }
           }
           // In edit mode ⌘-click (Ctrl on Windows) adds the item to or removes it from the multi selection (to group lights).
           // ⇧ and ⌥ are not used because they rotate the camera.
@@ -341,10 +375,7 @@ function ItemNodeImpl({ item, entity, related, night, levelId, still = false, dr
           if (document.pointerLockElement) return
           if (!interactive) return
           setHover(true)
-          if (!edit && !busy()) {
-            pointAt(item.id, e.point)
-            useQuick.getState().show(item.id)
-          }
+          if (!edit && !busy()) useQuick.getState().show(item.id)
         }}
         onPointerOut={still ? undefined : () => {
           setHover(false)

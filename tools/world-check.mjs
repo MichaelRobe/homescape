@@ -51,16 +51,16 @@ let L = await level()
   await p.mouse.move(lp.x, lp.y, { steps: 4 })
   await p.waitForTimeout(400)
   const pillId = await p.locator('[data-quick]').getAttribute('data-quick', { timeout: 1500 }).catch(() => null)
-  // One pill instance (ui/QuickPill.tsx), right above the cursor, horizontally aligned with the cursor, not overlapping the right panel
-  // (user feedback, 9 Oct 2026: "it does not appear in a good place")
+  // One pill instance (ui/QuickPill.tsx), above the item and centered on it, not overlapping the right panel (custom fork:
+  // fixed above the item, it no longer follows the cursor; tools/pill-check.mjs checks that it does not move)
   const pr = await p.evaluate(() => {
     const all = document.querySelectorAll('[data-quick]')
     const r = all[0]?.getBoundingClientRect()
     return r ? { n: all.length, x: r.x, y: r.y, w: r.width, h: r.height, vw: window.innerWidth } : null
   })
   ok(
-    pr && pr.n === 1 && pr.y + pr.h < lp.y && lp.y - (pr.y + pr.h) < 70 && pr.x < lp.x && pr.x + pr.w > lp.x && pr.x + pr.w <= pr.vw - 404,
-    `The pill is right above the cursor and aligned with it (${pr ? Math.round(lp.y - pr.y - pr.h) : '-'} px above), outside the right panel, a single instance (${pr?.n})`,
+    pr && pr.n === 1 && pr.y + pr.h < lp.y && lp.y - (pr.y + pr.h) < 140 && pr.x < lp.x && pr.x + pr.w > lp.x && pr.x + pr.w <= pr.vw - 404,
+    `The pill is above the item and centered on it (${pr ? Math.round(lp.y - pr.y - pr.h) : '-'} px above the pointed spot), outside the right panel, a single instance (${pr?.n})`,
   )
   // When the camera pans, the pill moves with the item
   await p.evaluate(() => window.__homescape.cameraPan(1.5, 0))

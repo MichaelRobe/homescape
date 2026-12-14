@@ -69,10 +69,11 @@ function useSiteStart() {
 function useAutoLayout() {
   const hasLayout = useLayout((s) => Boolean(s.layout))
   const registry = useHa((s) => s.registry)
-  const entities = useHa((s) => s.entities)
-  const ready = Object.keys(entities).length > 0
+  // Custom: only while there is no plan yet (App re-rendered on every Home Assistant state report)
+  const entities = useHa((s) => (hasLayout ? null : s.entities))
+  const ready = Boolean(entities && Object.keys(entities).length > 0)
   useEffect(() => {
-    if (hasLayout || !registry || !ready) return
+    if (hasLayout || !registry || !ready || !entities) return
     const { layout, unplaced } = generateLayout(registry, entities)
     // Not a hand edit: a generated plan is never written over the plan in Home Assistant
     withoutEdit(() => {

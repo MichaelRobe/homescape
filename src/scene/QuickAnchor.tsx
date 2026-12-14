@@ -1,7 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect } from 'react'
 import * as THREE from 'three'
-import { placePill, quickPill, quickPoints, useQuickId } from '@/ui/quickState'
+import { placePill, quickPill, useQuickId } from '@/ui/quickState'
 import { quickObjects } from './hoverTargets'
 
 /*
@@ -17,9 +17,6 @@ const inv = new THREE.Matrix4()
 const rel = new THREE.Matrix4()
 const v = new THREE.Vector3()
 let boxOf: THREE.Object3D | null = null
-/** Pointed point in the item's own group (stays on the same spot of the item when the camera turns) */
-const hit = new THREE.Vector3()
-let hitOf: object | null = null
 
 /** Box of the item's body in its own group (raycastable, visible meshes) */
 function measure(root: THREE.Object3D) {
@@ -52,11 +49,6 @@ export function QuickAnchor() {
     const o = quickObjects.get(id)
     if (!o) return placePill(null, true)
     if (boxOf !== o) measure(o)
-    const p = quickPoints.get(id) ?? null
-    if (p !== hitOf) {
-      hitOf = p
-      if (p) hit.set(p.x, p.y, p.z).applyMatrix4(inv.copy(o.matrixWorld).invert())
-    }
     let left = Infinity
     let right = -Infinity
     let top = Infinity
@@ -75,12 +67,7 @@ export function QuickAnchor() {
     }
     // Behind the camera or fully off screen: the pill is hidden
     const off = behind === 8 || right < 0 || left > size.width || bottom < 0 || top > size.height
-    let at: { x: number; y: number } | undefined
-    if (hitOf && !off) {
-      v.copy(hit).applyMatrix4(o.matrixWorld).project(camera)
-      if (v.z <= 1) at = { x: (v.x * 0.5 + 0.5) * size.width, y: (-v.y * 0.5 + 0.5) * size.height }
-    }
-    placePill(off ? null : { left, right, top, bottom }, true, at)
+    placePill(off ? null : { left, right, top, bottom }, true)
   })
   return null
 }

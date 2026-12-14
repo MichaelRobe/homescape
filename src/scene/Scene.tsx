@@ -37,6 +37,7 @@ import { daylight, lightDebug, sunDirection, sunOf, sunStrength, sunWarmth, type
 import { useNight } from './useNight'
 import { Weather } from './Weather'
 import { weatherLight } from './weatherState'
+import { useSceneEntities } from '@/ha/sceneEntities'
 
 // Stairwells on upper floors are blocked in the walking grid of people and pets (model/pets.ts, model/stairwell.ts)
 setGridHoles((level) => stairwellsOf(useLayout.getState().layout?.levels ?? [], level).map((w) => w.r))
@@ -487,7 +488,7 @@ function RoomLightSync({ night, real }: { night: boolean; real: RealSun | null }
   const street = useLayout((s) => streetFloors(s.layout, activeLevel(s)) * FLOOR_H)
   // Custom (fork): with a flat's surroundings hidden its street lamps light nothing (and take no light slots)
   const exterior = useView((s) => s.exterior)
-  const entities = useHa((s) => s.entities)
+  const entities = useSceneEntities()
   const invalidate = useThree((s) => s.invalidate)
   useEffect(() => {
     const sky = real && !night ? { level: real.level, sun: real.dir, strength: real.strength } : undefined
@@ -522,7 +523,7 @@ function Levels({ night }: { night: boolean }) {
   const fps = useView((s) => s.fps)
   // Custom (fork): a flat's surroundings can be hidden (map controls); its street rooms and their items are then not drawn
   const exterior = useView((s) => s.exterior)
-  const entities = useHa((s) => s.entities)
+  const entities = useSceneEntities()
   if (!layout || !level) return null
   const e0 = level.elevation ?? 0
   const shown = layout.levels.filter((l) => {

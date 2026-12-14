@@ -4,7 +4,7 @@ import { t } from '@/i18n'
 import { createDemoSource, hasDemoExtras, isDemoExtra, onDemoExtras } from './demoSource'
 import { servedByHomeAssistant } from './embed'
 import { clearSavedTokens, connectEmbedded, connectLive, hasSavedTokens, isAuthCallback } from './liveSource'
-import type { Entities, HaRegistry, HaSource } from './types'
+import type { Entities, HaRegistry, HaSource, HassEntity } from './types'
 
 export type ConnStatus = 'idle' | 'connecting' | 'connected' | 'error'
 
@@ -75,6 +75,72 @@ let unsubscribe: (() => void) | null = null
 let overlay: { source: HaSource; entities: Entities; off: () => void } | null = null
 let mainEntities: Entities = {}
 
+/*
+ * Custom (fork): optimistic states. A command shows its expected result at once (ha/actions.ts > predict) instead of
+ * waiting for the device's round trip through Home Assistant. The prediction gives way as soon as Home Assistant reports
+ * the entity in a new state (or, for an attribute-only change such as brightness, reports it at all), when the command
+ * fails, or after PREDICT_MS (a device that never answers falls back to its real state).
+ */
+const PREDICT_MS = 4000
+const predicted = new Map<string, { entity: HassEntity; base: HassEntity | undefined; until: number }>()
+let predictTimer: ReturnType<typeof setTimeout> | undefined
+/** Last attributes of each light while it was on: a light predicted on keeps its brightness and colour */
+const lastOn = new Map<string, Record<string, unknown>>()
+let applyMerge: () => void = () => {}
+
+/** Shows the expected state of an entity at once (custom; see above) */
+export function predict(e: HassEntity, change: { state?: string; attributes?: Record<string, unknown> }) {
+  const base = mainEntities[e.entity_id] ?? overlay?.entities[e.entity_id]
+  if (!base) return
+  const state = change.state ?? base.state
+  const prior = state === 'on' && base.state !== 'on' ? lastOn.get(e.entity_id) : undefined
+  const prev = predicted.get(e.entity_id)
+  const from = prev ? prev.entity : base
+  predicted.set(e.entity_id, {
+    entity: { ...from, state, attributes: { ...from.attributes, ...prior, ...change.attributes } },
+    base,
+    until: Date.now() + PREDICT_MS,
+  })
+  applyMerge()
+}
+
+/** Drops the predictions of these entities (the command failed) */
+function unpredict(ids: string[]) {
+  let any = false
+  for (const id of ids) any = predicted.delete(id) || any
+  if (any) applyMerge()
+}
+
+/** Base entities with the live predictions laid over them; expired or confirmed predictions are dropped */
+function withPredictions(base: Entities): Entities {
+  if (!predicted.size) return base
+  const now = Date.now()
+  let out: Entities | null = null
+  let next = Infinity
+  for (const [id, p] of predicted) {
+    const real = base[id]
+    const stateOnly = p.base && p.entity.state === p.base.state
+    const settled = !real || now >= p.until || (p.base && real.state !== p.base.state) || (stateOnly && real !== p.base)
+    if (settled) {
+      predicted.delete(id)
+      continue
+    }
+    out ??= { ...base }
+    out[id] = p.entity
+    next = Math.min(next, p.until)
+  }
+  clearTimeout(predictTimer)
+  if (next < Infinity) predictTimer = setTimeout(() => applyMerge(), next - now + 5)
+  return out ?? base
+}
+
+function rememberOn(entities: Entities) {
+  for (const id in entities) {
+    const e = entities[id]
+    if (e.state === 'on' && id.startsWith('light.')) lastOn.set(id, e.attributes)
+  }
+}
+
 /** Is it a locally simulated entity of the sample home (demo or live connection)? In view mode a click toggles it directly */
 export function isSimulated(entityId: string) {
   return isDemoExtra(entityId) && (useHa.getState().source?.kind === 'demo' || Boolean(overlay?.entities[entityId]))
@@ -90,7 +156,8 @@ function errorText(err: unknown) {
 }
 
 export const useHa = create<HaState>()((set, get) => {
-  const merge = () => set({ entities: overlay ? { ...overlay.entities, ...mainEntities } : mainEntities })
+  const merge = () => set({ entities: withPredictions(overlay ? { ...overlay.entities, ...mainEntities } : mainEntities) })
+  applyMerge = merge
   /** On a live source, sets up the local simulation layer while the sample home is open, otherwise removes it */
   const syncOverlay = () => {
     const need = get().source?.kind === 'live' && hasDemoExtras()
@@ -115,8 +182,10 @@ export const useHa = create<HaState>()((set, get) => {
     get().source?.close()
     mainEntities = {}
     set({ source, status: 'connected', error: null, entities: {} })
+    predicted.clear()
     unsubscribe = source.subscribe((entities) => {
       mainEntities = entities
+      rememberOn(entities)
       merge()
     })
     syncOverlay()
@@ -193,6 +262,7 @@ export const useHa = create<HaState>()((set, get) => {
       try {
         await source.callService(domain, service, data)
       } catch (err) {
+        unpredict(ids)
         set({ notice: t('Could not send the command: {error}', { error: errorText(err) }) })
       }
     },

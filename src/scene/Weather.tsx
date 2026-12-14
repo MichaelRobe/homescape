@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { play } from '@/audio/engine'
 import { currentWeather, useWeatherPref } from '@/ha/weather'
-import { useHa } from '@/ha/store'
 import { bounds, isOutdoor, rectsOf, WALL_H } from '@/model/geometry'
 import { activeHomeId, activeLevel, FLOOR_H, useLayout } from '@/model/layoutStore'
 import { streetFloors } from '@/model/apartment'
@@ -13,6 +12,7 @@ import { useAmbient } from './kit/effects'
 import { ROOF_MAX, ROOF_PITCH } from './roof'
 import { useNight } from './useNight'
 import { weatherDebug, weatherLight } from './weatherState'
+import { useSceneEntities } from '@/ha/sceneEntities'
 
 /*
  * Weather in the scene (ha/weather.ts):
@@ -259,7 +259,7 @@ const step = (cur: number, to: number, rate: number) => (Math.abs(to - cur) < 0.
 export function Weather() {
   const invalidate = useThree((s) => s.invalidate)
   const pref = useWeatherPref()
-  const entities = useHa((s) => s.entities)
+  const entities = useSceneEntities()
   const weather = useMemo(() => currentWeather(entities, pref), [entities, pref])
   const level = useLayout((s) => activeLevel(s))
   const homeId = useLayout((s) => activeHomeId(s))

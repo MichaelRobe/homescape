@@ -1,5 +1,5 @@
 import { domainOf, isActive } from './derive'
-import { useHa } from './store'
+import { predict, useHa } from './store'
 import type { HassEntity } from './types'
 
 /* Domain-aware commands called by the UI. All of them go to the active source (demo or live). */
@@ -39,9 +39,17 @@ export function canToggle(e?: HassEntity) {
   return ACTIONABLE.includes(domainOf(e.entity_id))
 }
 
+/** Custom: on/off domains whose toggle is shown at once (store.ts > predict) */
+const FLIPS = ['light', 'switch', 'fan', 'input_boolean', 'siren', 'automation', 'remote', 'humidifier']
+
 export function toggle(e: HassEntity) {
   const entity_id = e.entity_id
   const d = domainOf(entity_id)
+  if (FLIPS.includes(d) && (e.state === 'on' || e.state === 'off')) predict(e, { state: e.state === 'on' ? 'off' : 'on' })
+  else if (d === 'climate') {
+    const modes = Array.isArray(e.attributes.hvac_modes) ? (e.attributes.hvac_modes as string[]) : []
+    predict(e, { state: e.state === 'off' ? (modes.find((m) => m !== 'off') ?? 'heat') : 'off' })
+  }
   switch (d) {
     case 'lock':
       return call('lock', e.state === 'locked' ? 'unlock' : 'lock', { entity_id })
@@ -73,11 +81,19 @@ export function toggle(e: HassEntity) {
   }
 }
 
-export const setBrightness = (e: HassEntity, pct: number) => call('light', 'turn_on', { entity_id: e.entity_id, brightness_pct: Math.round(pct) })
-export const setRgb = (e: HassEntity, rgb: [number, number, number]) => call('light', 'turn_on', { entity_id: e.entity_id, rgb_color: rgb })
-export const setKelvin = (e: HassEntity, k: number) => call('light', 'turn_on', { entity_id: e.entity_id, color_temp_kelvin: k })
-export const setTemperature = (e: HassEntity, t: number) => call('climate', 'set_temperature', { entity_id: e.entity_id, temperature: t })
-export const setHvacMode = (e: HassEntity, mode: string) => call('climate', 'set_hvac_mode', { entity_id: e.entity_id, hvac_mode: mode })
+/** Calls a service after showing its expected result at once (custom: store.ts > predict) */
+const predicted = (e: HassEntity, change: Parameters<typeof predict>[1], domain: string, service: string, data: Record<string, unknown>) => {
+  predict(e, change)
+  return call(domain, service, { entity_id: e.entity_id, ...data })
+}
+export const setBrightness = (e: HassEntity, pct: number) =>
+  predicted(e, { state: 'on', attributes: { brightness: Math.round((Math.round(pct) / 100) * 255) } }, 'light', 'turn_on', { brightness_pct: Math.round(pct) })
+export const setRgb = (e: HassEntity, rgb: [number, number, number]) =>
+  predicted(e, { state: 'on', attributes: { rgb_color: rgb, hs_color: undefined, color_mode: 'rgb' } }, 'light', 'turn_on', { rgb_color: rgb })
+export const setKelvin = (e: HassEntity, k: number) =>
+  predicted(e, { state: 'on', attributes: { color_temp_kelvin: k, rgb_color: undefined, hs_color: undefined, color_mode: 'color_temp' } }, 'light', 'turn_on', { color_temp_kelvin: k })
+export const setTemperature = (e: HassEntity, t: number) => predicted(e, { attributes: { temperature: t } }, 'climate', 'set_temperature', { temperature: t })
+export const setHvacMode = (e: HassEntity, mode: string) => predicted(e, { state: mode }, 'climate', 'set_hvac_mode', { hvac_mode: mode })
 export const setCoverPosition = (e: HassEntity, p: number) => call('cover', 'set_cover_position', { entity_id: e.entity_id, position: Math.round(p) })
 /** Blind slat tilt (%; 100 = slats horizontal, open). */
 export const setCoverTilt = (e: HassEntity, p: number) => call('cover', 'set_cover_tilt_position', { entity_id: e.entity_id, tilt_position: Math.round(p) })
@@ -96,7 +112,8 @@ export const setPresetMode = (e: HassEntity, preset_mode: string) => call('clima
 export const setTempRange = (e: HassEntity, low: number, high: number) => call('climate', 'set_temperature', { entity_id: e.entity_id, target_temp_low: low, target_temp_high: high })
 
 /* Detailed commands for fan, humidifier, water heater, valve, cover and media (dashboard and card). */
-export const setFanPercentage = (e: HassEntity, pct: number) => call('fan', 'set_percentage', { entity_id: e.entity_id, percentage: Math.round(pct) })
+export const setFanPercentage = (e: HassEntity, pct: number) =>
+  predicted(e, { state: pct > 0 ? 'on' : 'off', attributes: { percentage: Math.round(pct) } }, 'fan', 'set_percentage', { percentage: Math.round(pct) })
 export const setFanOscillate = (e: HassEntity, on: boolean) => call('fan', 'oscillate', { entity_id: e.entity_id, oscillating: on })
 export const setFanPreset = (e: HassEntity, preset_mode: string) => call('fan', 'set_preset_mode', { entity_id: e.entity_id, preset_mode })
 export const setHumidity = (e: HassEntity, humidity: number) => call('humidifier', 'set_humidity', { entity_id: e.entity_id, humidity: Math.round(humidity) })
@@ -110,8 +127,8 @@ export const mediaCommand = (e: HassEntity, cmd: 'media_next_track' | 'media_pre
 export const selectSource = (e: HassEntity, source: string) => call('media_player', 'select_source', { entity_id: e.entity_id, source })
 export const vacuumCommand = (e: HassEntity, cmd: 'start' | 'pause' | 'return_to_base' | 'locate') => call('vacuum', cmd, { entity_id: e.entity_id })
 export const mowerCommand = (e: HassEntity, cmd: 'start_mowing' | 'pause' | 'dock') => call('lawn_mower', cmd, { entity_id: e.entity_id })
-export const setNumber = (e: HassEntity, value: number) => call(e.entity_id.split('.')[0], 'set_value', { entity_id: e.entity_id, value })
-export const selectOption = (e: HassEntity, option: string) => call(e.entity_id.split('.')[0], 'select_option', { entity_id: e.entity_id, option })
+export const setNumber = (e: HassEntity, value: number) => predicted(e, { state: String(value) }, e.entity_id.split('.')[0], 'set_value', { value })
+export const selectOption = (e: HassEntity, option: string) => predicted(e, { state: option }, e.entity_id.split('.')[0], 'select_option', { option })
 
 /** Turns off all the given entities that are on (e.g. every light in a room). */
 export function turnOffAll(entities: HassEntity[]) {

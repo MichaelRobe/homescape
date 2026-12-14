@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0-custom.11
+
+- **Instant controls:** switching a light or device on or off, and moving a brightness, colour, temperature or speed
+  control, shows the result at once instead of waiting for the device to answer. If it never answers, the real state
+  comes back after a few seconds.
+- **A steadier quick pill:** it sits centred above its item wherever the cursor is, stays open while you move to it, and
+  no longer closes and reopens when you click the item again.
+- **Hold for details on touch screens:** holding a finger on an item opens its card without switching it.
+- **Smoother with a live home:** sensor readings that no item shows no longer redraw the 3D view.
+
 ## 0.5.0-custom.10
 
 - **Christmas tree light shows:** bind an entity that describes the real lights (a `colours` list, a `motion` such as
