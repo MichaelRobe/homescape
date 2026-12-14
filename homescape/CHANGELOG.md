@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0-custom.13
+
+- **Own address for tablets:** a build made with `HA_URL` and served behind a proxy that passes Home Assistant's
+  paths through on the same address now signs in to Home Assistant by itself instead of opening the sample home
+  (unless the sample home was picked by hand). The connection dialog no longer calls it a development server.
+
 ## 0.5.0-custom.12
 
 - **No flicker on quick clicks:** clicking a light several times quickly now switches it exactly as many times, with no

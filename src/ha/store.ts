@@ -13,13 +13,21 @@ export interface ConnSettings {
   hassUrl: string
   /** Long-lived token, kept only when the user chooses "remember in this browser" */
   token: string | null
+  /** Custom: the user picked the sample home (or signed out), so a build behind a Home Assistant proxy stays on it */
+  chosen?: boolean
 }
 
 const SETTINGS_KEY = 'homescape-connection'
 /** With the development proxy, Home Assistant is reachable on the same origin. */
 export const PROXY_TARGET = __HA_PROXY_TARGET__
 /** Served by Home Assistant itself (/local or ingress), Home Assistant is this origin and the default is to connect to it */
-const DEFAULTS: ConnSettings = servedByHomeAssistant()
+/**
+ * Custom (fork): a production build made with HA_URL set and served behind a proxy that passes Home Assistant's paths
+ * through on the same origin (a homelab name such as http://homescape.lan, for a wall tablet). Home Assistant is this
+ * origin, so the app signs in there by itself, like inside Home Assistant, instead of opening the sample home.
+ */
+const HA_PROXIED = import.meta.env.PROD && Boolean(PROXY_TARGET)
+const DEFAULTS: ConnSettings = servedByHomeAssistant() || HA_PROXIED
   ? { mode: 'live', hassUrl: location.origin, token: null }
   : { mode: 'demo', hassUrl: PROXY_TARGET ? location.origin : '', token: null }
 
@@ -54,7 +62,8 @@ interface HaState {
   embedded: boolean
 
   boot: () => Promise<void>
-  connectDemo: () => Promise<void>
+  /** chosen (custom): the user picked the sample home, see ConnSettings.chosen */
+  connectDemo: (chosen?: boolean) => Promise<void>
   connectLive: (hassUrl: string, token?: string | null, remember?: boolean) => Promise<void>
   disconnect: () => Promise<void>
   call: (domain: string, service: string, data: Record<string, unknown>) => Promise<void>
@@ -266,12 +275,13 @@ export const useHa = create<HaState>()((set, get) => {
       if (s.mode === 'live' && s.hassUrl && (s.token || hasSavedTokens())) return get().connectLive(s.hassUrl, s.token)
       // Opened from Home Assistant's own address: sign in through Home Assistant there
       if (servedByHomeAssistant() && s.mode === 'live') return get().connectLive(s.hassUrl || location.origin)
+      if (HA_PROXIED && !s.chosen) return get().connectLive(location.origin)
       return get().connectDemo()
     },
 
-    connectDemo: async () => {
+    connectDemo: async (chosen = false) => {
       await attach(createDemoSource(DEMO_SNAPSHOT))
-      const settings = { ...get().settings, mode: 'demo' as const }
+      const settings = { ...get().settings, mode: 'demo' as const, chosen: chosen || get().settings.chosen }
       writeSettings(settings)
       set({ settings })
     },
@@ -290,7 +300,7 @@ export const useHa = create<HaState>()((set, get) => {
 
     disconnect: async () => {
       clearSavedTokens()
-      const settings = { ...get().settings, mode: 'demo' as const, token: null }
+      const settings = { ...get().settings, mode: 'demo' as const, token: null, chosen: true }
       writeSettings(settings)
       set({ settings })
       await get().connectDemo()

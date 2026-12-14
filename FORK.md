@@ -90,6 +90,9 @@ release as below with the new upstream version in the tag.
   margin for brightness, kelvin and rgb) and keeps reporting it for `SETTLE_MS`, so quick clicks do not flicker when the
   expected state passes by on the way; `toggle` sends `turn_on` / `turn_off` for on/off domains. An off dimmable light
   keeps its pill slider greyed at `lastBrightness` (`QuickActions.tsx > QuickSlider dim`). Checks in `check:pill`.
+- **custom.13**: `store.ts > HA_PROXIED`: a production build with `HA_URL` set (its origin proxies Home Assistant's
+  paths, e.g. a homelab name for a wall tablet) defaults to live and signs in on boot like `servedByHomeAssistant`,
+  unless `ConnSettings.chosen` (sample home picked in the dialog, or signed out). Dev builds are unchanged.
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 

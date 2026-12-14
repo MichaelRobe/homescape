@@ -56,7 +56,10 @@ export default function ConnectDialog({ onClose, welcome = false }: { onClose: (
             <span className="font-semibold text-ink-2">{t('Home Assistant address')}</span>
             <input id="hass-url" value={url} onChange={(e) => setUrl(e.target.value.trim())} placeholder="http://homeassistant.local:8123" className="rounded-xl border border-line bg-surface px-3 py-2 font-mono text-[12.5px] outline-none focus:border-brand" />
             <span className="text-[11.5px] leading-relaxed text-ink-3">
-              {viaProxy
+              {/* Custom: a production build behind a Home Assistant proxy (homescape.lan) is no development server */}
+              {viaProxy && import.meta.env.PROD
+                ? null
+                : viaProxy
                 ? t('The development server is a proxy to {target}; there is no need to change this address.', { target: PROXY_TARGET })
                 : t("If you connect from another address, add this page's address to the http > cors_allowed_origins list in Home Assistant's configuration.yaml.")}
             </span>
@@ -93,7 +96,7 @@ export default function ConnectDialog({ onClose, welcome = false }: { onClose: (
           </div>
 
           <div className="flex gap-2">
-            <button type="button" onClick={() => connectDemo()} className="flex-1 rounded-xl border border-line py-2 font-semibold text-ink-2 hover:bg-surface-2">
+            <button type="button" onClick={() => connectDemo(true)} className="flex-1 rounded-xl border border-line py-2 font-semibold text-ink-2 hover:bg-surface-2">
               {t('Switch to demo mode')}
             </button>
             {source?.kind === 'live' && (
