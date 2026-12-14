@@ -45,8 +45,14 @@ const FLIPS = ['light', 'switch', 'fan', 'input_boolean', 'siren', 'automation',
 export function toggle(e: HassEntity) {
   const entity_id = e.entity_id
   const d = domainOf(entity_id)
-  if (FLIPS.includes(d) && (e.state === 'on' || e.state === 'off')) predict(e, { state: e.state === 'on' ? 'off' : 'on' })
-  else if (d === 'climate') {
+  // Custom: an explicit on or off for what the user sees, not a toggle: two quick clicks before the device reports back
+  // would both toggle from Home Assistant's old state and leave it off
+  if (FLIPS.includes(d) && (e.state === 'on' || e.state === 'off')) {
+    const next = e.state === 'on' ? 'off' : 'on'
+    predict(e, { state: next })
+    return call(d, next === 'on' ? 'turn_on' : 'turn_off', { entity_id })
+  }
+  if (d === 'climate') {
     const modes = Array.isArray(e.attributes.hvac_modes) ? (e.attributes.hvac_modes as string[]) : []
     predict(e, { state: e.state === 'off' ? (modes.find((m) => m !== 'off') ?? 'heat') : 'off' })
   }

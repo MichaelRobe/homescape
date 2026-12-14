@@ -77,28 +77,48 @@ let mainEntities: Entities = {}
 
 /*
  * Custom (fork): optimistic states. A command shows its expected result at once (ha/actions.ts > predict) instead of
- * waiting for the device's round trip through Home Assistant. The prediction gives way as soon as Home Assistant reports
- * the entity in a new state (or, for an attribute-only change such as brightness, reports it at all), when the command
- * fails, or after PREDICT_MS (a device that never answers falls back to its real state).
+ * waiting for the device's round trip through Home Assistant. The prediction stays until Home Assistant reports what it
+ * expects (the predicted state, and attribute values such as brightness within a small margin) and has kept reporting
+ * it for SETTLE_MS, the command fails, or PREDICT_MS pass after the last command (a device that never answers falls back
+ * to its real state). Reports in between (quick clicks landing one by one: off, on, off) do not show, so rapid clicks do
+ * not flicker even when the expected state passes by on the way.
  */
 const PREDICT_MS = 4000
-const predicted = new Map<string, { entity: HassEntity; base: HassEntity | undefined; until: number }>()
+const SETTLE_MS = 800
+interface Prediction {
+  entity: HassEntity
+  /** What Home Assistant must report for the prediction to give way */
+  expect: { state?: string; attributes: Record<string, unknown> }
+  until: number
+  /** Since when Home Assistant has reported what is expected */
+  matched?: number
+}
+const predicted = new Map<string, Prediction>()
 let predictTimer: ReturnType<typeof setTimeout> | undefined
 /** Last attributes of each light while it was on: a light predicted on keeps its brightness and colour */
 const lastOn = new Map<string, Record<string, unknown>>()
 let applyMerge: () => void = () => {}
 
+/** Brightness of a light the last time it was on (0-255), if known */
+export function lastBrightness(id: string) {
+  const b = lastOn.get(id)?.brightness
+  return typeof b === 'number' ? b : undefined
+}
+
 /** Shows the expected state of an entity at once (custom; see above) */
 export function predict(e: HassEntity, change: { state?: string; attributes?: Record<string, unknown> }) {
   const base = mainEntities[e.entity_id] ?? overlay?.entities[e.entity_id]
   if (!base) return
-  const state = change.state ?? base.state
-  const prior = state === 'on' && base.state !== 'on' ? lastOn.get(e.entity_id) : undefined
   const prev = predicted.get(e.entity_id)
   const from = prev ? prev.entity : base
+  const state = change.state ?? from.state
+  const prior = state === 'on' && from.state !== 'on' ? lastOn.get(e.entity_id) : undefined
+  // Expected attributes: the values asked for (the colour mode a device reports may differ, e.g. xy for rgb)
+  const attrs = Object.fromEntries(Object.entries(change.attributes ?? {}).filter(([k, v]) => v !== undefined && k !== 'color_mode'))
   predicted.set(e.entity_id, {
     entity: { ...from, state, attributes: { ...from.attributes, ...prior, ...change.attributes } },
-    base,
+    // A new state replaces the attributes expected before (they belonged to the old state)
+    expect: { state, attributes: change.state && change.state !== prev?.expect.state ? attrs : { ...prev?.expect.attributes, ...attrs } },
     until: Date.now() + PREDICT_MS,
   })
   applyMerge()
@@ -111,6 +131,20 @@ function unpredict(ids: string[]) {
   if (any) applyMerge()
 }
 
+/** How far a reported number may be from the one asked for (devices round brightness, colour and kelvin) */
+const margin = (k: string, v: number) => (k === 'brightness' ? 4 : k === 'color_temp_kelvin' ? v * 0.03 : k === 'rgb_color' ? 10 : 0.01)
+const near = (k: string, r: unknown, v: unknown): boolean => {
+  if (typeof v === 'number' && typeof r === 'number') return Math.abs(r - v) <= margin(k, v)
+  if (Array.isArray(v) && Array.isArray(r)) return v.length === r.length && v.every((x, i) => near(k, r[i], x))
+  return JSON.stringify(r) === JSON.stringify(v)
+}
+
+/** Does the reported entity match what the prediction expects? */
+function confirms(real: HassEntity, expect: Prediction['expect']) {
+  if (expect.state != null && real.state !== expect.state) return false
+  return Object.entries(expect.attributes).every(([k, v]) => near(k, real.attributes[k], v))
+}
+
 /** Base entities with the live predictions laid over them; expired or confirmed predictions are dropped */
 function withPredictions(base: Entities): Entities {
   if (!predicted.size) return base
@@ -119,15 +153,23 @@ function withPredictions(base: Entities): Entities {
   let next = Infinity
   for (const [id, p] of predicted) {
     const real = base[id]
-    const stateOnly = p.base && p.entity.state === p.base.state
-    const settled = !real || now >= p.until || (p.base && real.state !== p.base.state) || (stateOnly && real !== p.base)
-    if (settled) {
+    // An off light reports no brightness: a prediction of off only waits for the state
+    const expect = p.expect.state === 'off' ? { state: 'off', attributes: {} } : p.expect
+    if (!real || now >= p.until) {
       predicted.delete(id)
       continue
     }
+    if (!confirms(real, expect)) p.matched = undefined
+    else {
+      p.matched ??= now
+      if (now - p.matched >= SETTLE_MS) {
+        predicted.delete(id)
+        continue
+      }
+    }
     out ??= { ...base }
     out[id] = p.entity
-    next = Math.min(next, p.until)
+    next = Math.min(next, p.until, p.matched != null ? p.matched + SETTLE_MS : Infinity)
   }
   clearTimeout(predictTimer)
   if (next < Infinity) predictTimer = setTimeout(() => applyMerge(), next - now + 5)

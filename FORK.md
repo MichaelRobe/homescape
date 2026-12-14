@@ -86,6 +86,10 @@ release as below with the new upstream version in the tag.
   gives the scene (`Scene`, `People`, `Pets`, `Weather`) entities that ignore reports from sensors no item binds, so a
   live home's once-a-second sensor readings no longer recompute room lights and redraw the scene; `App` reads entities
   only while there is no plan. Checks in `check:pill`.
+- **custom.12**: a prediction now waits until Home Assistant reports what it expects (`store.ts > confirms`, with a
+  margin for brightness, kelvin and rgb) and keeps reporting it for `SETTLE_MS`, so quick clicks do not flicker when the
+  expected state passes by on the way; `toggle` sends `turn_on` / `turn_off` for on/off domains. An off dimmable light
+  keeps its pill slider greyed at `lastBrightness` (`QuickActions.tsx > QuickSlider dim`). Checks in `check:pill`.
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 

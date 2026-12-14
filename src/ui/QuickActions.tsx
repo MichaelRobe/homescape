@@ -2,6 +2,7 @@ import { Blinds, ChevronDown, ChevronUp, House, Lock, LockOpen, Minus, Pause, Pl
 import { useEffect, useRef, useState } from 'react'
 import { coverCommand, MOMENTARY, mediaPlayPause, setBrightness, setFanPercentage, setTemperature, toggle, vacuumCommand } from '@/ha/actions'
 import { domainOf, isActive, num } from '@/ha/derive'
+import { lastBrightness } from '@/ha/store'
 import type { HassEntity } from '@/ha/types'
 import { formatNumber, t, tc } from '@/i18n'
 import { useQuick } from './quickState'
@@ -65,8 +66,11 @@ export function QuickMain({ target }: { target: HassEntity }) {
   )
 }
 
-/** Slider (brightness, speed): sends every 0.25 s while dragging and the last value on release */
-function QuickSlider({ value, label, onSet }: { value: number; label: string; onSet: (v: number) => void }) {
+/**
+ * Slider (brightness, speed): sends every 0.25 s while dragging and the last value on release. dim (custom): the device is
+ * off; the slider shows its last level greyed out and dragging it turns the device on at that level
+ */
+function QuickSlider({ value, label, onSet, dim = false }: { value: number; label: string; onSet: (v: number) => void; dim?: boolean }) {
   const [local, setLocal] = useState<number | null>(null)
   const last = useRef(0)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -87,7 +91,7 @@ function QuickSlider({ value, label, onSet }: { value: number; label: string; on
     setLocal(null)
   }
   return (
-    <label className="flex shrink-0 items-center gap-1.5 pl-1" title={label}>
+    <label className={`flex shrink-0 items-center gap-1.5 pl-1 transition-opacity ${dim && local == null ? 'opacity-45 grayscale' : ''}`} title={label} data-quick-dim={dim ? '' : undefined}>
       <input
         type="range"
         min={1}
@@ -116,12 +120,14 @@ export function QuickExtras({ target }: { target: HassEntity }) {
   const d = domainOf(target.entity_id)
   const on = isActive(target)
   const keep = () => useQuick.getState().keep()
-  if (d === 'light' && on) {
+  // Custom: an off dimmable light keeps its slider, greyed out at the last level (the pill keeps its width; dragging turns
+  // the light on at that level)
+  if (d === 'light' && (on || target.state === 'off')) {
     const modes = (target.attributes.supported_color_modes as string[] | undefined) ?? []
     const dimmable = num(target.attributes.brightness) != null || modes.some((m) => m !== 'onoff')
     if (!dimmable) return null
-    const pct = ((num(target.attributes.brightness) ?? 255) / 255) * 100
-    return <QuickSlider value={pct} label={t('Brightness')} onSet={(v) => void setBrightness(target, v)} />
+    const b = on ? (num(target.attributes.brightness) ?? 255) : (lastBrightness(target.entity_id) ?? 255)
+    return <QuickSlider value={(b / 255) * 100} label={t('Brightness')} dim={!on} onSet={(v) => void setBrightness(target, v)} />
   }
   if (d === 'fan' && on && num(target.attributes.percentage) != null) {
     return <QuickSlider value={num(target.attributes.percentage) ?? 0} label={t('Fan speed')} onSet={(v) => void setFanPercentage(target, v)} />

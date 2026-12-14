@@ -122,6 +122,54 @@ const state = (p, id) => p.evaluate((x) => window.__homescape.entity(x)?.state, 
   await ctx.close()
 }
 
+// --- Rapid clicks with a slow Home Assistant: the light follows the clicks without flicker and ends where shown;
+// an off light keeps a greyed slider at its last level (the pill keeps its width) and dragging it turns the light on ---
+{
+  const { ctx, p, lamp } = await open({ viewport: { width: 1600, height: 900 } })
+  const a = await p.evaluate(([x, z]) => window.__homescape.project(x, 1.95, z), [lamp.x, lamp.z])
+  await p.evaluate(async (id) => {
+    const { useHa } = await import('/src/ha/store.ts')
+    const src = useHa.getState().source
+    const orig = src.callService.bind(src)
+    // Like a Zigbee light: the device reports 600 ms after each command, in order
+    let queue = Promise.resolve()
+    src.callService = (d, s, data) => {
+      queue = queue.then(() => new Promise((res) => setTimeout(() => res(orig(d, s, data)), 600)))
+      return queue
+    }
+    window.__shown = []
+    useHa.subscribe((s, prev) => {
+      if (s.entities[id]?.state !== prev.entities[id]?.state) window.__shown.push(s.entities[id]?.state)
+    })
+  }, lamp.entityId)
+  await p.mouse.move(a.x, a.y, { steps: 3 })
+  await p.waitForTimeout(400)
+  const s0 = await state(p, lamp.entityId)
+  const w0 = (await pillRect(p))?.w
+  for (let i = 0; i < 3; i++) {
+    await p.mouse.click(a.x, a.y)
+    await p.waitForTimeout(120)
+  }
+  await p.waitForTimeout(2600)
+  const shown = await p.evaluate(() => window.__shown)
+  const final = await state(p, lamp.entityId)
+  const flips = shown.length
+  ok(flips === 3 && final === shown[2] && final !== s0, `Three quick clicks: the light shows exactly three changes and ends where shown (${s0} -> ${shown.join(' -> ')}, final ${final})`)
+  // Now off (three clicks from on): the slider stays, greyed, and the pill keeps its width
+  const dim = await p.locator('[data-quick-dim]').count()
+  const w1 = (await pillRect(p))?.w
+  ok(final === 'off' && dim === 1 && w0 && w1 && Math.abs(w1 - w0) < 2, `An off light keeps a greyed brightness slider and the pill keeps its width (${w0?.toFixed(0)} -> ${w1?.toFixed(0)} px)`)
+  const sl = await p.locator('[data-quick-slider]').boundingBox()
+  await p.mouse.move(sl.x + sl.width * 0.3, sl.y + sl.height / 2, { steps: 3 })
+  await p.mouse.down()
+  await p.mouse.move(sl.x + sl.width * 0.6, sl.y + sl.height / 2, { steps: 4 })
+  await p.mouse.up()
+  await p.waitForTimeout(80)
+  const soon = await state(p, lamp.entityId)
+  ok(soon === 'on' && (await p.locator('[data-quick-dim]').count()) === 0, `Dragging the greyed slider turns the light on at once (${soon})`)
+  await ctx.close()
+}
+
 // --- Touch: a long press opens the card, does not toggle ---
 {
   const { ctx, p, lamp } = await open({ viewport: { width: 1024, height: 768 }, hasTouch: true })

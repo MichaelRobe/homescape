@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0-custom.12
+
+- **No flicker on quick clicks:** clicking a light several times quickly now switches it exactly as many times, with no
+  flashing while the device catches up, and it ends in the state shown. Lights and switches get an explicit on or off
+  instead of a toggle, so two quick clicks can no longer both turn a light off.
+- **Brightness slider stays when off:** an off light keeps its brightness slider, greyed out at the last level, so the
+  quick pill keeps its size. Dragging it turns the light on at that level.
+
 ## 0.5.0-custom.11
 
 - **Instant controls:** switching a light or device on or off, and moving a brightness, colour, temperature or speed
