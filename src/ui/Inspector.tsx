@@ -1,6 +1,7 @@
-import { ArrowLeftRight, Building, Check, ChevronDown, ChevronUp, PanelBottomOpen, Compass, Copy, PersonStanding, Power, Fish, Group, History, House, Lightbulb, Link, Minus, Pencil, Plus, RotateCcw, RotateCw, Search, SquarePlus, Trash2, TriangleAlert, WandSparkles, X } from 'lucide-react'
+import { ArrowLeftRight, Bot, Building, Check, ChevronDown, ChevronUp, PanelBottomOpen, Compass, Copy, PersonStanding, Power, Fish, Group, History, House, Lightbulb, Link, Minus, Pencil, Plus, RotateCcw, RotateCw, Search, SquarePlus, Trash2, TriangleAlert, WandSparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { canToggle, toggle, turnOffAll } from '@/ha/actions'
+import { canToggle, cleanAreas, toggle, turnOffAll } from '@/ha/actions'
+import { canCleanAreas, useVacuumAreas } from '@/ha/vacuumAreas'
 import { friendlyName, isActive, relativeTime, stateLabel } from '@/ha/derive'
 import { useHa } from '@/ha/store'
 import { bindingsOf, boundAnywhere, emitsLight, isBound, ledOf, ledSource } from '@/model/bindings'
@@ -1415,6 +1416,7 @@ function RoomView({ room, stats }: { room: Room; stats?: RoomStats }) {
             {t('Turn off all lights in the room')}
           </button>
         )}
+        <RoomClean room={room} />
         {/* The first-person walk starts in this room (FpsControls starts from the selected room) */}
         <button type="button" id="room-walk" onClick={() => useView.getState().setFps(true)} className="flex items-center justify-center gap-2 rounded-xl bg-surface-2 py-2 text-[13px] font-semibold text-ink-2 hover:text-brand">
           <PersonStanding size={15} />
@@ -1447,6 +1449,45 @@ function RoomView({ room, stats }: { room: Room; stats?: RoomStats }) {
         </div>
       </div>
     </div>
+  )
+}
+
+/**
+ * Custom: sends a vacuum to clean this room, when the room is bound to a Home Assistant area that a vacuum has rooms
+ * mapped to (vacuum.clean_area, ha/vacuumAreas.ts). Says which vacuum is on its way for a few seconds.
+ */
+function RoomClean({ room }: { room: Room }) {
+  const map = useVacuumAreas()
+  const entities = useHa((s) => s.entities)
+  const layout = useLayout((s) => s.layout)
+  const [sent, setSent] = useState<string | null>(null)
+  useEffect(() => {
+    if (!sent) return
+    const id = setTimeout(() => setSent(null), 4000)
+    return () => clearTimeout(id)
+  }, [sent])
+  const area = room.areaId
+  if (!area || !map) return null
+  const vac = Object.keys(map)
+    .filter((id) => map[id].includes(area))
+    .map((id) => entities[id])
+    .find((e) => e && canCleanAreas(e))
+  if (!vac) return null
+  const item = layout?.levels.flatMap((l) => l.items).find((it) => it.entityId === vac.entity_id)
+  const name = item ? itemName(item, vac) : friendlyName(vac)
+  return (
+    <button
+      type="button"
+      id="room-clean"
+      onClick={() => {
+        void cleanAreas(vac, [area])
+        setSent(name)
+      }}
+      className="flex items-center justify-center gap-2 rounded-xl bg-surface-2 py-2 text-[13px] font-semibold text-ink-2 hover:text-brand"
+    >
+      <Bot size={15} />
+      {sent ? t('{name} is on its way', { name: sent }) : t('Clean this room')}
+    </button>
   )
 }
 

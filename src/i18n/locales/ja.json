@@ -1951,5 +1951,11 @@
  "Surroundings are shown. Click to hide them and keep the flat alone": "周辺を表示中。クリックで隠して住戸だけにします",
  "Surroundings are hidden. Click to show the street and the building": "周辺は非表示です。クリックで道路と建物を表示します",
  "Hide surroundings": "周辺を隠す",
- "Show surroundings": "周辺を表示"
+ "Show surroundings": "周辺を表示",
+ "To clean single rooms, map the vacuum rooms to areas in Home Assistant: the vacuum entity settings, Map vacuum segments to areas.": "部屋ごとに掃除するには、Home Assistant で掃除機の部屋をエリアに割り当ててください（掃除機エンティティの設定 > 掃除機のセグメントをエリアに割り当て）。",
+ "Clean rooms": "部屋を掃除",
+ "Clean {count} rooms": {"other": "{count} 部屋を掃除"},
+ "Pick the rooms to clean": "掃除する部屋を選択",
+ "{name} is on its way": "{name} が向かっています",
+ "Clean this room": "この部屋を掃除"
 }

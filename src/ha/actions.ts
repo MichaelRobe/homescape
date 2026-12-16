@@ -132,6 +132,8 @@ export const mediaCommand = (e: HassEntity, cmd: 'media_next_track' | 'media_pre
   call('media_player', cmd, cmd === 'volume_mute' ? { entity_id: e.entity_id, is_volume_muted: !e.attributes.is_volume_muted } : { entity_id: e.entity_id })
 export const selectSource = (e: HassEntity, source: string) => call('media_player', 'select_source', { entity_id: e.entity_id, source })
 export const vacuumCommand = (e: HassEntity, cmd: 'start' | 'pause' | 'return_to_base' | 'locate') => call('vacuum', cmd, { entity_id: e.entity_id })
+/** Custom: the vacuum cleans the rooms mapped to these Home Assistant areas (vacuum.clean_area, ha/vacuumAreas.ts) */
+export const cleanAreas = (e: HassEntity, areaIds: string[]) => call('vacuum', 'clean_area', { entity_id: e.entity_id, cleaning_area_id: areaIds })
 export const mowerCommand = (e: HassEntity, cmd: 'start_mowing' | 'pause' | 'dock') => call('lawn_mower', cmd, { entity_id: e.entity_id })
 export const setNumber = (e: HassEntity, value: number) => predicted(e, { state: String(value) }, e.entity_id.split('.')[0], 'set_value', { value })
 export const selectOption = (e: HassEntity, option: string) => predicted(e, { state: option }, e.entity_id.split('.')[0], 'select_option', { option })

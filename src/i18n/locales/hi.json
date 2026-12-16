@@ -1951,5 +1951,11 @@
  "Surroundings are shown. Click to hide them and keep the flat alone": "आसपास का क्षेत्र दिख रहा है। छिपाने और केवल फ़्लैट रखने के लिए क्लिक करें",
  "Surroundings are hidden. Click to show the street and the building": "आसपास का क्षेत्र छिपा है। सड़क और इमारत दिखाने के लिए क्लिक करें",
  "Hide surroundings": "आसपास का क्षेत्र छिपाएँ",
- "Show surroundings": "आसपास का क्षेत्र दिखाएँ"
+ "Show surroundings": "आसपास का क्षेत्र दिखाएँ",
+ "To clean single rooms, map the vacuum rooms to areas in Home Assistant: the vacuum entity settings, Map vacuum segments to areas.": "अलग-अलग कमरे साफ़ करने के लिए, Home Assistant में वैक्यूम के कमरों को क्षेत्रों से जोड़ें: वैक्यूम एंटिटी की सेटिंग्स, वैक्यूम सेगमेंट को क्षेत्रों से जोड़ें।",
+ "Clean rooms": "कमरे साफ़ करें",
+ "Clean {count} rooms": {"one": "{count} कमरा साफ़ करें", "other": "{count} कमरे साफ़ करें"},
+ "Pick the rooms to clean": "साफ़ करने के लिए कमरे चुनें",
+ "{name} is on its way": "{name} रास्ते में है",
+ "Clean this room": "यह कमरा साफ़ करें"
 }

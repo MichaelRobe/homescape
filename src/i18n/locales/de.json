@@ -1951,5 +1951,11 @@
  "Surroundings are shown. Click to hide them and keep the flat alone": "Umgebung wird angezeigt. Klicken, um sie auszublenden und nur die Wohnung zu zeigen",
  "Surroundings are hidden. Click to show the street and the building": "Umgebung ist ausgeblendet. Klicken, um Straße und Gebäude anzuzeigen",
  "Hide surroundings": "Umgebung ausblenden",
- "Show surroundings": "Umgebung anzeigen"
+ "Show surroundings": "Umgebung anzeigen",
+ "To clean single rooms, map the vacuum rooms to areas in Home Assistant: the vacuum entity settings, Map vacuum segments to areas.": "Um einzelne Räume zu reinigen, ordne die Räume des Saugers in Home Assistant Bereichen zu: in den Einstellungen der Sauger-Entität, Saugersegmente Bereichen zuordnen.",
+ "Clean rooms": "Räume reinigen",
+ "Clean {count} rooms": {"one": "{count} Raum reinigen", "other": "{count} Räume reinigen"},
+ "Pick the rooms to clean": "Räume zum Reinigen wählen",
+ "{name} is on its way": "{name} ist unterwegs",
+ "Clean this room": "Diesen Raum reinigen"
 }

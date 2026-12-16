@@ -1951,5 +1951,11 @@
  "Surroundings are shown. Click to hide them and keep the flat alone": "Çevre gösteriliyor. Gizleyip yalnızca daireyi bırakmak için tıklayın",
  "Surroundings are hidden. Click to show the street and the building": "Çevre gizli. Sokağı ve binayı göstermek için tıklayın",
  "Hide surroundings": "Çevreyi gizle",
- "Show surroundings": "Çevreyi göster"
+ "Show surroundings": "Çevreyi göster",
+ "To clean single rooms, map the vacuum rooms to areas in Home Assistant: the vacuum entity settings, Map vacuum segments to areas.": "Tek tek odaları temizlemek için Home Assistant'ta süpürgenin odalarını alanlarla eşleştirin: süpürge varlığının ayarları, Süpürge bölümlerini alanlarla eşleştir.",
+ "Clean rooms": "Odaları temizle",
+ "Clean {count} rooms": {"one": "{count} odayı temizle", "other": "{count} odayı temizle"},
+ "Pick the rooms to clean": "Temizlenecek odaları seçin",
+ "{name} is on its way": "{name} yola çıktı",
+ "Clean this room": "Bu odayı temizle"
 }

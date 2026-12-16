@@ -1951,5 +1951,11 @@
  "Surroundings are shown. Click to hide them and keep the flat alone": "주변이 표시됩니다. 클릭하면 숨기고 집만 남깁니다",
  "Surroundings are hidden. Click to show the street and the building": "주변이 숨겨져 있습니다. 클릭하면 거리와 건물을 표시합니다",
  "Hide surroundings": "주변 숨기기",
- "Show surroundings": "주변 표시"
+ "Show surroundings": "주변 표시",
+ "To clean single rooms, map the vacuum rooms to areas in Home Assistant: the vacuum entity settings, Map vacuum segments to areas.": "방별로 청소하려면 Home Assistant에서 청소기의 방을 영역에 연결하세요: 청소기 엔터티 설정, 청소기 구역을 영역에 매핑.",
+ "Clean rooms": "방 청소",
+ "Clean {count} rooms": {"other": "방 {count}개 청소"},
+ "Pick the rooms to clean": "청소할 방 선택",
+ "{name} is on its way": "{name} 이동 중",
+ "Clean this room": "이 방 청소"
 }

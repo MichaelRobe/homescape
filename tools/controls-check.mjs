@@ -542,6 +542,62 @@ if (spot) {
   )
 }
 
+// Custom: room cleaning. The vacuum card picks several rooms and cleans them; the room card sends the vacuum to that room
+{
+  await p.evaluate(() => window.__homescape.setMode('view'))
+  const found = await p.evaluate(async () => {
+    const { useHa } = await import('/src/ha/store.ts')
+    const { useLayout, activeLevel } = await import('/src/model/layoutStore.ts')
+    const src = useHa.getState().source
+    window.__calls = []
+    if (!src.__spied) {
+      const orig = src.callService.bind(src)
+      src.callService = (d, sv, data) => (window.__calls.push([d, sv, data]), orig(d, sv, data))
+      src.__spied = true
+    }
+    const lv = activeLevel(useLayout.getState())
+    const vac = lv.items.find((i) => i.entityId?.startsWith('vacuum.') && i.kind === 'robotVacuum')
+    const kitchen = lv.rooms.find((r) => r.areaId === 'kitchen')
+    return { vac: vac?.id, entity: vac?.entityId, kitchen: kitchen?.id, mapped: lv.rooms.filter((r) => r.areaId).length }
+  })
+  await p.evaluate((id) => window.__homescape.select({ type: 'item', id }), found.vac)
+  await p.waitForSelector('#vacuum-rooms', { timeout: 4000 }).catch(() => {})
+  const chips = await p.$$eval('[data-vacuum-area]', (els) => els.map((e) => e.textContent))
+  const idle = await p.textContent('#vacuum-clean-rooms')
+  const disabled = await p.isDisabled('#vacuum-clean-rooms')
+  await p.click('[data-vacuum-area="kitchen"]')
+  await p.click('[data-vacuum-area="office"]')
+  const two = await p.textContent('#vacuum-clean-rooms')
+  await p.screenshot({ path: 'shots/vacuum-rooms.png' })
+  await p.click('#vacuum-clean-rooms')
+  await p.waitForTimeout(300)
+  const after = await p.evaluate((id) => ({ calls: window.__calls.slice(), state: window.__homescape.entity?.(id)?.state }), found.entity)
+  const sent = after.calls.find((c) => c[1] === 'clean_area')
+  ok(
+    chips.length >= found.mapped && disabled && /Pick/.test(idle) && /Clean 2 rooms/.test(two) && sent && sent[2].entity_id === found.entity && sent[2].cleaning_area_id.join() === 'kitchen,office',
+    `The vacuum card lists its rooms (${chips.join(', ')}), cleans the picked ones in one go (${JSON.stringify(sent?.[2])})`,
+  )
+  await p.evaluate(() => (window.__calls = []))
+  await p.evaluate((id) => window.__homescape.select({ type: 'room', id }), found.kitchen)
+  await p.waitForSelector('#room-clean', { timeout: 4000 }).catch(() => {})
+  await p.click('#room-clean')
+  await p.waitForTimeout(200)
+  const label = await p.textContent('#room-clean')
+  await p.screenshot({ path: 'shots/room-clean.png' })
+  const one = await p.evaluate(() => window.__calls.find((c) => c[1] === 'clean_area'))
+  ok(one && one[2].cleaning_area_id.join() === 'kitchen' && /on its way/.test(label), `The room card sends the vacuum to that room (${JSON.stringify(one?.[2])}, then "${label?.trim()}")`)
+  const hidden = await p.evaluate(async () => {
+    const { useLayout, activeLevel } = await import('/src/model/layoutStore.ts')
+    const r = activeLevel(useLayout.getState()).rooms.find((x) => !x.areaId)
+    if (!r) return null
+    window.__homescape.select({ type: 'room', id: r.id })
+    return r.name
+  })
+  await p.waitForTimeout(200)
+  if (hidden) ok(!(await p.isVisible('#room-clean')), `A room with no Home Assistant area has no Clean button (${hidden})`)
+  await p.evaluate(() => window.__homescape.select(null))
+}
+
 await p.click('button[title="Controls and shortcuts"]')
 await p.waitForTimeout(300)
 ok(await p.isVisible('text=Left click + drag'), 'The help card shows the new controls')

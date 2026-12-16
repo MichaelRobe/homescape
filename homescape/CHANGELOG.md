@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0-custom.15
+
+- **Room cleaning:** the robot vacuum's card lists its rooms; pick one or several and press Clean. A room's card has a
+  Clean this room button that sends the vacuum there. Uses Home Assistant's own room cleaning (2026.x, `vacuum.clean_area`),
+  so it works with any vacuum integration that supports it. Map the vacuum's rooms to areas once in Home Assistant (the
+  vacuum entity's settings, Map vacuum segments to areas), and bind your plan rooms to those areas.
+
 ## 0.5.0-custom.14
 
 - **Cancel in Edit:** a new X button under Undo and Redo puts the plan back exactly as it was when you opened Edit

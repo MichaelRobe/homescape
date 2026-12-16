@@ -97,6 +97,11 @@ release as below with the new upstream version in the tag.
   `addHome`, `clearAll` and plans arriving through sync; Cancel is one undo step), `EditToolbar #edit-cancel`.
   `doors.ts > connectRooms(level, { apartment })` skips edges between two ground surfaces (type garden) and, in a flat,
   every ground surface. `TopBar #plan-toggle-mobile` in the More menu. Checks in `check:controls`.
+- **custom.15**: room cleaning through Home Assistant's `vacuum.clean_area` (`VacuumEntityFeature.CLEAN_AREA` 16384).
+  `ha/vacuumAreas.ts`: `HaSource.vacuumAreas(ids)` reads each vacuum's mapped areas (live: `config/entity_registry/get`,
+  `options.vacuum.area_mapping`; demo: every snapshot area), loaded when a card needs it and again after 15 s.
+  `Controls > VacuumRooms` (area chips named after the plan room bound to the area, `#vacuum-clean-rooms`),
+  `Inspector > RoomClean` (`#room-clean`, when `Room.areaId` is mapped). `actions.ts > cleanAreas`. Checks in `check:controls`.
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 

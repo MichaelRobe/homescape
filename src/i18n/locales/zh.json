@@ -1951,5 +1951,11 @@
  "Surroundings are shown. Click to hide them and keep the flat alone": "正在显示周边环境。点击隐藏，只保留公寓",
  "Surroundings are hidden. Click to show the street and the building": "周边环境已隐藏。点击显示街道和楼房",
  "Hide surroundings": "隐藏周边环境",
- "Show surroundings": "显示周边环境"
+ "Show surroundings": "显示周边环境",
+ "To clean single rooms, map the vacuum rooms to areas in Home Assistant: the vacuum entity settings, Map vacuum segments to areas.": "要按房间清扫，请在 Home Assistant 中将扫地机的房间映射到区域：扫地机实体设置，将扫地机分区映射到区域。",
+ "Clean rooms": "清扫房间",
+ "Clean {count} rooms": {"other": "清扫 {count} 个房间"},
+ "Pick the rooms to clean": "选择要清扫的房间",
+ "{name} is on its way": "{name} 正在前往",
+ "Clean this room": "清扫此房间"
 }

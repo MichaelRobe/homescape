@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUp, Crosshair, House, Pause, Play, Power, Scissors, Ski
 import { useEffect, useState } from 'react'
 import {
   canToggle,
+  cleanAreas,
   coverCommand,
   mediaCommand,
   MOMENTARY,
@@ -28,8 +29,11 @@ import {
   toggle,
 } from '@/ha/actions'
 import { domainOf, isActive, isReading, lightColor, num, stateLabel, supportsBrightness, supportsColor, supportsColorTemp } from '@/ha/derive'
+import { useHa } from '@/ha/store'
 import type { HassEntity } from '@/ha/types'
-import { t, tc } from '@/i18n'
+import { canCleanAreas, useVacuumAreas } from '@/ha/vacuumAreas'
+import { useLayout } from '@/model/layoutStore'
+import { t, tc, tn } from '@/i18n'
 import { AlarmControl } from './AlarmControl'
 import { ClimateControl } from './ClimateControl'
 
@@ -58,6 +62,64 @@ function Chip({ active, onClick, children }: { active?: boolean; onClick: () => 
     >
       {children}
     </button>
+  )
+}
+
+/**
+ * Custom: room cleaning on the vacuum card. One chip per room the vacuum has mapped to a Home Assistant area (named after
+ * the plan room bound to that area, else the area), any number picked, then one press cleans them (vacuum.clean_area).
+ * Without a mapping it says where to set one up in Home Assistant.
+ */
+function VacuumRooms({ e }: { e: HassEntity }) {
+  const map = useVacuumAreas()
+  const layout = useLayout((s) => s.layout)
+  const haAreas = useHa((s) => s.registry?.areas)
+  const [picked, setPicked] = useState<string[]>([])
+  if (!canCleanAreas(e) || !map) return null
+  const areas = map[e.entity_id] ?? []
+  if (!areas.length) {
+    return <p className="text-[12px] leading-snug text-ink-3">{t('To clean single rooms, map the vacuum rooms to areas in Home Assistant: the vacuum entity settings, Map vacuum segments to areas.')}</p>
+  }
+  // Plan rooms first, in plan order, then areas with no room in the plan
+  const roomName = new Map<string, string>()
+  for (const l of layout?.levels ?? []) for (const r of l.rooms) if (r.areaId && areas.includes(r.areaId) && !roomName.has(r.areaId)) roomName.set(r.areaId, r.name)
+  const haName = new Map((haAreas ?? []).map((a) => [a.area_id, a.name]))
+  const order = [...roomName.keys(), ...areas.filter((a) => !roomName.has(a))]
+  const chosen = picked.filter((a) => areas.includes(a))
+  const flip = (a: string) => setPicked((p) => (p.includes(a) ? p.filter((x) => x !== a) : [...p, a]))
+  return (
+    <div className="grid gap-2" id="vacuum-rooms">
+      <span className="text-[12px] text-ink-2">{t('Clean rooms')}</span>
+      <div className="flex flex-wrap gap-1.5">
+        {order.map((a) => {
+          const on = chosen.includes(a)
+          return (
+            <button
+              key={a}
+              type="button"
+              data-vacuum-area={a}
+              aria-pressed={on}
+              onClick={() => flip(a)}
+              className={`min-h-9 rounded-lg px-2.5 py-1.5 text-[12px] font-semibold transition-colors ${on ? 'bg-brand text-white' : 'bg-surface-2 text-ink-2 hover:text-ink'}`}
+            >
+              {roomName.get(a) ?? haName.get(a) ?? a}
+            </button>
+          )
+        })}
+      </div>
+      <button
+        type="button"
+        id="vacuum-clean-rooms"
+        disabled={!chosen.length}
+        onClick={() => {
+          void cleanAreas(e, chosen)
+          setPicked([])
+        }}
+        className="min-h-10 rounded-xl bg-brand px-3 text-[13px] font-semibold text-white transition-colors disabled:bg-surface-2 disabled:text-ink-3"
+      >
+        {chosen.length ? tn(chosen.length, 'Clean {count} room', 'Clean {count} rooms') : t('Pick the rooms to clean')}
+      </button>
+    </div>
   )
 }
 
@@ -292,6 +354,7 @@ export function EntityControls({ e }: { e: HassEntity }) {
       )}
 
       {/* Robot vacuum and lawn mower: pause, locate, dock */}
+      {d === 'vacuum' && <VacuumRooms e={e} />}
       {d === 'vacuum' && (
         <div className="flex flex-wrap gap-2">
           <Chip onClick={() => vacuumCommand(e, 'pause')}>

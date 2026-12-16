@@ -39,6 +39,11 @@ export interface HaSource {
   callService(domain: string, service: string, data: Record<string, unknown>): Promise<void>
   registry(): Promise<HaRegistry>
   close(): void
+  /**
+   * Custom: the Home Assistant areas each given vacuum has rooms mapped to (ha/vacuumAreas.ts); a vacuum without a
+   * mapping gets an empty list. Live: the vacuum's entity registry options; demo: every area of the snapshot.
+   */
+  vacuumAreas?(ids: string[]): Promise<Record<string, string[]>>
   /** Demo only: adds or updates an entity in the local state (tests; never touches a real home) */
   inject?(e: HassEntity): void
   /**

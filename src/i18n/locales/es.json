@@ -1951,5 +1951,11 @@
  "Surroundings are shown. Click to hide them and keep the flat alone": "Se muestra el entorno. Haz clic para ocultarlo y dejar solo el piso",
  "Surroundings are hidden. Click to show the street and the building": "El entorno está oculto. Haz clic para mostrar la calle y el edificio",
  "Hide surroundings": "Ocultar el entorno",
- "Show surroundings": "Mostrar el entorno"
+ "Show surroundings": "Mostrar el entorno",
+ "To clean single rooms, map the vacuum rooms to areas in Home Assistant: the vacuum entity settings, Map vacuum segments to areas.": "Para limpiar habitaciones sueltas, asigna las habitaciones del robot a áreas en Home Assistant: en los ajustes de la entidad del robot, Asignar segmentos de la aspiradora a áreas.",
+ "Clean rooms": "Limpiar habitaciones",
+ "Clean {count} rooms": {"one": "Limpiar {count} habitación", "other": "Limpiar {count} habitaciones"},
+ "Pick the rooms to clean": "Elige las habitaciones que limpiar",
+ "{name} is on its way": "{name} va de camino",
+ "Clean this room": "Limpiar esta habitación"
 }

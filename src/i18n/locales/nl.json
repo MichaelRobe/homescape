@@ -1951,5 +1951,11 @@
  "Surroundings are shown. Click to hide them and keep the flat alone": "Omgeving wordt getoond. Klik om die te verbergen en alleen de woning te houden",
  "Surroundings are hidden. Click to show the street and the building": "Omgeving is verborgen. Klik om de straat en het gebouw te tonen",
  "Hide surroundings": "Omgeving verbergen",
- "Show surroundings": "Omgeving tonen"
+ "Show surroundings": "Omgeving tonen",
+ "To clean single rooms, map the vacuum rooms to areas in Home Assistant: the vacuum entity settings, Map vacuum segments to areas.": "Om losse kamers te reinigen, koppel je de kamers van de stofzuiger aan ruimtes in Home Assistant: instellingen van de stofzuigerentiteit, Stofzuigersegmenten aan ruimtes koppelen.",
+ "Clean rooms": "Kamers reinigen",
+ "Clean {count} rooms": {"one": "{count} kamer reinigen", "other": "{count} kamers reinigen"},
+ "Pick the rooms to clean": "Kies de kamers om te reinigen",
+ "{name} is on its way": "{name} is onderweg",
+ "Clean this room": "Deze kamer reinigen"
 }

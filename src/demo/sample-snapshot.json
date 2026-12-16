@@ -18,7 +18,7 @@
     { "entity_id": "sensor.living_room_temperature", "area_id": "living_room", "state": "24.5", "attributes": { "friendly_name": "Living Room Temperature", "device_class": "temperature", "unit_of_measurement": "°C" } },
     { "entity_id": "sensor.living_room_humidity", "area_id": "living_room", "state": "48", "attributes": { "friendly_name": "Living Room Humidity", "device_class": "humidity", "unit_of_measurement": "%" } },
     { "entity_id": "binary_sensor.living_room_occupancy", "area_id": "living_room", "state": "on", "attributes": { "friendly_name": "Living Room Occupancy", "device_class": "occupancy" } },
-    { "entity_id": "vacuum.robot_vacuum", "area_id": "living_room", "state": "docked", "attributes": { "friendly_name": "Robot Vacuum", "battery_level": 92 } },
+    { "entity_id": "vacuum.robot_vacuum", "area_id": "living_room", "state": "docked", "attributes": { "friendly_name": "Robot Vacuum", "battery_level": 92, "supported_features": 30588 } },
 
     { "entity_id": "light.kitchen_ceiling", "area_id": "kitchen", "state": "off", "attributes": { "friendly_name": "Kitchen Ceiling Lamp", "supported_color_modes": ["brightness"] } },
     { "entity_id": "switch.kitchen_counter_led", "area_id": "kitchen", "state": "on", "attributes": { "friendly_name": "Counter LED" } },
