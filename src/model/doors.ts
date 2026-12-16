@@ -120,8 +120,11 @@ function placeDoor(level: Level, child: Room, parent: Room): Item | null {
 }
 
 /** New interior doors connecting rooms that cannot reach each other (returned, not added to the plan). */
-export function connectRooms(level: Level): Item[] {
-  const rooms = level.rooms
+export function connectRooms(level: Level, opts: { apartment?: boolean } = {}): Item[] {
+  // Custom: ground surfaces (type garden: lawns, roads, pavements) have no walls, so a door between two of them stands
+  // in the open; in a flat they are the street a floor or more below, so none of them gets a door at all.
+  const street = (r: Room) => r.type === 'garden'
+  const rooms = opts.apartment ? level.rooms.filter((r) => !street(r)) : level.rooms
   if (rooms.length < 2) return []
   const parent = new Map(rooms.map((r) => [r.id, r.id]))
   const find = (id: string): string => {
@@ -144,6 +147,7 @@ export function connectRooms(level: Level): Item[] {
   const edges: { a: Room; b: Room; len: number }[] = []
   for (let i = 0; i < rooms.length; i++)
     for (let j = i + 1; j < rooms.length; j++) {
+      if (street(rooms[i]) && street(rooms[j])) continue
       const sh = shared(rooms[i], rooms[j])
       if (sh) edges.push({ a: rooms[i], b: rooms[j], len: sh.hi - sh.lo })
     }

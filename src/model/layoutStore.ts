@@ -147,6 +147,13 @@ interface LayoutState {
   /** Brings back the cleared plan (the current plan goes into the undo history) */
   restoreBackup: () => void
   setMode: (mode: Mode) => void
+  /**
+   * Custom: the plan when Edit was opened (and its home), so Cancel can put it back in one step. Not persistent; renewed
+   * when another home opens or a plan arrives from another device.
+   */
+  editStart: { layout: Layout; home: string } | null
+  /** Custom: puts back the plan as it was when Edit was opened (one undo step); false when there is nothing to undo */
+  cancelEdits: () => boolean
   setTool: (tool: Tool) => void
   select: (sel: Selection) => void
   setMulti: (m: MultiSelection | null) => void
@@ -303,13 +310,16 @@ export const useLayout = create<LayoutState>()(
         backup: null,
         homes: [],
         homeId: null,
+        editStart: null,
 
         clearAll: () => {
-          const { layout } = get()
+          const s = get()
+          const { layout } = s
           const hasContent = layout?.levels.some((l) => l.rooms.length || l.items.length)
           if (layout && hasContent) set({ backup: { layout, at: new Date().toISOString() } })
+          const start = s.mode === 'edit' ? s.editStart : layout ? { layout, home: activeHomeId(s) } : null
           get().setLayout(emptyLayout())
-          set({ mode: 'edit', tool: 'select' })
+          set({ mode: 'edit', tool: 'select', editStart: start })
         },
         restoreBackup: () => {
           const b = get().backup
@@ -329,7 +339,27 @@ export const useLayout = create<LayoutState>()(
             future: [],
           })
         },
-        setMode: (mode) => set({ mode, tool: 'select', multi: null }),
+        setMode: (mode) => {
+          const s = get()
+          const editStart = mode !== 'edit' ? null : s.mode === 'edit' ? s.editStart : s.layout ? { layout: s.layout, home: activeHomeId(s) } : null
+          set({ mode, tool: 'select', multi: null, editStart })
+        },
+        cancelEdits: () => {
+          const s = get()
+          const start = s.editStart
+          if (!start || !s.layout || start.home !== activeHomeId(s) || start.layout === s.layout) return false
+          const levelOk = start.layout.levels.some((l) => l.id === s.levelId)
+          set({
+            layout: start.layout,
+            levelId: levelOk ? s.levelId : (start.layout.levels[0]?.id ?? null),
+            past: [...s.past, s.layout].slice(-HISTORY),
+            future: [],
+            selection: null,
+            multi: null,
+            tool: 'select',
+          })
+          return true
+        },
         // While drawing a part the selected room stays selected (the part is added to it); free drawing clears the selection.
         setTool: (tool) => set({ tool, selection: tool === 'room' ? null : get().selection }),
         select: (selection) => set({ selection, multi: null }),
@@ -517,6 +547,7 @@ export const useLayout = create<LayoutState>()(
             unplaced: [],
             mode: 'edit',
             tool: 'select',
+            editStart: { layout, home: id },
           })
           return id
         },
@@ -538,6 +569,7 @@ export const useLayout = create<LayoutState>()(
             future: [],
             unplaced: [],
             tool: 'select',
+            editStart: s.mode === 'edit' ? { layout, home: id } : null,
           })
         },
         renameHome: (id, name) => {

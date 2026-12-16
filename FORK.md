@@ -93,6 +93,10 @@ release as below with the new upstream version in the tag.
 - **custom.13**: `store.ts > HA_PROXIED`: a production build with `HA_URL` set (its origin proxies Home Assistant's
   paths, e.g. a homelab name for a wall tablet) defaults to live and signs in on boot like `servedByHomeAssistant`,
   unless `ConnSettings.chosen` (sample home picked in the dialog, or signed out). Dev builds are unchanged.
+- **custom.14**: `layoutStore > editStart / cancelEdits` (the plan when Edit opened, per home, renewed by `switchHome`,
+  `addHome`, `clearAll` and plans arriving through sync; Cancel is one undo step), `EditToolbar #edit-cancel`.
+  `doors.ts > connectRooms(level, { apartment })` skips edges between two ground surfaces (type garden) and, in a flat,
+  every ground surface. `TopBar #plan-toggle-mobile` in the More menu. Checks in `check:controls`.
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 

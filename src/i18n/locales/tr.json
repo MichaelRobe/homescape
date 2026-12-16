@@ -1354,6 +1354,8 @@
  "Reached the end of the wall": "Duvarın sonuna geldi",
  "Reading Nook Lamp": "Okuma Köşesi Lambası",
  "Rebuild from Home Assistant": "Home Assistant'tan yeniden oluştur",
+ "Cancel changes: back to the plan as it was when you opened Edit": "Değişiklikleri iptal et: Düzenle açıldığındaki plana dön",
+ "Changes cancelled: the plan is back to how it was when you opened Edit. ⌘Z brings them back.": "Değişiklikler iptal edildi: plan, Düzenle açıldığındaki haline döndü. ⌘Z onları geri getirir.",
  "Recording": "Kayıtta",
  "Rectangle": "Dikdörtgen",
  "Recycling bins": "Geri dönüşüm kutuları",

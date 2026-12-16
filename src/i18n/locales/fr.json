@@ -1354,6 +1354,8 @@
  "Reached the end of the wall": "Fin du mur atteinte",
  "Reading Nook Lamp": "Lampe du coin lecture",
  "Rebuild from Home Assistant": "Reconstruire depuis Home Assistant",
+ "Cancel changes: back to the plan as it was when you opened Edit": "Annuler les modifications : revenir au plan tel qu'il était à l'ouverture de Modifier",
+ "Changes cancelled: the plan is back to how it was when you opened Edit. ⌘Z brings them back.": "Modifications annulées : le plan est revenu à son état à l'ouverture de Modifier. ⌘Z les rétablit.",
  "Recording": "Enregistrement",
  "Rectangle": "Rectangle",
  "Recycling bins": "Bacs de recyclage",

@@ -1354,6 +1354,8 @@
  "Reached the end of the wall": "Einde van de muur bereikt",
  "Reading Nook Lamp": "Lamp leeshoek",
  "Rebuild from Home Assistant": "Opnieuw opbouwen vanuit Home Assistant",
+ "Cancel changes: back to the plan as it was when you opened Edit": "Wijzigingen annuleren: terug naar de plattegrond zoals die was bij het openen van Bewerken",
+ "Changes cancelled: the plan is back to how it was when you opened Edit. ⌘Z brings them back.": "Wijzigingen geannuleerd: de plattegrond is weer zoals bij het openen van Bewerken. ⌘Z haalt ze terug.",
  "Recording": "Opnemen",
  "Rectangle": "Rechthoek",
  "Recycling bins": "Recyclingbakken",

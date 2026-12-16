@@ -321,6 +321,8 @@ function applyHomes(homes: SyncHome[], preferred: string | undefined) {
       multi: null,
       past: [],
       future: [],
+      // Custom: Cancel in Edit goes back to the plan that arrived, never to one from before it
+      editStart: s.mode === 'edit' && layout ? { layout, home: keep } : null,
     })
   } finally {
     applying = false

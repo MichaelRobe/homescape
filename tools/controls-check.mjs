@@ -464,6 +464,84 @@ if (spot) {
   await p.waitForTimeout(500)
 }
 
+// Custom: phones and portrait tablets reach plan view from the More menu (the tool column shows from 1024 px)
+{
+  await p.setViewportSize({ width: 390, height: 844 })
+  await p.waitForTimeout(500)
+  const planState = () => p.evaluate(async () => (await import('/src/scene/camera.ts')).useView.getState().plan)
+  const before = await planState()
+  await p.click('#more-menu')
+  await p.click('#plan-toggle-mobile')
+  await p.waitForTimeout(900)
+  const on = await planState()
+  const polar = (await p.evaluate(() => window.__homescape.camera())).polar
+  const closed = !(await p.isVisible('#plan-toggle-mobile'))
+  await p.screenshot({ path: 'shots/plan-phone.png' })
+  await p.click('#more-menu')
+  const label = await p.textContent('#plan-toggle-mobile')
+  await p.click('#plan-toggle-mobile')
+  await p.waitForTimeout(600)
+  ok(!before && on && polar < 0.2 && closed && /3D/.test(label) && !(await planState()), `On a phone the More menu switches to plan view and back (polar ${polar.toFixed(2)}, menu closed ${closed}, then "${label?.trim()}")`)
+  await p.setViewportSize({ width: 1600, height: 900 })
+  await p.waitForTimeout(500)
+}
+
+// Custom: Cancel in Edit puts back the plan from when Edit was opened; Undo brings the changes back
+{
+  const store = () => p.evaluate(async () => {
+    const { useLayout } = await import('/src/model/layoutStore.ts')
+    const s = useLayout.getState()
+    return { json: JSON.stringify(s.layout), start: Boolean(s.editStart), mode: s.mode }
+  })
+  await p.evaluate(() => window.__homescape.setMode('view'))
+  await p.evaluate(() => window.__homescape.setMode('edit'))
+  await p.waitForTimeout(300)
+  const before = await store()
+  const disabledFirst = await p.isDisabled('#edit-cancel')
+  // Two edits: an item moved 1 m and one deleted
+  await p.evaluate(async () => {
+    const { useLayout, activeLevel } = await import('/src/model/layoutStore.ts')
+    const st = useLayout.getState()
+    const items = activeLevel(st).items.filter((i) => i.kind !== 'door' && i.kind !== 'window')
+    st.updateItem(items[0].id, { x: items[0].x + 1 })
+    useLayout.getState().deleteItem(items[1].id)
+  })
+  await p.waitForTimeout(200)
+  const edited = await store()
+  await p.click('#edit-cancel')
+  const stillEdited = (await store()).json === edited.json
+  await p.click('#edit-cancel')
+  await p.waitForTimeout(200)
+  const after = await store()
+  await p.keyboard.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z')
+  await p.waitForTimeout(200)
+  const undone = await store()
+  ok(
+    disabledFirst && edited.json !== before.json && stillEdited && after.json === before.json && undone.json === edited.json,
+    `Edit > Cancel asks once more, then puts the plan back as it was when Edit opened; Undo brings the changes back (disabled with no changes ${disabledFirst}, first click kept them ${stillEdited})`,
+  )
+  await p.evaluate(() => window.__homescape.setMode('view'))
+  ok(!(await store()).start, 'Leaving Edit forgets the plan Cancel would go back to')
+}
+
+// Custom: completing inner doors never puts a door between ground surfaces (no walls), nor on the street of a flat
+{
+  const r = await p.evaluate(async () => {
+    const { connectRooms } = await import('/src/model/doors.ts')
+    const room = (id, name, x, z, w, d, type) => ({ id, name, x, z, w, d, floor: 'wood', ...(type ? { type } : {}) })
+    const level = {
+      id: 'l', name: '', items: [],
+      rooms: [room('a', 'Hall', 0, 0, 4, 4), room('b', 'Bedroom', 4, 0, 4, 4), room('c', 'Lawn', 0, 4, 8, 4, 'garden'), room('d', 'Pavement', 0, 8, 8, 2, 'garden')],
+    }
+    const where = (doors) => doors.map((d) => (d.z > 7.5 ? 'street-street' : d.z > 3.5 ? 'room-street' : 'room-room'))
+    return { house: where(connectRooms(level)), flat: where(connectRooms(level, { apartment: true })) }
+  })
+  ok(
+    !r.house.includes('street-street') && r.house.includes('room-room') && r.flat.length === 1 && r.flat[0] === 'room-room',
+    `Completing inner doors leaves ground surfaces alone, and the street of a flat entirely (house: ${r.house.join(', ')}; flat: ${r.flat.join(', ')})`,
+  )
+}
+
 await p.click('button[title="Controls and shortcuts"]')
 await p.waitForTimeout(300)
 ok(await p.isVisible('text=Left click + drag'), 'The help card shows the new controls')

@@ -1354,6 +1354,8 @@
  "Reached the end of the wall": "दीवार के अंत तक पहुँच गए",
  "Reading Nook Lamp": "रीडिंग कॉर्नर लैंप",
  "Rebuild from Home Assistant": "Home Assistant से दोबारा बनाएँ",
+ "Cancel changes: back to the plan as it was when you opened Edit": "बदलाव रद्द करें: संपादन खोलते समय जैसा प्लान था, वैसा लौटाएँ",
+ "Changes cancelled: the plan is back to how it was when you opened Edit. ⌘Z brings them back.": "बदलाव रद्द किए गए: प्लान वैसा ही है जैसा संपादन खोलते समय था। ⌘Z उन्हें वापस लाता है।",
  "Recording": "रिकॉर्डिंग",
  "Rectangle": "आयताकार",
  "Recycling bins": "रीसाइक्लिंग डिब्बे",

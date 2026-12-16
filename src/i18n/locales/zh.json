@@ -1354,6 +1354,8 @@
  "Reached the end of the wall": "已到墙的尽头",
  "Reading Nook Lamp": "阅读角落灯",
  "Rebuild from Home Assistant": "根据 Home Assistant 重建",
+ "Cancel changes: back to the plan as it was when you opened Edit": "取消更改：恢复到打开编辑时的平面图",
+ "Changes cancelled: the plan is back to how it was when you opened Edit. ⌘Z brings them back.": "已取消更改：平面图已恢复到打开编辑时的样子。⌘Z 可恢复这些更改。",
  "Recording": "录制中",
  "Rectangle": "矩形",
  "Recycling bins": "回收箱",

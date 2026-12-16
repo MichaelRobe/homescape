@@ -1354,6 +1354,8 @@
  "Reached the end of the wall": "Ende der Wand erreicht",
  "Reading Nook Lamp": "Leseecken-Lampe",
  "Rebuild from Home Assistant": "Aus Home Assistant neu erstellen",
+ "Cancel changes: back to the plan as it was when you opened Edit": "Änderungen verwerfen: zurück zum Plan beim Öffnen von Bearbeiten",
+ "Changes cancelled: the plan is back to how it was when you opened Edit. ⌘Z brings them back.": "Änderungen verworfen: Der Plan ist wieder so wie beim Öffnen von Bearbeiten. ⌘Z holt sie zurück.",
  "Recording": "Aufnahme",
  "Rectangle": "Rechteck",
  "Recycling bins": "Recyclingtonnen",

@@ -1,4 +1,5 @@
-import { DoorOpen, Download, Eraser, MousePointer2, Redo2, SquareDashed, SquareDashedMousePointer, Undo2, Upload, WandSparkles } from 'lucide-react'
+import { DoorOpen, Download, Eraser, MousePointer2, Redo2, SquareDashed, SquareDashedMousePointer, Undo2, Upload, WandSparkles, X } from 'lucide-react'
+import { isApartment } from '@/model/apartment'
 import { useEffect, useRef, useState } from 'react'
 import { useHa } from '@/ha/store'
 import { connectRooms } from '@/model/doors'
@@ -16,10 +17,19 @@ export default function EditToolbar() {
   const canRedo = useLayout((s) => s.future.length > 0)
   const undo = useLayout((s) => s.undo)
   const redo = useLayout((s) => s.redo)
+  // Custom: Cancel puts back the plan from when Edit was opened
+  const edited = useLayout((s) => Boolean(s.editStart && s.layout && s.editStart.layout !== s.layout))
+  const [cancelArmed, setCancelArmed] = useState(false)
   const [armed, setArmed] = useState(false)
   const [reset, setReset] = useState(false)
   const file = useRef<HTMLInputElement>(null)
   const notice = (text: string) => useHa.setState({ notice: text })
+
+  useEffect(() => {
+    if (!cancelArmed) return
+    const timer = setTimeout(() => setCancelArmed(false), 3500)
+    return () => clearTimeout(timer)
+  }, [cancelArmed])
 
   useEffect(() => {
     if (!armed) return
@@ -48,7 +58,7 @@ export default function EditToolbar() {
           className={btn()}
           onClick={() => {
             const level = activeLevel(useLayout.getState())
-            const doors = level ? connectRooms(level) : []
+            const doors = level ? connectRooms(level, { apartment: isApartment(useLayout.getState().layout) }) : []
             if (!doors.length) return notice(t('Every room can already be reached through a door.'))
             useLayout.getState().addItems(doors)
             notice(tn(doors.length, '{count} inner door added. ⌘Z undoes it.', '{count} inner doors added. ⌘Z undoes it.'))
@@ -63,6 +73,20 @@ export default function EditToolbar() {
         </button>
         <button type="button" className={btn()} onClick={redo} disabled={!canRedo} title={t('Redo (⇧⌘Z)')}>
           <Redo2 size={18} />
+        </button>
+        <button
+          type="button"
+          id="edit-cancel"
+          className={`${btn()} ${cancelArmed ? 'bg-warn-50 text-warn' : ''}`}
+          disabled={!edited}
+          onClick={() => {
+            if (!cancelArmed) return setCancelArmed(true)
+            setCancelArmed(false)
+            if (useLayout.getState().cancelEdits()) notice(t('Changes cancelled: the plan is back to how it was when you opened Edit. ⌘Z brings them back.'))
+          }}
+          title={cancelArmed ? t('Are you sure? Click again') : t('Cancel changes: back to the plan as it was when you opened Edit')}
+        >
+          <X size={18} />
         </button>
         <div className="mx-2 my-0.5 h-px bg-line [@media(max-height:820px)]:hidden" />
         <button

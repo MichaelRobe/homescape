@@ -1354,6 +1354,8 @@
  "Reached the end of the wall": "Достигнут конец стены",
  "Reading Nook Lamp": "Лампа в уголке для чтения",
  "Rebuild from Home Assistant": "Перестроить по Home Assistant",
+ "Cancel changes: back to the plan as it was when you opened Edit": "Отменить изменения: вернуть план к виду на момент открытия Редактирования",
+ "Changes cancelled: the plan is back to how it was when you opened Edit. ⌘Z brings them back.": "Изменения отменены: план вернулся к виду на момент открытия Редактирования. ⌘Z возвращает их.",
  "Recording": "Запись",
  "Rectangle": "Прямоугольник",
  "Recycling bins": "Контейнеры для вторсырья",

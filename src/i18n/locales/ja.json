@@ -1354,6 +1354,8 @@
  "Reached the end of the wall": "壁の端に達しました",
  "Reading Nook Lamp": "読書コーナーのランプ",
  "Rebuild from Home Assistant": "Home Assistantから再構築",
+ "Cancel changes: back to the plan as it was when you opened Edit": "変更を取り消す: 編集を開いたときの間取りに戻す",
+ "Changes cancelled: the plan is back to how it was when you opened Edit. ⌘Z brings them back.": "変更を取り消しました: 間取りは編集を開いたときの状態に戻りました。⌘Z で元に戻せます。",
  "Recording": "録画中",
  "Rectangle": "長方形",
  "Recycling bins": "分別ゴミ箱",

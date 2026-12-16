@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0-custom.14
+
+- **Cancel in Edit:** a new X button under Undo and Redo puts the plan back exactly as it was when you opened Edit
+  (tap twice to confirm). Undo brings the changes back.
+- **No more floating doors:** "Complete the inner doors" no longer puts doors between ground surfaces such as lawns,
+  roads and pavements, which have no walls, and in a flat it leaves the street below alone.
+- **Plan view on phones:** the More menu has a Plan view / 3D view row (the tool column with the plan button only
+  shows on screens 1024 px and wider).
+
 ## 0.5.0-custom.13
 
 - **Own address for tablets:** a build made with `HA_URL` and served behind a proxy that passes Home Assistant's

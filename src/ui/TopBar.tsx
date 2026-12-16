@@ -1,4 +1,4 @@
-import { CloudSun, Code, Download, EllipsisVertical, Eye, Feather, House, Languages, LayoutDashboard, Maximize, Minimize, Moon, Pencil, PersonStanding, Search, Sun, SunMoon, Tag, Trees, Wifi, WifiOff } from 'lucide-react'
+import { Box, CloudSun, Code, Download, EllipsisVertical, Eye, Feather, House, Languages, LayoutDashboard, Map as MapIcon, Maximize, Minimize, Moon, Pencil, PersonStanding, Search, Sun, SunMoon, Tag, Trees, Wifi, WifiOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useHa } from '@/ha/store'
 import { isApartment } from '@/model/apartment'
@@ -101,6 +101,7 @@ function MoreMenu({ onConnect }: { onConnect: () => void }) {
   const row = 'flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 text-left text-[13px] text-ink hover:bg-surface-2'
   const fullscreen = useFullscreen()
   const labels = useView((s) => s.labels)
+  const plan = useView((s) => s.plan)
   const exterior = useView((s) => s.exterior)
   const flat = useLayout((s) => isApartment(s.layout))
   return (
@@ -151,6 +152,20 @@ function MoreMenu({ onConnect }: { onConnect: () => void }) {
               <WeatherPicker />
             </div>
           )}
+          {/* Custom: plan view on phones and portrait tablets (the tool column with its plan button shows from 1024 px) */}
+          <button
+            type="button"
+            id="plan-toggle-mobile"
+            className={row}
+            aria-pressed={plan}
+            onClick={() => {
+              useView.getState().setPlan(!plan)
+              setOpen(false)
+            }}
+          >
+            {plan ? <Box size={16} className="text-brand" /> : <MapIcon size={16} className="text-ink-3" />}
+            {plan ? t('3D view') : t("Plan view (bird's-eye)")}
+          </button>
           <button type="button" id="labels-toggle-mobile" className={row} aria-pressed={labels} onClick={() => useView.getState().setLabels(!labels)}>
             <Tag size={16} className={labels ? 'text-brand' : 'text-ink-3'} />
             {labels ? t('Hide room names') : t('Show room names')}
