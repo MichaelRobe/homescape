@@ -1997,5 +1997,12 @@
  "{count} more": {"one": "nog {count}", "other": "nog {count}"},
  "Weather: on": "Weer: aan",
  "Weather: off": "Weer: uit",
- "No weather in the scene": "Geen weer in de scène"
+ "No weather in the scene": "Geen weer in de scène",
+ "via {source}": "via {source}",
+ "Previous": "Vorige",
+ "Next": "Volgende",
+ "Mute": "Dempen",
+ "Unmute": "Dempen opheffen",
+ "Play on": "Afspelen op",
+ "Move to": "Verplaatsen naar"
 }

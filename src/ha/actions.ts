@@ -130,6 +130,9 @@ export const setValvePosition = (e: HassEntity, p: number) => call('valve', 'set
 export const coverCommand = (e: HassEntity, cmd: 'open_cover' | 'close_cover' | 'stop_cover') => call('cover', cmd, { entity_id: e.entity_id })
 export const mediaCommand = (e: HassEntity, cmd: 'media_next_track' | 'media_previous_track' | 'volume_mute') =>
   call('media_player', cmd, cmd === 'volume_mute' ? { entity_id: e.entity_id, is_volume_muted: !e.attributes.is_volume_muted } : { entity_id: e.entity_id })
+/** Custom (fork): speaker grouping (Music Assistant and other players with the grouping feature) */
+export const mediaJoin = (leader: HassEntity, member: string) => call('media_player', 'join', { entity_id: leader.entity_id, group_members: [member] })
+export const mediaUnjoin = (member: string) => call('media_player', 'unjoin', { entity_id: member })
 export const selectSource = (e: HassEntity, source: string) => call('media_player', 'select_source', { entity_id: e.entity_id, source })
 export const vacuumCommand = (e: HassEntity, cmd: 'start' | 'pause' | 'return_to_base' | 'locate') => call('vacuum', cmd, { entity_id: e.entity_id })
 /** Custom: the vacuum cleans the rooms mapped to these Home Assistant areas (vacuum.clean_area, ha/vacuumAreas.ts) */

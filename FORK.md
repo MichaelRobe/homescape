@@ -143,6 +143,11 @@ release as below with the new upstream version in the tag.
   the Dashboard; `CameraRig` holds panel reoffsets while `useView.dashboard` and applies one on close. `#dashboard[data-wall]`
   is opaque (`color-mix` of `--surface-solid` and `--ground`, no backdrop filter, `overscroll-behavior: contain`) with a
   `::-webkit-scrollbar` thumb whose track has a 22 px margin; none on `pointer: coarse`.
+- **custom.29**: `ui/SpeakerCard.tsx`, the "Now" media card opened in place (`WallPanel` `openNow`, one at a time,
+  folded on `homescape:quiet`). Each control goes to the first of the player, its device twins, then its account twin
+  that has the feature (`players.ts > MP`, `supports`); "Play on" joins through a twin with the grouping feature
+  (`actions.ts > mediaJoin`, `mediaUnjoin`; demo source imitates both), targets are other groupable non-group players,
+  one per device; "Move to" is the account twin's `source_list` (`select_source`). Test hook `setRegistry` (demo only).
 - **custom.28**: `HaRegistry.serviceEntities` (live source: entities of devices with `entry_type: 'service'`);
   `players.ts > accountPlayers`; `wallFeed > mediaNow` and the Dashboard (Now playing, devices not in the plan) leave
   them out.

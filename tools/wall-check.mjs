@@ -249,6 +249,50 @@ await p.waitForTimeout(600)
   ok(!f.alerts.some((a) => ['vacuum', 'opening', 'battery'].includes(a.kind)), 'When they are dealt with the alerts go away')
 }
 
+// --- custom: a speaker's "Now" card opens in place with transport, volume and "Play on" (ui/SpeakerCard.tsx) ---
+{
+  const set = (e) => p.evaluate((x) => window.__homescape.setEntity(x), e)
+  const at = new Date().toISOString()
+  await set({ entity_id: 'media_player.check_nest', state: 'playing', attributes: { friendly_name: 'Check speaker', media_title: 'Song A', media_artist: 'Band', app_name: 'Spotify', media_position: 60, media_duration: 180, media_position_updated_at: at, volume_level: 0.5, supported_features: 16384 | 1 | 4 | 8 | 16 | 32 } })
+  await set({ entity_id: 'media_player.check_nest_ma', state: 'playing', attributes: { friendly_name: 'Check speaker', media_title: 'Song A', volume_level: 0.5, group_members: [], supported_features: 524288 | 4 | 1 } })
+  await set({ entity_id: 'media_player.check_bed_ma', state: 'idle', attributes: { friendly_name: 'Check bedroom', group_members: [], supported_features: 524288 | 4 } })
+  await p.waitForTimeout(400)
+  await p.locator('#wall-now [data-now="media"]', { hasText: 'Check speaker' }).locator('button').first().click()
+  await p.waitForTimeout(400)
+  const open = await p.evaluate(() => {
+    const c = document.querySelector('[data-now-open]')
+    return c && { title: c.querySelector('[data-now-title]')?.textContent, prev: Boolean(c.querySelector('[data-now-prev]:not([disabled])')), next: Boolean(c.querySelector('[data-now-next]:not([disabled])')), vol: c.querySelector('[data-now-volume]')?.value, chips: [...c.querySelectorAll('[data-play-on]')].map((b) => b.dataset.playOn), cards: document.querySelectorAll('#wall-now [data-now="media"]').length }
+  })
+  ok(open && open.title === 'Song A' && open.prev && open.next && open.vol === '50' && open.chips.length === 1 && open.chips[0] === 'media_player.check_bed_ma', `Tapping a speaker opens it in place: title, previous and next, volume, and the other speaker under "Play on" (${JSON.stringify(open)})`)
+  await p.locator('[data-now-open] [data-now-next]').click()
+  await p.locator('[data-now-open] [data-play-on]').click()
+  await p.waitForTimeout(300)
+  const joined = await p.evaluate(() => [window.__homescape.entity('media_player.check_nest_ma').attributes.group_members, document.querySelector('[data-play-on]').getAttribute('aria-pressed')])
+  await p.locator('[data-now-open] [data-play-on]').click()
+  await p.waitForTimeout(300)
+  const left = await p.evaluate(() => [window.__homescape.entity('media_player.check_nest_ma').attributes.group_members, document.querySelector('[data-play-on]').getAttribute('aria-pressed')])
+  ok(joined[0].includes('media_player.check_bed_ma') && joined[1] === 'true' && !left[0].includes('media_player.check_bed_ma') && left[1] === 'false', `"Play on" groups the other speaker through the player that can group, and a second tap takes it out (${JSON.stringify({ joined, left })})`)
+  await p.locator('[data-now-open] button[aria-expanded]').first().click()
+  await p.waitForTimeout(300)
+  ok(!(await p.$('[data-now-open]')), 'Tapping its title closes the speaker card')
+  // Spotify Connect: the account player (a service device) playing on the speaker offers "Move to" its other devices
+  await p.evaluate(() => window.__homescape.setRegistry({ serviceEntities: ['media_player.check_spotify'] }))
+  await set({ entity_id: 'media_player.check_spotify', state: 'playing', attributes: { friendly_name: 'Spotify Sam', source: 'Check speaker', source_list: ['Check speaker', 'Speaker group', 'Phone'], media_title: 'Song A', supported_features: 2048 | 16 | 32 | 1 } })
+  await p.waitForTimeout(300)
+  await p.locator('#wall-now [data-now="media"]', { hasText: 'Check speaker' }).locator('button').first().click()
+  await p.waitForTimeout(300)
+  const moves = await p.evaluate(() => [...document.querySelectorAll('[data-now-open] [data-move-to]')].map((b) => b.dataset.moveTo))
+  await p.locator('[data-now-open] [data-move-to="Speaker group"]').click()
+  await p.waitForTimeout(300)
+  const src = await p.evaluate(() => window.__homescape.entity('media_player.check_spotify').attributes.source)
+  ok(moves.join() === 'Speaker group,Phone' && src === 'Speaker group', `Spotify playing on the speaker offers "Move to" its other devices, and moves there (${moves} -> ${src})`)
+  await p.locator('[data-now-open] button[aria-expanded]').first().click()
+  await set({ entity_id: 'media_player.check_spotify', state: 'idle', attributes: { friendly_name: 'Spotify Sam' } })
+  await set({ entity_id: 'media_player.check_nest', state: 'off', attributes: { friendly_name: 'Check speaker' } })
+  await set({ entity_id: 'media_player.check_nest_ma', state: 'off', attributes: { friendly_name: 'Check speaker' } })
+  await p.waitForTimeout(300)
+}
+
 // --- Idle after 30 s: everything closes, the camera returns to the whole home, animation pauses, the bars fade ---
 {
   await p.evaluate(() => window.__homescape.focusRoom(window.__homescape.getState().layout.layout.levels[0].rooms[1].id))

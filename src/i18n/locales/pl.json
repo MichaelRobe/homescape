@@ -1997,5 +1997,12 @@
  "{count} more": {"one": "jeszcze {count}", "few": "jeszcze {count}", "many": "jeszcze {count}", "other": "jeszcze {count}"},
  "Weather: on": "Pogoda: wł.",
  "Weather: off": "Pogoda: wył.",
- "No weather in the scene": "Bez pogody w scenie"
+ "No weather in the scene": "Bez pogody w scenie",
+ "via {source}": "przez {source}",
+ "Previous": "Poprzedni",
+ "Next": "Następny",
+ "Mute": "Wycisz",
+ "Unmute": "Wyłącz wyciszenie",
+ "Play on": "Odtwarzaj na",
+ "Move to": "Przenieś na"
 }

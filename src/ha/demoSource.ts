@@ -151,6 +151,14 @@ export function createDemoSource(snapshot: HaSnapshot): HaSource {
         if (service === 'set_operation_mode') patch(id, String(data.operation_mode))
       } else if (domain === 'media_player' && (service === 'media_next_track' || service === 'media_previous_track')) {
         patch(id, 'playing')
+      } else if (domain === 'media_player' && service === 'join') {
+        // custom (fork): the leader lists itself first, then its members
+        const list = Array.isArray(e.attributes.group_members) && e.attributes.group_members.length ? (e.attributes.group_members as string[]) : [id]
+        patch(id, undefined, { group_members: [...new Set([...list, ...((data.group_members as string[]) ?? [])])] })
+      } else if (domain === 'media_player' && service === 'unjoin') {
+        for (const other of Object.values(entities))
+          if (Array.isArray(other.attributes.group_members) && other.attributes.group_members.includes(id) && other.entity_id !== id)
+            patch(other.entity_id, undefined, { group_members: (other.attributes.group_members as string[]).filter((m) => m !== id) })
       } else if (domain === 'media_player' && service === 'volume_mute') {
         patch(id, undefined, { is_volume_muted: Boolean(data.is_volume_muted) })
       } else if (domain === 'media_player' && service === 'select_source') {

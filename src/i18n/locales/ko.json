@@ -1997,5 +1997,12 @@
  "{count} more": {"other": "{count}개 더 보기"},
  "Weather: on": "날씨: 켜짐",
  "Weather: off": "날씨: 꺼짐",
- "No weather in the scene": "장면에 날씨 없음"
+ "No weather in the scene": "장면에 날씨 없음",
+ "via {source}": "{source} 통해",
+ "Previous": "이전",
+ "Next": "다음",
+ "Mute": "음소거",
+ "Unmute": "음소거 해제",
+ "Play on": "재생 위치",
+ "Move to": "이동"
 }

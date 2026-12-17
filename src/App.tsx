@@ -587,6 +587,13 @@ export default function App() {
         src.inject({ last_changed: new Date().toISOString(), ...e })
         return true
       },
+      // Test (custom, fork): merges registry fields locally in demo mode (e.g. serviceEntities for account players)
+      setRegistry: (patch) => {
+        const s = useHa.getState()
+        if (s.source?.kind !== 'demo') return false
+        useHa.setState({ registry: { ...(s.registry ?? { areas: [], entityArea: {}, skip: [] }), ...patch } as typeof s.registry })
+        return true
+      },
       placement: () => {
         const { target, via, rot, result } = usePlacement.getState()
         return { target, via, rot, result, notice: useHa.getState().notice }

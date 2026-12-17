@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0-custom.29
+
+- **Speaker controls in the side panel:** tap a speaker in "Now" and it opens in place: artwork, title and artist,
+  where it plays from (via Spotify and the account), progress, previous / play / next, volume and mute. "Move to" sends
+  Spotify to another of its devices or groups; "Play on" adds other speakers (players that can group, such as Music
+  Assistant's) and a second tap takes them out. Tap the title to fold it; resting folds it too.
+
 ## 0.5.0-custom.28
 
 - **Accounts are not devices:** a Spotify account (and any other player that Home Assistant files as a service rather

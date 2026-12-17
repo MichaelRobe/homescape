@@ -1997,5 +1997,12 @@
  "{count} more": {"one": "mais {count}", "other": "mais {count}"},
  "Weather: on": "Clima: ligado",
  "Weather: off": "Clima: desligado",
- "No weather in the scene": "Sem clima na cena"
+ "No weather in the scene": "Sem clima na cena",
+ "via {source}": "via {source}",
+ "Previous": "Anterior",
+ "Next": "Próximo",
+ "Mute": "Silenciar",
+ "Unmute": "Ativar som",
+ "Play on": "Tocar em",
+ "Move to": "Mover para"
 }

@@ -33,6 +33,22 @@ export function playerTwins(all: HassEntity[], registry: HaRegistry | null): Map
   return new Map(players.map((p) => [p.entity_id, find(p.entity_id)]))
 }
 
+/** Media player features (Home Assistant's MediaPlayerEntityFeature bits) */
+export const MP = { volumeSet: 4, mute: 8, previous: 16, next: 32, selectSource: 2048, grouping: 524288 } as const
+
+/** Does the player offer this feature? Without a feature list (some demo players) the basic ones count as offered */
+export function supports(e: HassEntity, bit: number) {
+  const f = e.attributes.supported_features
+  if (typeof f !== 'number') return bit !== MP.grouping
+  return (f & bit) !== 0
+}
+
+/** A group player (a Cast group, a Music Assistant sync group): it lists members and is not one of them */
+export function isGroupPlayer(e: HassEntity) {
+  const m = e.attributes.group_members
+  return Array.isArray(m) && m.length > 0 && !m.includes(e.entity_id)
+}
+
 /** Players that are an account rather than a device in the home (Spotify): kept out of "now" and the device lists */
 export const accountPlayers = (registry: HaRegistry | null) => new Set(registry?.serviceEntities ?? [])
 

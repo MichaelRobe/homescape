@@ -70,6 +70,7 @@ import { FloorSwitcher, HomeSwitcher } from './HomeMenus'
 import { LanguageList } from './LanguageMenu'
 import { Help, PeoplePanel } from './MapControls'
 import { SoundIcon } from './SoundMenu'
+import { SpeakerCard } from './SpeakerCard'
 import { fmt, type HomeTotals, type RoomStats } from './useHome'
 import { useWheelScrollX } from './useWheelScrollX'
 import { type AlertEntry, type AlertKind, type FeedKind, type NowEntry, deviceRooms, useWallFeed } from './wallFeed'
@@ -404,17 +405,19 @@ function nowAction(n: NowEntry): { icon: LucideIcon; label: string; run: () => v
   return null
 }
 
-function NowCard({ n }: { n: NowEntry }) {
+function NowCard({ n, onOpen }: { n: NowEntry; onOpen?: () => void }) {
   const Icon = NOW_ICON[n.kind]
   const act = nowAction(n)
   const focus = () => {
+    // Custom: a speaker's card opens in place (ui/SpeakerCard.tsx) instead of going to its room
+    if (onOpen) return onOpen()
     if (!n.roomId) return
     useLayout.getState().select({ type: 'room', id: n.roomId })
     useView.getState().request({ kind: 'room', id: n.roomId })
   }
   return (
     <div data-now={n.kind} className={`${card} border-line bg-surface`}>
-      <button type="button" onClick={focus} className="flex min-w-0 flex-1 touch-manipulation items-center gap-2.5 text-left">
+      <button type="button" onClick={focus} aria-expanded={onOpen ? false : undefined} className="flex min-w-0 flex-1 touch-manipulation items-center gap-2.5 text-left">
         <Icon size={18} className="shrink-0 text-ink-2" />
         <span className="min-w-0">
           <span className="block truncate text-[13px] font-semibold text-ink">{n.title}</span>
@@ -631,6 +634,13 @@ export function WallRail({ totals, stats, onConnect }: { totals: HomeTotals; sta
     return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null
   }, [stats])
   const loud = alerts.filter((a) => a.tone !== 'quiet').length
+  // Custom: the one "Now" media card opened in place; resting closes it
+  const [openNow, setOpenNow] = useState<string | null>(null)
+  useEffect(() => {
+    const fold = () => setOpenNow(null)
+    window.addEventListener('homescape:quiet', fold)
+    return () => window.removeEventListener('homescape:quiet', fold)
+  }, [])
   const busy = now.length + loud >= 2
   // Rooms where something runs or needs help stay in view while busy; a problem outlines its room in red
   const keep = new Set([...alerts, ...now].map((x) => x.roomId).filter((id): id is string => Boolean(id)))
@@ -684,9 +694,13 @@ export function WallRail({ totals, stats, onConnect }: { totals: HomeTotals; sta
       {now.length > 0 && (
         <div id="wall-now" className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
           <p className="px-0.5 text-[11.5px] font-semibold text-ink-3">{t('Now')}</p>
-          {now.map((n) => (
-            <NowCard key={n.key} n={n} />
-          ))}
+          {now.map((n) =>
+            n.kind === 'media' && openNow === n.key ? (
+              <SpeakerCard key={n.key} n={n} onClose={() => setOpenNow(null)} />
+            ) : (
+              <NowCard key={n.key} n={n} onOpen={n.kind === 'media' ? () => setOpenNow(n.key) : undefined} />
+            ),
+          )}
         </div>
       )}
       {!busy && <Scenes />}

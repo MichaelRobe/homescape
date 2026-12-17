@@ -1997,5 +1997,12 @@
  "{count} more": {"other": "还有 {count} 个"},
  "Weather: on": "天气：开",
  "Weather: off": "天气：关",
- "No weather in the scene": "场景中不显示天气"
+ "No weather in the scene": "场景中不显示天气",
+ "via {source}": "来自 {source}",
+ "Previous": "上一首",
+ "Next": "下一首",
+ "Mute": "静音",
+ "Unmute": "取消静音",
+ "Play on": "播放到",
+ "Move to": "移到"
 }

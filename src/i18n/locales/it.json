@@ -1997,5 +1997,12 @@
  "{count} more": {"one": "altri {count}", "other": "altri {count}"},
  "Weather: on": "Meteo: attivo",
  "Weather: off": "Meteo: spento",
- "No weather in the scene": "Nessun meteo nella scena"
+ "No weather in the scene": "Nessun meteo nella scena",
+ "via {source}": "tramite {source}",
+ "Previous": "Precedente",
+ "Next": "Successivo",
+ "Mute": "Disattiva audio",
+ "Unmute": "Riattiva audio",
+ "Play on": "Riproduci su",
+ "Move to": "Sposta su"
 }
