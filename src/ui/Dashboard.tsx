@@ -33,6 +33,7 @@ import {
 import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { canToggle, coverCommand, MOMENTARY, mediaPlayPause, setBrightness, setTemperature, toggle, turnOffAll } from '@/ha/actions'
 import { deviceClass, domainOf, friendlyName, isActive, isReading, isUnavailable, num, stateLabel, supportsBrightness } from '@/ha/derive'
+import { onePerDevice, playerTwins } from '@/ha/players'
 import { useHa } from '@/ha/store'
 import type { HassEntity } from '@/ha/types'
 import { t, tc, tn } from '@/i18n'
@@ -556,13 +557,19 @@ export default function Dashboard({ leaving = false }: { leaving?: boolean }) {
   const openings = all.filter((e) => e.entity_id.startsWith('binary_sensor.') && ['door', 'window', 'opening', 'garage_door'].includes(deviceClass(e)) && e.state === 'on')
   const power = all.filter((e) => e.entity_id.startsWith('sensor.') && deviceClass(e) === 'power' && num(e.state) != null)
   const totalW = power.reduce((a, e) => a + (String(e.attributes.unit_of_measurement) === 'kW' ? (num(e.state) ?? 0) * 1000 : (num(e.state) ?? 0)), 0)
-  const media = all.filter((e) => e.entity_id.startsWith('media_player.') && isActive(e))
+  // Custom (fork): one row per speaker or TV, though Cast and Music Assistant each add it (ha/players.ts)
+  const twins = playerTwins(all, registry)
+  const twinBound = new Set([...bound].flatMap((id) => (twins.has(id) ? [twins.get(id)!] : [])))
+  const media = onePerDevice(all.filter((e) => e.entity_id.startsWith('media_player.') && isActive(e)), twins, bound)
   const people = all.filter((e) => e.entity_id.startsWith('person.'))
   // Average temperature of the indoor rooms (a terrace or garden sensor reads the weather, not the home)
   const temps = levels.flatMap((l) => l.rooms).filter((r) => !isOutdoor(r)).flatMap((r) => (r.areaId ? (byArea.get(r.areaId) ?? []) : [])).filter((e) => e.entity_id.startsWith('sensor.') && deviceClass(e) === 'temperature').map((e) => num(e.state)).filter((n): n is number => n != null)
   const avgTemp = temps.length ? temps.reduce((a, b) => a + b, 0) / temps.length : null
   const CONTROL = ['light', 'switch', 'fan', 'cover', 'climate', 'media_player', 'lock', 'humidifier', 'vacuum', 'lawn_mower', 'valve', 'water_heater', 'siren']
-  const unplaced = all.filter((e) => CONTROL.includes(domainOf(e.entity_id)) && !bound.has(e.entity_id) && !registry?.skip.includes(e.entity_id))
+  // A player whose twin is in the plan is in the plan; twins left out show once
+  const loose = all.filter((e) => CONTROL.includes(domainOf(e.entity_id)) && !bound.has(e.entity_id) && !registry?.skip.includes(e.entity_id) && !twinBound.has(twins.get(e.entity_id) ?? ''))
+  const loosePlayers = new Set(onePerDevice(loose.filter((e) => twins.has(e.entity_id)), twins, bound))
+  const unplaced = loose.filter((e) => !twins.has(e.entity_id) || loosePlayers.has(e))
 
   const open = (item: Item, level: Level) => {
     const L = useLayout.getState()

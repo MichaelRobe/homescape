@@ -7,6 +7,7 @@ import { bindingsOf } from '@/model/bindings'
 import { ownsItem } from '@/model/geometry'
 import { activeLevel, useLayout } from '@/model/layoutStore'
 import type { Item, Level, Room } from '@/model/types'
+import { onePerDevice, playerTwins } from '@/ha/players'
 import { itemName } from './Bindings'
 
 /*
@@ -128,15 +129,8 @@ function mediaNow(all: HassEntity[], registry: HaRegistry | null, bound: Set<str
   }
   const liveIds = new Set(live.map((e) => e.entity_id))
   const solo = live.filter((e) => !members(e).some((id) => liveIds.has(id)))
-  const keyOf = (e: HassEntity) => registry?.entityDevice?.[e.entity_id] ?? lc(friendlyName(e))
-  const best = new Map<string, HassEntity>()
-  const score = (e: HassEntity) => (bound.has(e.entity_id) ? 4 : 0) + (e.state === 'playing' ? 2 : 0) + (e.attributes.media_title ? 1 : 0)
-  for (const e of solo) {
-    const k = keyOf(e)
-    const cur = best.get(k)
-    if (!cur || score(e) > score(cur)) best.set(k, e)
-  }
-  return [...best.values()]
+  // Custom: twins share a device or a name (Cast and Music Assistant register one speaker twice; ha/players.ts)
+  return onePerDevice(solo, playerTwins(all, registry), bound)
 }
 
 export function buildFeed(entities: Record<string, HassEntity>, registry: HaRegistry | null, level: Level | null, items: Item[], now = Date.now()) {

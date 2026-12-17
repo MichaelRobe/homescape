@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0-custom.26
+
+- **Each speaker and TV shows once:** when two integrations add the same speaker or TV (Google Cast and Music
+  Assistant, for example), the side panel's "Now", the Dashboard's Now playing and its list of devices not in the plan
+  used to show it twice. Players with the same device or the same name now count as one, and the one in your plan is
+  shown, under its name there.
+
 ## 0.5.0-custom.25
 
 - **Weather off from the panel:** on a landscape tablet, tapping the weather at the top of the side panel now turns the

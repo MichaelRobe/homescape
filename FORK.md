@@ -143,6 +143,10 @@ release as below with the new upstream version in the tag.
   the Dashboard; `CameraRig` holds panel reoffsets while `useView.dashboard` and applies one on close. `#dashboard[data-wall]`
   is opaque (`color-mix` of `--surface-solid` and `--ground`, no backdrop filter, `overscroll-behavior: contain`) with a
   `::-webkit-scrollbar` thumb whose track has a 22 px margin; none on `pointer: coarse`.
+- **custom.26**: `ha/players.ts`: `playerTwins` (media players joined by HA device or by name; Cast and Music Assistant
+  register one speaker as two devices with one name) and `onePerDevice` (bound first, then playing, then titled).
+  Used by `wallFeed.ts > mediaNow` and `Dashboard` (Now playing; devices not in the plan leave out a player whose twin is
+  bound, and list twins once).
 - **custom.25**: `WallLayout > WeatherLine` is a button (`#wall-weather-line`) toggling `useWeatherPref.off`; Lucide
   `CloudOff` while off.
 - **custom.24**: `WallLayout > WallMenu side`: in the right-hand panel the menu and its sub-panels are portalled to
