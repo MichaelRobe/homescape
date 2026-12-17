@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0-custom.17
+
+- **Wall tablet layout (optional):** a layout for a tablet on the wall, turned on with the tablet button in the top bar
+  (or More on small screens), or with a link ending in `?wall=1`. The home fills the screen; one slim bar holds the home
+  and floor menus, lights, temperature, weather, doors and security as small chips, a clock, Dashboard and a menu with
+  every other control (modes, plan view, roof, inner walls, room names, people, search, sound, theme, lite mode,
+  language, fullscreen, connection, help). Rooms sit in a dock at the bottom, plan view and whole home at the bottom
+  right, and the card floats in only while something is selected. Edit and the walk use the standard layout. "Standard
+  layout" in its menu switches back; the standard layout stays the default everywhere else.
+- **Rests when nobody is using it:** after 30 seconds without a touch the wall layout closes menus, pop-ups, the card
+  and the Dashboard, ends a walk, closes cabinet doors, glides the camera back to the whole home (in 3D or plan view,
+  whichever was on), pauses animations like lite mode and fades its bars. The next touch wakes it.
+
 ## 0.5.0-custom.16
 
 - **No blue box in View:** hovering or clicking a device no longer draws an outline, box or footprint around it; the pill

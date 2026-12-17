@@ -1957,5 +1957,21 @@
  "Clean {count} rooms": {"other": "방 {count}개 청소"},
  "Pick the rooms to clean": "청소할 방 선택",
  "{name} is on its way": "{name} 이동 중",
- "Clean this room": "이 방 청소"
+ "Clean this room": "이 방 청소",
+ "Menu": "메뉴",
+ "Plan view": "평면도",
+ "Surroundings": "주변",
+ "Roof: hidden": "지붕: 숨김",
+ "Roof: automatic": "지붕: 자동",
+ "Inner walls: low": "내벽: 낮게",
+ "Inner walls: full": "내벽: 전체",
+ "Room names": "방 이름",
+ "This screen": "이 화면",
+ "Search": "검색",
+ "Theme": "테마",
+ "Lite mode": "라이트 모드",
+ "Standard layout": "기본 레이아웃",
+ "Wall tablet layout on. To go back, open its menu (the dots at the top right) and pick Standard layout.": "벽걸이 태블릿 레이아웃이 켜졌습니다. 되돌리려면 메뉴(오른쪽 위의 점)를 열고 기본 레이아웃을 선택하세요.",
+ "Wall tablet layout": "벽걸이 태블릿 레이아웃",
+ "Wall tablet layout: the home fills the screen, controls in one bar and a menu; quiets down after 30 s without a touch": "벽걸이 태블릿 레이아웃: 집이 화면을 가득 채우고, 조작은 막대 하나와 메뉴에 있습니다. 30초 동안 터치가 없으면 조용해집니다"
 }

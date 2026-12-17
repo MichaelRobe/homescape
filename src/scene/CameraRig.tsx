@@ -46,7 +46,7 @@ export function CameraRig() {
   useEffect(
     () =>
       usePanel.subscribe((p, q) => {
-        if (p.open !== q.open || p.width !== q.width || p.sheet !== q.sheet) cameraApi.reoffset()
+        if (p.open !== q.open || p.override !== q.override || p.width !== q.width || p.sheet !== q.sheet) cameraApi.reoffset()
       }),
     [],
   )

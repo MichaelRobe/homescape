@@ -1957,5 +1957,21 @@
  "Clean {count} rooms": {"one": "Posprzątaj {count} pokój", "few": "Posprzątaj {count} pokoje", "many": "Posprzątaj {count} pokoi", "other": "Posprzątaj {count} pokoju"},
  "Pick the rooms to clean": "Wybierz pokoje do sprzątania",
  "{name} is on its way": "{name} jest w drodze",
- "Clean this room": "Posprzątaj ten pokój"
+ "Clean this room": "Posprzątaj ten pokój",
+ "Menu": "Menu",
+ "Plan view": "Widok planu",
+ "Surroundings": "Otoczenie",
+ "Roof: hidden": "Dach: ukryty",
+ "Roof: automatic": "Dach: automatyczny",
+ "Inner walls: low": "Ściany wewnętrzne: niskie",
+ "Inner walls: full": "Ściany wewnętrzne: pełne",
+ "Room names": "Nazwy pomieszczeń",
+ "This screen": "Ten ekran",
+ "Search": "Szukaj",
+ "Theme": "Motyw",
+ "Lite mode": "Tryb lekki",
+ "Standard layout": "Układ standardowy",
+ "Wall tablet layout on. To go back, open its menu (the dots at the top right) and pick Standard layout.": "Układ tabletu ściennego włączony. Aby wrócić, otwórz jego menu (kropki w prawym górnym rogu) i wybierz Układ standardowy.",
+ "Wall tablet layout": "Układ tabletu ściennego",
+ "Wall tablet layout: the home fills the screen, controls in one bar and a menu; quiets down after 30 s without a touch": "Układ tabletu ściennego: dom wypełnia ekran, sterowanie na jednym pasku i w menu; wycisza się po 30 s bez dotyku"
 }

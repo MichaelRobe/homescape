@@ -28,7 +28,7 @@ const ICON: Record<Sky, LucideIcon> = {
 }
 const skyIcon = (sky: Sky, night: boolean) => (night && sky === 'clear' ? Moon : night && sky === 'partly' ? CloudMoon : ICON[sky])
 /** Icon of a weather (the moon instead of the sun at night) */
-const SkyIcon = ({ sky, night, ...props }: { sky: Sky; night: boolean } & LucideProps) => createElement(skyIcon(sky, night), props)
+export const SkyIcon = ({ sky, night, ...props }: { sky: Sky; night: boolean } & LucideProps) => createElement(skyIcon(sky, night), props)
 
 /** Entity choice and preview list (the tile's popover, and the menu on narrow screens) */
 export function WeatherPicker({ onPick }: { onPick?: () => void }) {

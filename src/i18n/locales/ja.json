@@ -1957,5 +1957,21 @@
  "Clean {count} rooms": {"other": "{count} 部屋を掃除"},
  "Pick the rooms to clean": "掃除する部屋を選択",
  "{name} is on its way": "{name} が向かっています",
- "Clean this room": "この部屋を掃除"
+ "Clean this room": "この部屋を掃除",
+ "Menu": "メニュー",
+ "Plan view": "平面図",
+ "Surroundings": "周辺",
+ "Roof: hidden": "屋根: 非表示",
+ "Roof: automatic": "屋根: 自動",
+ "Inner walls: low": "内壁: 低い",
+ "Inner walls: full": "内壁: フル",
+ "Room names": "部屋の名前",
+ "This screen": "この画面",
+ "Search": "検索",
+ "Theme": "テーマ",
+ "Lite mode": "ライトモード",
+ "Standard layout": "標準レイアウト",
+ "Wall tablet layout on. To go back, open its menu (the dots at the top right) and pick Standard layout.": "壁掛けタブレットレイアウトをオンにしました。元に戻すには、メニュー (右上の点) を開いて標準レイアウトを選びます。",
+ "Wall tablet layout": "壁掛けタブレットレイアウト",
+ "Wall tablet layout: the home fills the screen, controls in one bar and a menu; quiets down after 30 s without a touch": "壁掛けタブレットレイアウト: 家が画面いっぱいに表示され、操作は1本のバーとメニューに。30秒触れないと静かになります"
 }

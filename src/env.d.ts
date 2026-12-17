@@ -78,6 +78,8 @@ interface Window {
     soundPlay: (name: string, at?: { x: number; y?: number; z: number } | null, opt?: { v?: string; gain?: number }) => Promise<boolean>
     /** Current state of an entity (demo or live) */
     entity: (id: string) => unknown
+    wall: (on?: boolean) => { on: boolean; idle: boolean }
+    wallSleep: () => void
     entityIds: () => string[]
     /** First-person walk: position, foot height and view (scene/FpsControls.tsx); teleport to move (tests) */
     fps: () => Promise<{ x: number; z: number; h: number; yaw: number; pitch: number }>

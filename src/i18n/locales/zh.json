@@ -1957,5 +1957,21 @@
  "Clean {count} rooms": {"other": "清扫 {count} 个房间"},
  "Pick the rooms to clean": "选择要清扫的房间",
  "{name} is on its way": "{name} 正在前往",
- "Clean this room": "清扫此房间"
+ "Clean this room": "清扫此房间",
+ "Menu": "菜单",
+ "Plan view": "平面图",
+ "Surroundings": "周边",
+ "Roof: hidden": "屋顶：隐藏",
+ "Roof: automatic": "屋顶：自动",
+ "Inner walls: low": "内墙：低",
+ "Inner walls: full": "内墙：完整",
+ "Room names": "房间名称",
+ "This screen": "此屏幕",
+ "Search": "搜索",
+ "Theme": "主题",
+ "Lite mode": "精简模式",
+ "Standard layout": "标准布局",
+ "Wall tablet layout on. To go back, open its menu (the dots at the top right) and pick Standard layout.": "已开启壁挂平板布局。要返回，请打开其菜单（右上角的圆点）并选择标准布局。",
+ "Wall tablet layout": "壁挂平板布局",
+ "Wall tablet layout: the home fills the screen, controls in one bar and a menu; quiets down after 30 s without a touch": "壁挂平板布局：房屋填满屏幕，控件集中在一个栏和一个菜单中；30 秒无触摸后进入静止状态"
 }

@@ -6,8 +6,11 @@ import { t } from '@/i18n'
 import { fmt, type RoomStats } from './useHome'
 import { useWheelScrollX } from './useWheelScrollX'
 
-/** Bottom bar: rooms; a click selects the room and moves the camera there */
-export default function RoomBar({ stats }: { stats: Record<string, RoomStats> }) {
+/**
+ * Bottom bar: rooms; a click selects the room and moves the camera there. Custom (fork): `wall` makes it the wall tablet
+ * layout's dock (ui/WallLayout.tsx): a pill only as wide as its rooms, clear of the buttons at the bottom right, fading when idle.
+ */
+export default function RoomBar({ stats, wall = false }: { stats: Record<string, RoomStats>; wall?: boolean }) {
   const level = useLayout((s) => activeLevel(s))
   const apartment = useLayout((s) => s.layout?.apartment)
   const selection = useLayout((s) => s.selection)
@@ -19,14 +22,21 @@ export default function RoomBar({ stats }: { stats: Record<string, RoomStats> })
   const row = useWheelScrollX<HTMLDivElement>()
 
   return (
-    <nav className="glass pointer-events-auto absolute inset-x-3 bottom-3 z-30 flex items-center gap-2 rounded-2xl px-2.5 py-2 lg:inset-x-4 lg:bottom-4">
+    <nav
+      id={wall ? 'wall-dock' : undefined}
+      className={
+        wall
+          ? 'wall-fade glass pointer-events-auto absolute bottom-3 left-3 z-30 flex max-w-[calc(100%-84px)] items-center gap-1.5 rounded-full p-1.5 lg:bottom-4 lg:left-4'
+          : 'glass pointer-events-auto absolute inset-x-3 bottom-3 z-30 flex items-center gap-2 rounded-2xl px-2.5 py-2 lg:inset-x-4 lg:bottom-4'
+      }
+    >
       <button
         type="button"
         onClick={() => {
           select(null)
           request({ kind: 'house' })
         }}
-        className="flex h-10 shrink-0 items-center gap-2 rounded-xl bg-brand px-3 text-[13px] font-semibold text-white hover:bg-brand-600"
+        className={`flex h-10 shrink-0 items-center gap-2 bg-brand px-3 text-[13px] font-semibold text-white hover:bg-brand-600 ${wall ? 'rounded-full' : 'rounded-xl'}`}
         title={t('Whole home')}
       >
         <House size={16} />
@@ -44,7 +54,7 @@ export default function RoomBar({ stats }: { stats: Record<string, RoomStats> })
                 select({ type: 'room', id: r.id })
                 request({ kind: 'room', id: r.id })
               }}
-              className={`flex h-10 shrink-0 items-center gap-2 rounded-xl border px-3 text-[13px] transition-colors ${
+              className={`flex h-10 shrink-0 items-center gap-2 border px-3 text-[13px] transition-colors ${wall ? 'rounded-full' : 'rounded-xl'} ${
                 active ? 'border-brand bg-brand-50 text-brand' : 'border-line bg-surface text-ink-2 hover:text-ink'
               }`}
             >

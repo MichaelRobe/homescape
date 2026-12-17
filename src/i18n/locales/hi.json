@@ -1957,5 +1957,21 @@
  "Clean {count} rooms": {"one": "{count} कमरा साफ़ करें", "other": "{count} कमरे साफ़ करें"},
  "Pick the rooms to clean": "साफ़ करने के लिए कमरे चुनें",
  "{name} is on its way": "{name} रास्ते में है",
- "Clean this room": "यह कमरा साफ़ करें"
+ "Clean this room": "यह कमरा साफ़ करें",
+ "Menu": "मेनू",
+ "Plan view": "प्लान व्यू",
+ "Surroundings": "आसपास",
+ "Roof: hidden": "छत: छिपी",
+ "Roof: automatic": "छत: स्वचालित",
+ "Inner walls: low": "अंदरूनी दीवारें: नीची",
+ "Inner walls: full": "अंदरूनी दीवारें: पूरी",
+ "Room names": "कमरों के नाम",
+ "This screen": "यह स्क्रीन",
+ "Search": "खोजें",
+ "Theme": "थीम",
+ "Lite mode": "लाइट मोड",
+ "Standard layout": "मानक लेआउट",
+ "Wall tablet layout on. To go back, open its menu (the dots at the top right) and pick Standard layout.": "वॉल टैबलेट लेआउट चालू। वापस जाने के लिए इसका मेनू खोलें (ऊपर दाईं ओर बिंदु) और मानक लेआउट चुनें।",
+ "Wall tablet layout": "वॉल टैबलेट लेआउट",
+ "Wall tablet layout: the home fills the screen, controls in one bar and a menu; quiets down after 30 s without a touch": "वॉल टैबलेट लेआउट: घर पूरी स्क्रीन भरता है, नियंत्रण एक बार और एक मेनू में; 30 सेकंड तक न छूने पर शांत हो जाता है"
 }

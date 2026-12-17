@@ -109,6 +109,16 @@ release as below with the new upstream version in the tag.
   point on the outline kept, so no T-junction specks), triangulated with `ShapeUtils`; the fascia still uses the fine grid.
   `dev/sceneProbe > itemObject` also returns the drawn box `center`. `check:world` runs again on Windows (Control+A / K) and
   checks the card on a sensor (a mouse click toggles lights since custom.11). Check in `check:controls`.
+- **custom.17**: wall tablet layout. `ui/wallState.ts` (`useWall`: `on` in `homescape-wall`, `?wall=1` / `?wall=0`;
+  `idle`), `ui/WallLayout.tsx` (`WallBar` header `#wall-bar` with `HomeSwitcher`, `FloorSwitcher`, chips, clock,
+  `#wall-dashboard`, `WallMenu` `#wall-menu-open` / `#wall-menu`; `WallViewButtons` `#wall-plan`, `#wall-home`; zoom only
+  for `pointer-fine`), `RoomBar wall` (`#wall-dock`). App renders it in View when on (not in Edit or the walk).
+  `panelState`: `override` (the wall layout shows the card only for a selection without touching the remembered open
+  state; `panelOpen()`), Inspector has no overview there. `ui/wallIdle.ts > useWallIdle`: 30 s (`IDLE_MS`) without
+  pointer, wheel or key: an outside `pointerdown` plus `homescape:quiet` close popups (SearchPalette listens), selection,
+  pill and cabinet doors cleared, Dashboard and walk end, `request({ kind: 'house' })`, `frame.ts > calm` stops the
+  AmbientTicker, `body[data-wall-idle]` fades `.wall-fade`. `MapControls` exports `Help` and `PeoplePanel` (className).
+  Test hooks `wall(on?)`, `wallSleep()`. Suite `check:wall`.
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 

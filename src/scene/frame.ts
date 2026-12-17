@@ -56,6 +56,11 @@ export const ambientLeave = (isSlow = false) => {
   if (isSlow) slow = Math.max(0, slow - 1)
   else ambient = Math.max(0, ambient - 1)
 }
+/**
+ * Custom (fork): while the wall tablet layout is idle (ui/wallState.ts) ambient animation pauses, like lite mode: the
+ * ticker requests no frames, so people, traffic, screens and effects hold still until the next touch.
+ */
+export const calm = { on: false }
 export const ambientActive = () => ambient > 0
 export const slowAmbientActive = () => slow > 0
 export const ambientCount = () => ambient + slow

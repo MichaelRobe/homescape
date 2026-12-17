@@ -1957,5 +1957,21 @@
  "Clean {count} rooms": {"one": "Убрать {count} комнату", "few": "Убрать {count} комнаты", "many": "Убрать {count} комнат", "other": "Убрать {count} комнаты"},
  "Pick the rooms to clean": "Выберите комнаты для уборки",
  "{name} is on its way": "{name} уже в пути",
- "Clean this room": "Убрать эту комнату"
+ "Clean this room": "Убрать эту комнату",
+ "Menu": "Меню",
+ "Plan view": "План",
+ "Surroundings": "Окружение",
+ "Roof: hidden": "Крыша: скрыта",
+ "Roof: automatic": "Крыша: автоматически",
+ "Inner walls: low": "Внутренние стены: низкие",
+ "Inner walls: full": "Внутренние стены: полные",
+ "Room names": "Названия комнат",
+ "This screen": "Этот экран",
+ "Search": "Поиск",
+ "Theme": "Тема",
+ "Lite mode": "Облегчённый режим",
+ "Standard layout": "Стандартный вид",
+ "Wall tablet layout on. To go back, open its menu (the dots at the top right) and pick Standard layout.": "Вид для настенного планшета включён. Чтобы вернуться, откройте его меню (точки справа вверху) и выберите Стандартный вид.",
+ "Wall tablet layout": "Вид для настенного планшета",
+ "Wall tablet layout: the home fills the screen, controls in one bar and a menu; quiets down after 30 s without a touch": "Вид для настенного планшета: дом занимает весь экран, управление в одной панели и меню; затихает через 30 с без касаний"
 }

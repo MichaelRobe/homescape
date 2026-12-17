@@ -1957,5 +1957,21 @@
  "Clean {count} rooms": {"one": "{count} odayı temizle", "other": "{count} odayı temizle"},
  "Pick the rooms to clean": "Temizlenecek odaları seçin",
  "{name} is on its way": "{name} yola çıktı",
- "Clean this room": "Bu odayı temizle"
+ "Clean this room": "Bu odayı temizle",
+ "Menu": "Menü",
+ "Plan view": "Plan görünümü",
+ "Surroundings": "Çevre",
+ "Roof: hidden": "Çatı: gizli",
+ "Roof: automatic": "Çatı: otomatik",
+ "Inner walls: low": "İç duvarlar: alçak",
+ "Inner walls: full": "İç duvarlar: tam",
+ "Room names": "Oda adları",
+ "This screen": "Bu ekran",
+ "Search": "Ara",
+ "Theme": "Tema",
+ "Lite mode": "Hafif mod",
+ "Standard layout": "Standart düzen",
+ "Wall tablet layout on. To go back, open its menu (the dots at the top right) and pick Standard layout.": "Duvar tableti düzeni açık. Geri dönmek için menüsünü açın (sağ üstteki noktalar) ve Standart düzen'i seçin.",
+ "Wall tablet layout": "Duvar tableti düzeni",
+ "Wall tablet layout: the home fills the screen, controls in one bar and a menu; quiets down after 30 s without a touch": "Duvar tableti düzeni: ev ekranı doldurur, kontroller tek bir çubukta ve bir menüde; 30 sn dokunulmayınca sakinleşir"
 }

@@ -1957,5 +1957,21 @@
  "Clean {count} rooms": {"one": "{count} Raum reinigen", "other": "{count} Räume reinigen"},
  "Pick the rooms to clean": "Räume zum Reinigen wählen",
  "{name} is on its way": "{name} ist unterwegs",
- "Clean this room": "Diesen Raum reinigen"
+ "Clean this room": "Diesen Raum reinigen",
+ "Menu": "Menü",
+ "Plan view": "Grundriss",
+ "Surroundings": "Umgebung",
+ "Roof: hidden": "Dach: ausgeblendet",
+ "Roof: automatic": "Dach: automatisch",
+ "Inner walls: low": "Innenwände: niedrig",
+ "Inner walls: full": "Innenwände: voll",
+ "Room names": "Raumnamen",
+ "This screen": "Dieser Bildschirm",
+ "Search": "Suche",
+ "Theme": "Design",
+ "Lite mode": "Lite-Modus",
+ "Standard layout": "Standardansicht",
+ "Wall tablet layout on. To go back, open its menu (the dots at the top right) and pick Standard layout.": "Wandtablet-Ansicht an. Zum Zurückwechseln das Menü öffnen (die Punkte oben rechts) und Standardansicht wählen.",
+ "Wall tablet layout": "Wandtablet-Ansicht",
+ "Wall tablet layout: the home fills the screen, controls in one bar and a menu; quiets down after 30 s without a touch": "Wandtablet-Ansicht: das Zuhause füllt den Bildschirm, Steuerung in einer Leiste und einem Menü; wird nach 30 s ohne Berührung ruhig"
 }

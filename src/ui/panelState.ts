@@ -26,6 +26,12 @@ interface Prefs {
   sheet: number
 }
 interface PanelState extends Prefs {
+  /**
+   * Custom (fork): the wall tablet layout decides whether the panel shows (only while something is selected), without
+   * touching the remembered choice of the standard layout; null: the remembered choice applies
+   */
+  override: boolean | null
+  setOverride: (v: boolean | null) => void
   setOpen: (open: boolean) => void
   toggle: () => void
   setWidth: (w: number) => void
@@ -66,6 +72,10 @@ export const usePanel = create<PanelState>((set, get) => {
   }
   return {
     ...read(),
+    override: null,
+    setOverride: (override) => {
+      if (get().override !== override) set({ override })
+    },
     setOpen: (open) => save({ open }),
     toggle: () => save({ open: !get().open }),
     setWidth: (w) => save({ width: clamp(Math.round(w), PANEL_MIN, PANEL_MAX) }),
@@ -73,16 +83,19 @@ export const usePanel = create<PanelState>((set, get) => {
   }
 })
 
+/** Whether the panel shows: the wall layout's choice when it has one, else the remembered one */
+export const panelOpen = (p: Pick<PanelState, 'open' | 'override'> = usePanel.getState()) => p.override ?? p.open
+
 /** Space the panel takes on the right on wide screens (px, margins included); 0 when closed or on narrow screens */
 export function panelSpace(vw = window.innerWidth) {
   const p = usePanel.getState()
-  return vw >= WIDE_PX && p.open ? Math.min(p.width, maxWidth(vw)) + GAP : 0
+  return vw >= WIDE_PX && panelOpen(p) ? Math.min(p.width, maxWidth(vw)) + GAP : 0
 }
 
 /** Largest height fraction the bottom sheet takes on narrow screens; 0 when closed */
 export function sheetSpace() {
   const p = usePanel.getState()
-  return p.open ? p.sheet : 0
+  return panelOpen(p) ? p.sheet : 0
 }
 
 /** CSS variables: --panel (space on the right; when closed the tool column sits at the edge), --panel-w, --sheet */
@@ -91,7 +104,7 @@ export function applyPanelVars() {
   const p = usePanel.getState()
   const root = document.documentElement.style
   const w = Math.min(p.width, maxWidth(vw))
-  root.setProperty('--panel', `${p.open ? w + GAP : 16}px`)
+  root.setProperty('--panel', `${panelOpen(p) ? w + GAP : 16}px`)
   root.setProperty('--panel-w', `${w}px`)
   root.setProperty('--sheet', `${Math.round(p.sheet * 100)}%`)
 }

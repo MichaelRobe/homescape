@@ -46,11 +46,15 @@ export default function SearchPalette() {
       }
     }
     const onOpen = () => setOpen(true)
+    // Custom (fork): the idle wall tablet closes it (ui/WallLayout.tsx > useWallIdle)
+    const onQuiet = () => setOpen(false)
     window.addEventListener('keydown', onKey)
     window.addEventListener('homescape:search', onOpen)
+    window.addEventListener('homescape:quiet', onQuiet)
     return () => {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('homescape:search', onOpen)
+      window.removeEventListener('homescape:quiet', onQuiet)
     }
   }, [])
   useEffect(() => {

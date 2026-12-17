@@ -1957,5 +1957,21 @@
  "Clean {count} rooms": {"one": "Limpiar {count} habitación", "other": "Limpiar {count} habitaciones"},
  "Pick the rooms to clean": "Elige las habitaciones que limpiar",
  "{name} is on its way": "{name} va de camino",
- "Clean this room": "Limpiar esta habitación"
+ "Clean this room": "Limpiar esta habitación",
+ "Menu": "Menú",
+ "Plan view": "Vista de plano",
+ "Surroundings": "Alrededores",
+ "Roof: hidden": "Tejado: oculto",
+ "Roof: automatic": "Tejado: automático",
+ "Inner walls: low": "Paredes interiores: bajas",
+ "Inner walls: full": "Paredes interiores: completas",
+ "Room names": "Nombres de las habitaciones",
+ "This screen": "Esta pantalla",
+ "Search": "Buscar",
+ "Theme": "Tema",
+ "Lite mode": "Modo ligero",
+ "Standard layout": "Diseño estándar",
+ "Wall tablet layout on. To go back, open its menu (the dots at the top right) and pick Standard layout.": "Diseño de tableta de pared activado. Para volver, abre su menú (los puntos arriba a la derecha) y elige Diseño estándar.",
+ "Wall tablet layout": "Diseño de tableta de pared",
+ "Wall tablet layout: the home fills the screen, controls in one bar and a menu; quiets down after 30 s without a touch": "Diseño de tableta de pared: la casa ocupa la pantalla, los controles en una barra y un menú; se calma tras 30 s sin tocarla"
 }

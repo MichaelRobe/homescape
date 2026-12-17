@@ -1957,5 +1957,21 @@
  "Clean {count} rooms": {"one": "{count} kamer reinigen", "other": "{count} kamers reinigen"},
  "Pick the rooms to clean": "Kies de kamers om te reinigen",
  "{name} is on its way": "{name} is onderweg",
- "Clean this room": "Deze kamer reinigen"
+ "Clean this room": "Deze kamer reinigen",
+ "Menu": "Menu",
+ "Plan view": "Plattegrond",
+ "Surroundings": "Omgeving",
+ "Roof: hidden": "Dak: verborgen",
+ "Roof: automatic": "Dak: automatisch",
+ "Inner walls: low": "Binnenmuren: laag",
+ "Inner walls: full": "Binnenmuren: volledig",
+ "Room names": "Kamernamen",
+ "This screen": "Dit scherm",
+ "Search": "Zoeken",
+ "Theme": "Thema",
+ "Lite mode": "Lichte modus",
+ "Standard layout": "Standaardindeling",
+ "Wall tablet layout on. To go back, open its menu (the dots at the top right) and pick Standard layout.": "Wandtabletindeling aan. Om terug te gaan, open het menu (de puntjes rechtsboven) en kies Standaardindeling.",
+ "Wall tablet layout": "Wandtabletindeling",
+ "Wall tablet layout: the home fills the screen, controls in one bar and a menu; quiets down after 30 s without a touch": "Wandtabletindeling: het huis vult het scherm, bediening in één balk en een menu; wordt rustig na 30 s zonder aanraking"
 }

@@ -1957,5 +1957,21 @@
  "Clean {count} rooms": {"one": "Pulisci {count} stanza", "other": "Pulisci {count} stanze"},
  "Pick the rooms to clean": "Scegli le stanze da pulire",
  "{name} is on its way": "{name} è in arrivo",
- "Clean this room": "Pulisci questa stanza"
+ "Clean this room": "Pulisci questa stanza",
+ "Menu": "Menu",
+ "Plan view": "Vista pianta",
+ "Surroundings": "Dintorni",
+ "Roof: hidden": "Tetto: nascosto",
+ "Roof: automatic": "Tetto: automatico",
+ "Inner walls: low": "Pareti interne: basse",
+ "Inner walls: full": "Pareti interne: intere",
+ "Room names": "Nomi delle stanze",
+ "This screen": "Questo schermo",
+ "Search": "Cerca",
+ "Theme": "Tema",
+ "Lite mode": "Modalità leggera",
+ "Standard layout": "Layout standard",
+ "Wall tablet layout on. To go back, open its menu (the dots at the top right) and pick Standard layout.": "Layout tablet a parete attivo. Per tornare indietro, apri il suo menu (i puntini in alto a destra) e scegli Layout standard.",
+ "Wall tablet layout": "Layout tablet a parete",
+ "Wall tablet layout: the home fills the screen, controls in one bar and a menu; quiets down after 30 s without a touch": "Layout tablet a parete: la casa riempie lo schermo, i comandi in una barra e un menu; si mette a riposo dopo 30 s senza tocchi"
 }

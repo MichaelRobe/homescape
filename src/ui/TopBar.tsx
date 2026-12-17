@@ -1,4 +1,4 @@
-import { Box, CloudSun, Code, Download, EllipsisVertical, Eye, Feather, House, Languages, LayoutDashboard, Map as MapIcon, Maximize, Minimize, Moon, Pencil, PersonStanding, Search, Sun, SunMoon, Tag, Trees, Wifi, WifiOff } from 'lucide-react'
+import { Box, CloudSun, Code, Tablet, Download, EllipsisVertical, Eye, Feather, House, Languages, LayoutDashboard, Map as MapIcon, Maximize, Minimize, Moon, Pencil, PersonStanding, Search, Sun, SunMoon, Tag, Trees, Wifi, WifiOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useHa } from '@/ha/store'
 import { isApartment } from '@/model/apartment'
@@ -14,6 +14,13 @@ import { currentLang, LANGUAGES, t } from '@/i18n'
 import { LanguageButton, LanguageList } from './LanguageMenu'
 import { REPO_URL, SITE } from '@/site'
 import { openSiteIntro } from './siteIntroState'
+import { useWall } from './wallState'
+
+/** Custom (fork): switches to the wall tablet layout (ui/WallLayout.tsx); its menu has the way back */
+function wallOn() {
+  useWall.getState().setOn(true)
+  useHa.setState({ notice: t('Wall tablet layout on. To go back, open its menu (the dots at the top right) and pick Standard layout.') })
+}
 
 const THEMES: { id: Theme; label: string; Icon: typeof Sun }[] = [
   { id: 'auto', label: t('Automatic (follows the sun)'), Icon: SunMoon },
@@ -152,6 +159,18 @@ function MoreMenu({ onConnect }: { onConnect: () => void }) {
               <WeatherPicker />
             </div>
           )}
+          <button
+            type="button"
+            id="wall-on-mobile"
+            className={row}
+            onClick={() => {
+              setOpen(false)
+              wallOn()
+            }}
+          >
+            <Tablet size={16} className="text-ink-3" />
+            {t('Wall tablet layout')}
+          </button>
           {/* Custom: plan view on phones and portrait tablets (the tool column with its plan button shows from 1024 px) */}
           <button
             type="button"
@@ -364,6 +383,15 @@ export default function TopBar({ onConnect }: { onConnect: () => void }) {
           title={lite ? t('Lite mode is on (click to turn off)') : t('Lite mode: turns off shadows and animations for less powerful computers')}
         >
           <Feather size={16} />
+        </button>
+        <button
+          type="button"
+          id="wall-on"
+          onClick={wallOn}
+          className="hidden size-9 place-items-center rounded-xl border border-line bg-surface text-ink-2 hover:text-ink lg:grid"
+          title={t('Wall tablet layout: the home fills the screen, controls in one bar and a menu; quiets down after 30 s without a touch')}
+        >
+          <Tablet size={16} />
         </button>
         <button
           type="button"

@@ -11,7 +11,7 @@ import { doorSides, isOutdoor, rectsOf, openingMaxWidth, openingWallRun, ownsIte
 import { groupFamily, groupMates, heatingSummary } from '@/model/groups'
 import { activeHomeId, activeLevel, homesOf, useLayout } from '@/model/layoutStore'
 import { usePlacement } from '@/model/placement'
-import { maxWidth, PANEL_DEFAULT, usePanel } from './panelState'
+import { maxWidth, PANEL_DEFAULT, panelOpen, usePanel } from './panelState'
 import { checkItem, isWallMounted, MOUNTABLE, mountRange, overlapsRoom, SURFACE_Y, surfaceAt, wallTop } from '@/model/rules'
 import { stairsWallRuns } from '@/model/stairs'
 import { containerOf, interiorOf, moveWithContents, placeInside, toLocal } from '@/model/containers'
@@ -2132,7 +2132,10 @@ function EditHelp() {
 export default function Inspector({ stats }: { stats: Record<string, RoomStats> }) {
   const fps = useView((s) => s.fps)
   // Whether the panel is open (ui/panelState.ts): when closed it slides out to the right (down on narrow screens) and hides
-  const open = usePanel((s) => s.open)
+  const open = usePanel((s) => panelOpen(s))
+  // Custom (fork): the wall tablet layout has no overview card (its room dock lists the rooms); the card shows only for
+  // a selection, floating over the home
+  const wall = usePanel((s) => s.override !== null)
   const level = useLayout((s) => activeLevel(s))
   const selection = useLayout((s) => s.selection)
   const mode = useLayout((s) => s.mode)
@@ -2153,7 +2156,7 @@ export default function Inspector({ stats }: { stats: Record<string, RoomStats> 
   // On a phone the edit help covers the scene: show it only on wide screens (an empty plan has nothing to cover, so show it)
   const helpOnly = !content && mode === 'edit' && (level?.rooms.length ?? 0) > 0
   // In the first-person walk only the card of the selected device (F) shows; the overview must not cover the screen
-  if (!content && fps) return null
+  if (!content && (fps || wall)) return null
   if (!content) content = mode === 'edit' ? <EditHelp /> : <Overview stats={stats} />
 
   return (
@@ -2163,7 +2166,7 @@ export default function Inspector({ stats }: { stats: Record<string, RoomStats> 
         data-open={open ? '1' : '0'}
         aria-hidden={open ? undefined : true}
         className={`pointer-events-none absolute inset-x-3 z-30 flex max-h-(--sheet) flex-col justify-end transition-[translate,opacity,visibility] duration-200 ease-out lg:inset-x-auto lg:right-4 lg:top-4 lg:max-h-none lg:w-(--panel-w) lg:justify-start ${
-          mode === 'edit' ? 'bottom-[176px] lg:bottom-[184px]' : 'bottom-[76px] lg:bottom-[84px]'
+          mode === 'edit' ? 'bottom-[176px] lg:bottom-[184px]' : wall ? 'bottom-[116px] lg:bottom-[120px]' : 'bottom-[76px] lg:bottom-[84px]'
         } ${helpOnly ? 'hidden lg:flex' : ''} ${open ? '' : 'invisible translate-y-[calc(100%+80px)] opacity-0 lg:translate-x-[calc(100%+24px)] lg:translate-y-0'}`}
       >
         <SheetGrip />
@@ -2173,7 +2176,7 @@ export default function Inspector({ stats }: { stats: Record<string, RoomStats> 
         </div>
       </aside>
       {/* Button that opens the closed panel on narrow screens (on wide screens it is in the tool column) */}
-      {!open && !helpOnly && (
+      {!open && !helpOnly && !wall && (
         <button
           type="button"
           id="panel-open-sheet"

@@ -1957,5 +1957,21 @@
  "Clean {count} rooms": {"one": "Nettoyer {count} pièce", "other": "Nettoyer {count} pièces"},
  "Pick the rooms to clean": "Choisissez les pièces à nettoyer",
  "{name} is on its way": "{name} est en route",
- "Clean this room": "Nettoyer cette pièce"
+ "Clean this room": "Nettoyer cette pièce",
+ "Menu": "Menu",
+ "Plan view": "Vue en plan",
+ "Surroundings": "Environs",
+ "Roof: hidden": "Toit : masqué",
+ "Roof: automatic": "Toit : automatique",
+ "Inner walls: low": "Murs intérieurs : bas",
+ "Inner walls: full": "Murs intérieurs : pleins",
+ "Room names": "Noms des pièces",
+ "This screen": "Cet écran",
+ "Search": "Rechercher",
+ "Theme": "Thème",
+ "Lite mode": "Mode léger",
+ "Standard layout": "Disposition standard",
+ "Wall tablet layout on. To go back, open its menu (the dots at the top right) and pick Standard layout.": "Disposition tablette murale activée. Pour revenir, ouvrez son menu (les points en haut à droite) et choisissez Disposition standard.",
+ "Wall tablet layout": "Disposition tablette murale",
+ "Wall tablet layout: the home fills the screen, controls in one bar and a menu; quiets down after 30 s without a touch": "Disposition tablette murale : la maison remplit l'écran, les commandes dans une barre et un menu ; se met au repos après 30 s sans contact"
 }

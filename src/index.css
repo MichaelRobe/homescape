@@ -149,6 +149,14 @@ body[data-lite='1'] .backdrop-blur {
   background: var(--surface-solid);
 }
 
+/* Custom (fork): the wall tablet layout's bars fade while it is idle (ui/WallLayout.tsx > useWallIdle) */
+.wall-fade {
+  transition: opacity 0.8s ease;
+}
+body[data-wall-idle='1'] .wall-fade {
+  opacity: 0.4;
+}
+
 .icon-tile {
   background: linear-gradient(160deg, var(--brand-50), var(--brand-100));
   color: var(--brand);

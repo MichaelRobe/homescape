@@ -25,6 +25,9 @@ import { isAmericanLayout } from '@/demo/american'
 import Dashboard from '@/ui/Dashboard'
 import FpsHud from '@/ui/FpsHud'
 import { applyPanelVars, usePanel } from '@/ui/panelState'
+import { WallBar, WallViewButtons } from '@/ui/WallLayout'
+import { useWallIdle, wallSleep } from '@/ui/wallIdle'
+import { useWall } from '@/ui/wallState'
 import HomeScreenGuide from '@/ui/HomeScreenGuide'
 import { isStandalone } from '@/ui/fullscreen'
 import QuickPill from '@/ui/QuickPill'
@@ -448,6 +451,16 @@ export default function App() {
   }, [night])
   const stats = useRoomStats()
   const totals = useHomeTotals(stats)
+  // Custom (fork): the wall tablet layout (ui/wallState.ts), when chosen, replaces the bars in View (and the Dashboard over
+  // it); Edit and the walk keep the standard layout. Its card shows only for a selection (panelState override), and after
+  // 30 s without a touch it quiets down (useWallIdle; it also ends a walk or the Dashboard then)
+  const wallOn = useWall((s) => s.on)
+  const wall = wallOn && mode === 'view' && !fps
+  const selected = useLayout((s) => s.selection !== null)
+  useWallIdle(wallOn && mode === 'view')
+  useEffect(() => {
+    usePanel.getState().setOverride(wall ? selected && !dashboard : null)
+  }, [wall, selected, dashboard])
 
   useSiteStart()
   useAutoLayout()
@@ -554,6 +567,12 @@ export default function App() {
           kick()
         }),
       entity: (id) => useHa.getState().entities[id] ?? null,
+      // Custom (fork): the wall tablet layout: on / off, and putting it to rest now (as after 30 s without a touch)
+      wall: (on) => {
+        if (on !== undefined) useWall.getState().setOn(on)
+        return { on: useWall.getState().on, idle: useWall.getState().idle }
+      },
+      wallSleep: () => wallSleep(),
       entityIds: () => Object.keys(useHa.getState().entities),
       // Test: writes an entity state locally in demo mode (never touches a real home; does nothing in live mode).
       setEntity: (e) => {
@@ -590,7 +609,7 @@ export default function App() {
       </div>
       {!fps && <PinLayer stats={stats} />}
       <div className="pointer-events-none absolute inset-0 flex flex-col">
-        <TopBar onConnect={() => setConnectOpen(true)} />
+        {wall ? <WallBar totals={totals} onConnect={() => setConnectOpen(true)} /> : <TopBar onConnect={() => setConnectOpen(true)} />}
         <div className="relative flex-1">
           {fps ? (
             <>
@@ -599,7 +618,14 @@ export default function App() {
             </>
           ) : (
             <>
-              {!dashboard && (
+              {!dashboard && wall && (
+                <>
+                  <WallViewButtons />
+                  <Inspector stats={stats} />
+                  <RoomBar stats={stats} wall />
+                </>
+              )}
+              {!dashboard && !wall && (
                 <>
                   {mode === 'view' ? <KpiTiles totals={totals} /> : <EditToolbar />}
                   <MapControls />

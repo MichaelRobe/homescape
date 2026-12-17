@@ -22,7 +22,7 @@ import { ItemNode } from './ItemNode'
 import { C } from './kit/palette'
 import { LabelProjector } from './LabelProjector'
 import { Ghost } from './Ghost'
-import { AMBIENT_FPS, ambientActive, ambientCount, markShadows, slowAmbientActive, registerInvalidate, sceneRef, takeShadowFrame } from './frame'
+import { AMBIENT_FPS, ambientActive, calm, ambientCount, markShadows, slowAmbientActive, registerInvalidate, sceneRef, takeShadowFrame } from './frame'
 import { perf } from './perf'
 import { AlarmFlash } from './AlarmFlash'
 import { FpsControls } from './FpsControls'
@@ -107,7 +107,7 @@ function AmbientTicker() {
     let tick = 0
     const t = setInterval(() => {
       tick += 1
-      if (document.hidden) return
+      if (document.hidden || calm.on) return
       // Every tick when a fast animation runs, every second tick when only slow ones (fish) do.
       if (ambientActive() || (slowAmbientActive() && tick % 2 === 0)) invalidate()
     }, 1000 / AMBIENT_FPS)
