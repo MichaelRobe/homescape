@@ -23,6 +23,8 @@ export interface HaRegistry {
   entityModel?: Record<string, string>
   /** Custom (fork): the entity's device id; one device can show up as several entities (a TV through two integrations) */
   entityDevice?: Record<string, string>
+  /** Custom (fork): entities of service devices (an account such as Spotify, not a thing in the home) */
+  serviceEntities?: string[]
 }
 
 /** Home Assistant snapshot for the demo source and tests. Same shape as the live source provides. */

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0-custom.28
+
+- **Accounts are not devices:** a Spotify account (and any other player that Home Assistant files as a service rather
+  than a device) no longer shows in the side panel's "Now", the Dashboard's Now playing or its list of devices not in
+  the plan. What it plays on a speaker in your home still shows on that speaker.
+
 ## 0.5.0-custom.27
 
 - **Room tiles use the space there is:** the side panel used to fold dark rooms behind "N more" whenever two things

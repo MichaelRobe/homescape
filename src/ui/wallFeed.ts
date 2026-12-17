@@ -7,7 +7,7 @@ import { bindingsOf } from '@/model/bindings'
 import { ownsItem } from '@/model/geometry'
 import { activeLevel, useLayout } from '@/model/layoutStore'
 import type { Item, Level, Room } from '@/model/types'
-import { onePerDevice, playerTwins } from '@/ha/players'
+import { accountPlayers, onePerDevice, playerTwins } from '@/ha/players'
 import { itemName } from './Bindings'
 
 /*
@@ -122,7 +122,8 @@ function mediaDetail(e: HassEntity) {
  * a remote entity. Groups give way to a member that plays on its own.
  */
 function mediaNow(all: HassEntity[], registry: HaRegistry | null, bound: Set<string>, now: number) {
-  const live = all.filter((e) => domainOf(e.entity_id) === 'media_player' && (e.state === 'playing' || (e.state === 'paused' && since(e, now) < PAUSED_KEEP_MS)))
+  const account = accountPlayers(registry)
+  const live = all.filter((e) => domainOf(e.entity_id) === 'media_player' && !account.has(e.entity_id) && (e.state === 'playing' || (e.state === 'paused' && since(e, now) < PAUSED_KEEP_MS)))
   const members = (e: HassEntity) => {
     const m = e.attributes.group_members ?? e.attributes.entity_id
     return Array.isArray(m) ? (m as string[]).filter((id) => id !== e.entity_id) : []

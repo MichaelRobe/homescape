@@ -33,6 +33,9 @@ export function playerTwins(all: HassEntity[], registry: HaRegistry | null): Map
   return new Map(players.map((p) => [p.entity_id, find(p.entity_id)]))
 }
 
+/** Players that are an account rather than a device in the home (Spotify): kept out of "now" and the device lists */
+export const accountPlayers = (registry: HaRegistry | null) => new Set(registry?.serviceEntities ?? [])
+
 /** One player per device from `list`: the one bound in the plan first, then a playing one, then one with a title */
 export function onePerDevice(list: HassEntity[], twins: Map<string, string>, bound: Set<string>): HassEntity[] {
   const score = (e: HassEntity) => (bound.has(e.entity_id) ? 4 : 0) + (e.state === 'playing' ? 2 : 0) + (e.attributes.media_title ? 1 : 0)

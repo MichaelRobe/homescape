@@ -122,9 +122,10 @@ function sourceFromConnection(conn: Connection, label: string, owned: boolean): 
       const [areas, ents, devices] = await Promise.all([
         conn.sendMessagePromise<HaArea[]>({ type: 'config/area_registry/list' }),
         conn.sendMessagePromise<RegEntity[]>({ type: 'config/entity_registry/list' }),
-        conn.sendMessagePromise<{ id: string; area_id: string | null; manufacturer?: string | null; model?: string | null }[]>({ type: 'config/device_registry/list' }),
+        conn.sendMessagePromise<{ id: string; area_id: string | null; manufacturer?: string | null; model?: string | null; entry_type?: string | null }[]>({ type: 'config/device_registry/list' }),
       ])
       const deviceArea = new Map(devices.map((d) => [d.id, d.area_id]))
+      const services = new Set(devices.filter((d) => d.entry_type === 'service').map((d) => d.id))
       const deviceModel = new Map(devices.filter((d) => d.model).map((d) => [d.id, [d.manufacturer, d.model].filter(Boolean).join(' ')]))
       return {
         areas: areas.map(({ area_id, name, icon }) => ({ area_id, name, icon })),
@@ -132,6 +133,7 @@ function sourceFromConnection(conn: Connection, label: string, owned: boolean): 
         skip: ents.filter((e) => e.hidden_by || e.disabled_by || e.entity_category).map((e) => e.entity_id),
         entityModel: Object.fromEntries(ents.flatMap((e) => (e.device_id && deviceModel.has(e.device_id) ? [[e.entity_id, deviceModel.get(e.device_id)!]] : []))),
         entityDevice: Object.fromEntries(ents.flatMap((e) => (e.device_id ? [[e.entity_id, e.device_id]] : []))),
+        serviceEntities: ents.filter((e) => e.device_id && services.has(e.device_id)).map((e) => e.entity_id),
       }
     },
     async vacuumAreas(ids) {

@@ -200,11 +200,11 @@ await p.waitForTimeout(600)
   const twins = await p.evaluate(async () => {
     const { buildFeed } = await import('/src/ui/wallFeed.ts')
     const play = (id, name) => ({ entity_id: id, state: 'playing', attributes: { friendly_name: name, media_title: 'Song' }, last_changed: new Date().toISOString() })
-    const ents = { 'media_player.nest': play('media_player.nest', 'Living Room speaker'), 'media_player.nest_2': play('media_player.nest_2', 'Living Room speaker'), 'media_player.kitchen': play('media_player.kitchen', 'Kitchen display'), 'media_player.spotify_x': { ...play('media_player.spotify_x', 'Spotify Sam'), attributes: { friendly_name: 'Spotify Sam', media_title: 'Song', source: 'Living Room speaker' } } }
-    const registry = { areas: [], entityArea: {}, skip: [], entityDevice: { 'media_player.nest': 'cast-1', 'media_player.nest_2': 'ma-1', 'media_player.kitchen': 'cast-2' } }
+    const ents = { 'media_player.nest': play('media_player.nest', 'Living Room speaker'), 'media_player.nest_2': play('media_player.nest_2', 'Living Room speaker'), 'media_player.kitchen': play('media_player.kitchen', 'Kitchen display'), 'media_player.spotify_x': { ...play('media_player.spotify_x', 'Spotify Sam'), attributes: { friendly_name: 'Spotify Sam', media_title: 'Song', source: 'Living Room speaker' } }, 'media_player.spotify_y': { ...play('media_player.spotify_y', 'Spotify Alex'), attributes: { friendly_name: 'Spotify Alex', media_title: 'Other', source: 'Phone' } } }
+    const registry = { areas: [], entityArea: {}, skip: [], entityDevice: { 'media_player.nest': 'cast-1', 'media_player.nest_2': 'ma-1', 'media_player.kitchen': 'cast-2' }, serviceEntities: ['media_player.spotify_x', 'media_player.spotify_y'] }
     return buildFeed(ents, registry, null, []).now.filter((n) => n.kind === 'media').map((n) => n.key)
   })
-  ok(twins.length === 2 && twins.includes('media_player.kitchen'), `A speaker added by two integrations (two devices, one name) is one card, Spotify playing on it too; another speaker is its own (${twins})`)
+  ok(twins.length === 2 && twins.includes('media_player.kitchen'), `A speaker added by two integrations (two devices, one name) is one card, Spotify playing on it too; another speaker is its own; a Spotify account playing elsewhere is no card (${twins})`)
   // A vacuum in trouble, a door left open, a low battery
   await set({ entity_id: 'vacuum.wall_check', state: 'error', attributes: { friendly_name: 'Test vacuum', error: 'Wheel blocked', supported_features: 512 } })
   await set({ entity_id: 'binary_sensor.wall_check_door', state: 'on', last_changed: ago(12), attributes: { friendly_name: 'Back door', device_class: 'door' } })

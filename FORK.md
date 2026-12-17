@@ -143,6 +143,9 @@ release as below with the new upstream version in the tag.
   the Dashboard; `CameraRig` holds panel reoffsets while `useView.dashboard` and applies one on close. `#dashboard[data-wall]`
   is opaque (`color-mix` of `--surface-solid` and `--ground`, no backdrop filter, `overscroll-behavior: contain`) with a
   `::-webkit-scrollbar` thumb whose track has a 22 px margin; none on `pointer: coarse`.
+- **custom.28**: `HaRegistry.serviceEntities` (live source: entities of devices with `entry_type: 'service'`);
+  `players.ts > accountPlayers`; `wallFeed > mediaNow` and the Dashboard (Now playing, devices not in the plan) leave
+  them out.
 - **custom.27**: `RailRooms` folds by measured space (ResizeObserver on its box; `TILE_H`, `TILE_GAP`, two per row)
   instead of the `busy` flag; folded order: selected and attention rooms (always shown), lit, the rest. `playerTwins`
   also joins a player whose `source` is another player's name (Spotify Connect).
