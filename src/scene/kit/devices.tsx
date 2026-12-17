@@ -21,6 +21,7 @@ import { Ball, Box, Cyl, mat } from './primitives'
 import { gainOf, monitorOn, type Visual } from './visual'
 import { useFilm } from './film'
 import { useScreen } from './screens'
+import { Static } from './Static'
 
 /*
  * Lights, devices, sensors, doors and windows. All built in code, all showing their state.
@@ -617,7 +618,7 @@ export function Radiator({ v }: P) {
     const L = v.opts.len ?? 1.2
     const n = Math.max(6, Math.round((L - 0.12) / 0.045))
     return (
-      <group>
+      <Static>
         <Box size={[L + 0.04, 0.025, 0.24]} position={[0, 0.86, 0.04]} color={C.white} />
         {[-1, 1].map((s) => (
           <Box key={s} size={[0.04, 0.85, 0.2]} position={[s * (L / 2 - 0.02), 0.425, 0.03]} color={C.white} />
@@ -628,16 +629,19 @@ export function Radiator({ v }: P) {
           <Box key={i} size={[0.018, 0.69, 0.015]} position={[-(L - 0.12) / 2 + ((i + 0.5) * (L - 0.12)) / n, 0.425, 0.12]} material={fins} shadow={false} />
         ))}
         <Box size={[L - 0.1, 0.6, 0.06]} position={[0, 0.42, -0.04]} color="#e8e9ec" />
-      </group>
+      </Static>
     )
   }
   return (
     <group>
-      {Array.from({ length: 8 }, (_, i) => (
-        <Box key={i} size={[0.1, 0.6, 0.08]} position={[-0.42 + i * 0.12, 0.45, 0]} material={fins} radius={0.02} />
-      ))}
-      <Box size={[0.98, 0.04, 0.05]} position={[0, 0.77, 0]} color={C.steel} shadow={false} />
-      <Box size={[0.98, 0.04, 0.05]} position={[0, 0.13, 0]} color={C.steel} shadow={false} />
+      {/* custom (fork): merged, 13 meshes to 2 (kit/Static.tsx) */}
+      <Static>
+        {Array.from({ length: 8 }, (_, i) => (
+          <Box key={i} size={[0.1, 0.6, 0.08]} position={[-0.42 + i * 0.12, 0.45, 0]} material={fins} radius={0.02} />
+        ))}
+        <Box size={[0.98, 0.04, 0.05]} position={[0, 0.77, 0]} color={C.steel} shadow={false} />
+        <Box size={[0.98, 0.04, 0.05]} position={[0, 0.13, 0]} color={C.steel} shadow={false} />
+      </Static>
       {heating && <Glow position={[0, 0.5, 0.25]} color={C.heat} opacity={v.night ? 0.6 : 0.3} size={1.3} />}
     </group>
   )
@@ -1693,41 +1697,47 @@ function HingedDoor({ v }: P) {
   return (
     <group ref={root}>
       <group ref={tall}>
-        <Box size={[0.08, 2.19, 0.24]} position={[-0.5, 1.095, EDGE_Z]} color={C.white} />
-        <Box size={[0.08, 2.19, 0.24]} position={[0.5, 1.095, EDGE_Z]} color={C.white} />
-        <Box size={[1.08, 0.08, 0.24]} position={[0, 2.19, EDGE_Z]} color={C.white} />
+        {/* custom (fork): the frame merged (kit/Static.tsx) */}
+        <Static>
+          <Box size={[0.08, 2.19, 0.24]} position={[-0.5, 1.095, EDGE_Z]} color={C.white} />
+          <Box size={[0.08, 2.19, 0.24]} position={[0.5, 1.095, EDGE_Z]} color={C.white} />
+          <Box size={[1.08, 0.08, 0.24]} position={[0, 2.19, EDGE_Z]} color={C.white} />
+        </Static>
         <Mirror x={v.hingeRight} z={v.swingOut}>
           <group ref={leaf} position={[-0.46, 0, -0.12]}>
-            {v.opts.style === 'glazed' ? (
-              /* custom.5: a glazed door (balcony): a white uPVC frame around one glass pane */
-              <>
-                <Box size={[0.1, 2.12, 0.06]} position={[0.05, 1.06, 0]} color={v.opts.body ?? C.white} />
-                <Box size={[0.1, 2.12, 0.06]} position={[0.87, 1.06, 0]} color={v.opts.body ?? C.white} />
-                <Box size={[0.72, 0.1, 0.06]} position={[0.46, 2.07, 0]} color={v.opts.body ?? C.white} />
-                <Box size={[0.72, 0.14, 0.06]} position={[0.46, 0.07, 0]} color={v.opts.body ?? C.white} />
-                <Box size={[0.72, 1.88, 0.012]} position={[0.46, 1.08, 0]} material={mat('#cfe2ee', { opacity: 0.28, roughness: 0.08 })} shadow={false} />
-                <Box size={[0.02, 0.16, 0.03]} position={[0.84, 1.02, 0.045]} color="#c9ccd2" shadow={false} />
-              </>
-            ) : (
-              <>
-                {/* custom.3: a leaf color from the plan (Item.body, e.g. oak veneer); no card control yet */}
-                <Box size={[0.92, 2.12, 0.045]} position={[0.46, 1.06, 0]} color={v.opts.body ?? C.brand} radius={0.015} />
-                <Box size={[0.66, 0.78, 0.01]} position={[0.46, 1.5, 0.026]} color={v.opts.body ? tone(v.opts.body, -0.06) : C.brandDark} shadow={false} />
-              </>
-            )}
-            {v.opts.style === 'glazed' ? null : !lock && v.opts.body ? (
-              /* custom.5: a steel lever handle on both faces when no lock is bound */
-              <>
-                {[1, -1].map((f) => (
-                  <group key={f} position={[0.82, 1.02, f * 0.04]}>
-                    <Cyl r={0.026} h={0.012} rotation={[Math.PI / 2, 0, 0]} color="#c9ccd2" shadow={false} />
-                    <Box size={[0.13, 0.018, 0.018]} position={[-0.055, 0, f * 0.035]} color="#c9ccd2" radius={0.006} shadow={false} />
-                  </group>
-                ))}
-              </>
-            ) : (
-              <Ball r={0.035} position={[0.82, 1.02, 0.05]} color={lockColor} />
-            )}
+            {/* custom (fork): merged inside the swinging group (kit/Static.tsx) */}
+            <Static>
+              {v.opts.style === 'glazed' ? (
+                /* custom.5: a glazed door (balcony): a white uPVC frame around one glass pane */
+                <>
+                  <Box size={[0.1, 2.12, 0.06]} position={[0.05, 1.06, 0]} color={v.opts.body ?? C.white} />
+                  <Box size={[0.1, 2.12, 0.06]} position={[0.87, 1.06, 0]} color={v.opts.body ?? C.white} />
+                  <Box size={[0.72, 0.1, 0.06]} position={[0.46, 2.07, 0]} color={v.opts.body ?? C.white} />
+                  <Box size={[0.72, 0.14, 0.06]} position={[0.46, 0.07, 0]} color={v.opts.body ?? C.white} />
+                  <Box size={[0.72, 1.88, 0.012]} position={[0.46, 1.08, 0]} material={mat('#cfe2ee', { opacity: 0.28, roughness: 0.08 })} shadow={false} />
+                  <Box size={[0.02, 0.16, 0.03]} position={[0.84, 1.02, 0.045]} color="#c9ccd2" shadow={false} />
+                </>
+              ) : (
+                <>
+                  {/* custom.3: a leaf color from the plan (Item.body, e.g. oak veneer); no card control yet */}
+                  <Box size={[0.92, 2.12, 0.045]} position={[0.46, 1.06, 0]} color={v.opts.body ?? C.brand} radius={0.015} />
+                  <Box size={[0.66, 0.78, 0.01]} position={[0.46, 1.5, 0.026]} color={v.opts.body ? tone(v.opts.body, -0.06) : C.brandDark} shadow={false} />
+                </>
+              )}
+              {v.opts.style === 'glazed' ? null : !lock && v.opts.body ? (
+                /* custom.5: a steel lever handle on both faces when no lock is bound */
+                <>
+                  {[1, -1].map((f) => (
+                    <group key={f} position={[0.82, 1.02, f * 0.04]}>
+                      <Cyl r={0.026} h={0.012} rotation={[Math.PI / 2, 0, 0]} color="#c9ccd2" shadow={false} />
+                      <Box size={[0.13, 0.018, 0.018]} position={[-0.055, 0, f * 0.035]} color="#c9ccd2" radius={0.006} shadow={false} />
+                    </group>
+                  ))}
+                </>
+              ) : (
+                <Ball r={0.035} position={[0.82, 1.02, 0.05]} color={lockColor} />
+              )}
+            </Static>
           </group>
         </Mirror>
       </group>

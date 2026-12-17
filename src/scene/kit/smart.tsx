@@ -11,6 +11,7 @@ import { MushroomLamp } from './custom'
 import { Ball, Box, Cyl, mat, rng } from './primitives'
 import { glowTexture, keyboardTexture } from './textures'
 import type { Visual } from './visual'
+import { Static } from './Static'
 
 /*
  * Smart home items: ceiling and table lights, climate devices, media, security, sensors, network devices, small kitchen
@@ -988,12 +989,15 @@ function CaseFan({ ring, speed }: { ring: THREE.Material; speed: number }) {
     <group>
       <mesh geometry={torus(0.054, 0.006, 32)} material={ring} />
       <Spin speed={speed}>
-        {[0, 1, 2, 3, 4].map((i) => (
-          <group key={i} rotation-z={(i * TAU) / 5}>
-            <Box size={[0.026, 0.04, 0.003]} position={[0, 0.03, 0]} rotation-y={0.4} color="#2a2d38" shadow={false} />
-          </group>
-        ))}
-        <Cyl r={0.016} h={0.014} rotation={[Math.PI / 2, 0, 0]} color="#1b1d23" segments={16} shadow={false} />
+        {/* custom (fork): the rotor merged inside the spinning group (kit/Static.tsx) */}
+        <Static>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <group key={i} rotation-z={(i * TAU) / 5}>
+              <Box size={[0.026, 0.04, 0.003]} position={[0, 0.03, 0]} rotation-y={0.4} color="#2a2d38" shadow={false} />
+            </group>
+          ))}
+          <Cyl r={0.016} h={0.014} rotation={[Math.PI / 2, 0, 0]} color="#1b1d23" segments={16} shadow={false} />
+        </Static>
       </Spin>
     </group>
   )
@@ -1013,25 +1017,28 @@ function Tower({ v, on }: P & { on: boolean }) {
   const speed = on ? 14 : 0
   return (
     <group>
-      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Box key={`${sx}${sz}`} size={[0.03, 0.015, 0.05]} position={[sx * 0.07, 0.0075, sz * 0.17]} color="#111318" shadow={false} />))}
-      {/* case: bottom, top, left side, back, front; right side (+x) glass */}
-      <Box size={[0.2, 0.008, 0.45]} position={[0, 0.019, 0]} material={panel} />
-      <Box size={[0.2, 0.008, 0.45]} position={[0, 0.461, 0]} material={panel} />
-      <Box size={[0.008, 0.45, 0.45]} position={[-0.096, 0.24, 0]} material={panel} />
-      <Box size={[0.2, 0.45, 0.008]} position={[0, 0.24, -0.221]} material={panel} />
-      <Box size={[0.2, 0.45, 0.012]} position={[0, 0.24, 0.219]} material={panel} radius={0.004} />
-      <Box size={[0.006, 0.38, 0.004]} position={[0.07, 0.24, 0.2265]} material={r1} shadow={false} />
-      <Cyl r={0.008} h={0.004} position={[-0.06, 0.43, 0.227]} rotation={[Math.PI / 2, 0, 0]} material={power} segments={14} shadow={false} />
-      <Box size={[0.004, 0.434, 0.434]} position={[0.098, 0.24, 0]} material={clear('#2a3046', 0.25)} shadow={false} />
-      {/* inside: motherboard, cooler (fan faces the glass), graphics card (RGB strip), PSU shroud */}
-      <Box size={[0.004, 0.3, 0.3]} position={[-0.09, 0.29, -0.04]} color="#1c2129" shadow={false} />
-      <Box size={[0.04, 0.11, 0.11]} position={[-0.065, 0.33, -0.06]} color={C.steel} shadow={false} />
+      {/* custom (fork): the case and its insides merged (kit/Static.tsx); the fans stay apart (their rotors spin) */}
+      <Static>
+        {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Box key={`${sx}${sz}`} size={[0.03, 0.015, 0.05]} position={[sx * 0.07, 0.0075, sz * 0.17]} color="#111318" shadow={false} />))}
+        {/* case: bottom, top, left side, back, front; right side (+x) glass */}
+        <Box size={[0.2, 0.008, 0.45]} position={[0, 0.019, 0]} material={panel} />
+        <Box size={[0.2, 0.008, 0.45]} position={[0, 0.461, 0]} material={panel} />
+        <Box size={[0.008, 0.45, 0.45]} position={[-0.096, 0.24, 0]} material={panel} />
+        <Box size={[0.2, 0.45, 0.008]} position={[0, 0.24, -0.221]} material={panel} />
+        <Box size={[0.2, 0.45, 0.012]} position={[0, 0.24, 0.219]} material={panel} radius={0.004} />
+        <Box size={[0.006, 0.38, 0.004]} position={[0.07, 0.24, 0.2265]} material={r1} shadow={false} />
+        <Cyl r={0.008} h={0.004} position={[-0.06, 0.43, 0.227]} rotation={[Math.PI / 2, 0, 0]} material={power} segments={14} shadow={false} />
+        <Box size={[0.004, 0.434, 0.434]} position={[0.098, 0.24, 0]} material={clear('#2a3046', 0.25)} shadow={false} />
+        {/* inside: motherboard, cooler (fan faces the glass), graphics card (RGB strip), PSU shroud */}
+        <Box size={[0.004, 0.3, 0.3]} position={[-0.09, 0.29, -0.04]} color="#1c2129" shadow={false} />
+        <Box size={[0.04, 0.11, 0.11]} position={[-0.065, 0.33, -0.06]} color={C.steel} shadow={false} />
+        <Box size={[0.15, 0.04, 0.26]} position={[-0.01, 0.19, 0]} color="#2b2f38" shadow={false} />
+        <Box size={[0.002, 0.008, 0.2]} position={[0.066, 0.2, 0]} material={r2} shadow={false} />
+        <Box size={[0.19, 0.09, 0.44]} position={[0, 0.068, 0]} material={panel} shadow={false} />
+      </Static>
       <group position={[-0.04, 0.33, -0.06]} rotation-y={Math.PI / 2}>
         <CaseFan ring={r1} speed={speed} />
       </group>
-      <Box size={[0.15, 0.04, 0.26]} position={[-0.01, 0.19, 0]} color="#2b2f38" shadow={false} />
-      <Box size={[0.002, 0.008, 0.2]} position={[0.066, 0.2, 0]} material={r2} shadow={false} />
-      <Box size={[0.19, 0.09, 0.44]} position={[0, 0.068, 0]} material={panel} shadow={false} />
       {/* two fans at the front, one at the back */}
       {[0.19, 0.32].map((y, i) => (
         <group key={y} position={[0.01, y, 0.19]}>

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0-custom.23
+
+- **No more blur when the view moves:** clicking a room or device, gliding to it or turning the home used to drop the
+  picture to a lower resolution for a moment, which showed as a blur. The home now stays sharp the whole time.
+- **Smoother with a live Home Assistant:** each change from Home Assistant no longer redraws every room, wall and
+  person in the home, only what changed, so the short stutters on updates are about half as long.
+- **Lighter people and furniture:** the people at home and in the street are drawn with about a third fewer triangles
+  (they look the same), and doors, radiators, the potted plants and desktop computers are drawn in a few pieces instead
+  of dozens, so there is less to draw every frame.
+
 ## 0.5.0-custom.22
 
 - **Dashboard scrolls smoothly on a tablet:** the 3D home no longer keeps animating (films, mist, people, traffic)

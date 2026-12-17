@@ -75,7 +75,8 @@ const _s = new THREE.Vector3()
 function bake(prims: Prim[]): THREE.BufferGeometry {
   const parts = prims.map(({ g, c, p = [0, 0, 0], r = [0, 0, 0], q, s = [1, 1, 1] }) => {
     // The rounded box is non-indexed and the other primitives are indexed: make all non-indexed so they can merge
-    const geo = g.index ? g.toNonIndexed() : g.clone()
+    const src = sphereFor(g, s)
+    const geo = src.index ? src.toNonIndexed() : src.clone()
     if (geo.attributes.uv) geo.deleteAttribute('uv')
     _m.compose(_p.set(...p), q ?? _q.setFromEuler(_e.set(...r)), _s.set(...s))
     geo.applyMatrix4(_m)
@@ -100,13 +101,36 @@ function bake(prims: Prim[]): THREE.BufferGeometry {
 
 const SPH = new THREE.SphereGeometry(1, 24, 16)
 const SPH_LO = new THREE.SphereGeometry(1, 14, 10)
-const cyl = (rt: number, rb: number, h: number, seg = 20) => new THREE.CylinderGeometry(rt, rb, h, seg)
+/*
+ * Custom (fork): sphere detail by size. Every part used the 24 x 16 sphere (720 triangles), down to the nose, the eye whites
+ * and each hair tuft, so a head was about 19k triangles and the people were two thirds of a live home's triangles. bake()
+ * now picks the sphere by the part's largest radius (never finer than the one asked for): the skull, jaw and torso keep the
+ * full sphere, mid-sized parts (shoulders, knees, tufts) get 18 x 12, small ones 14 x 10, tiny ones (eye glints, buttons)
+ * 10 x 7. The silhouette stays round; the head drops to about 9k triangles.
+ */
+const SPH_MID = new THREE.SphereGeometry(1, 18, 12)
+const SPH_TINY = new THREE.SphereGeometry(1, 10, 7)
+const SPH_RANK = new Map<THREE.BufferGeometry, number>([
+  [SPH_TINY, 0],
+  [SPH_LO, 1],
+  [SPH_MID, 2],
+  [SPH, 3],
+])
+const SPH_BY_RANK = [SPH_TINY, SPH_LO, SPH_MID, SPH]
+function sphereFor(g: THREE.BufferGeometry, s: V3): THREE.BufferGeometry {
+  const asked = SPH_RANK.get(g)
+  if (asked === undefined) return g
+  const r = Math.max(Math.abs(s[0]), Math.abs(s[1]), Math.abs(s[2]))
+  const fits = r >= 0.1 ? 3 : r >= 0.05 ? 2 : r >= 0.025 ? 1 : 0
+  return SPH_BY_RANK[Math.min(asked, fits)]
+}
+const cyl = (rt: number, rb: number, h: number, seg = 16) => new THREE.CylinderGeometry(rt, rb, h, Math.min(seg, 18))
 const cap = (r: number, len: number) => new THREE.CapsuleGeometry(r, len, 4, 14)
-const torus = (r: number, tube: number, arc = Math.PI * 2, seg = 32) => new THREE.TorusGeometry(r, tube, 8, seg, arc)
+const torus = (r: number, tube: number, arc = Math.PI * 2, seg = 24) => new THREE.TorusGeometry(r, tube, 6, Math.min(seg, 28), arc)
 const rbox = (w: number, h: number, d: number, rad: number) => new RoundedBoxGeometry(w, h, d, 2, Math.min(rad, w / 2, h / 2, d / 2))
 const cone = (r: number, h: number, seg = 14) => new THREE.ConeGeometry(r, h, seg)
 /** Hair cap: sphere slice from the top down to thetaLength */
-const HAIR_CAP = new THREE.SphereGeometry(1, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.54)
+const HAIR_CAP = new THREE.SphereGeometry(1, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.54)
 
 const tint = (hex: string, k: number) => new THREE.Color(hex).multiplyScalar(k)
 const mix = (a: string, b: string, t: number) => new THREE.Color(a).lerp(new THREE.Color(b), t)

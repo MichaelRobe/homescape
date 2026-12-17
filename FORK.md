@@ -143,6 +143,14 @@ release as below with the new upstream version in the tag.
   the Dashboard; `CameraRig` holds panel reoffsets while `useView.dashboard` and applies one on close. `#dashboard[data-wall]`
   is opaque (`color-mix` of `--surface-solid` and `--ground`, no backdrop filter, `overscroll-behavior: contain`) with a
   `::-webkit-scrollbar` thumb whose track has a 22 px margin; none on `pointer: coarse`.
+- **custom.23**: `Scene.tsx` has no `AdaptiveDpr`, `regress` or `performance.min`: the resolution stays at its DPR while
+  the camera moves. `RoomMesh` and `Human` are wrapped in `memo` (Scene > Levels re-renders on every HA change; their
+  props are stable). `humanModel.ts > sphereFor` picks the sphere detail by part size in `bake` (24 x 16 from 0.1 m, then
+  18 x 12, 14 x 10, 10 x 7), cylinders at most 18 segments, rings 6 x 28. `kit/Static.tsx > Static` merges its
+  children's meshes into one mesh per material and shadow flags after each render (signature check), takes the
+  originals off every layer (`userData.staticOrig`; `Selection > solidMeshes` skips them) and skips nested `Static`
+  groups and `userData.staticOut`; used by the radiator (both styles), the hinged door's frame and leaf, the bird of
+  paradise and calathea plants, the tower computer's case and each case fan's rotor.
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 

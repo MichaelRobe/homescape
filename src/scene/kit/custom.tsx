@@ -5,6 +5,7 @@ import { useLitMaterial } from './effects'
 import { Ball, Box, Cyl, mat, rng } from './primitives'
 import { blockFace, hip, HostBlock } from './block'
 import type { Visual } from './visual'
+import { Static } from './Static'
 
 /*
  * Custom (fork): furniture ported from the Home 3D model (D:\homelab\home3d), redrawn in Homescape's style: rounded boxes,
@@ -1145,21 +1146,23 @@ function stemSet(seed: number, n: number, len: [number, number], lean: [number, 
 const BIRD_STEMS = stemSet(7, 8, [0.55, 1.12], [0.06, 0.45], [0.4, 0.55], 0.42, 0.18)
 /** Bird of paradise in a white pot (Plant style 'bird', lounge 06, 13): long upright stems with big paddle leaves. Item.body: the pot. */
 export function BirdOfParadise({ pot }: { pot: string }) {
+  // custom (fork): merged, 37 meshes to 4 (kit/Static.tsx)
   return (
-    <group>
+    <Static>
       <Cyl r={0.17} rTop={0.2} h={0.36} position={[0, 0.18, 0]} color={pot} segments={28} />
       {/* soil 4 mm proud of the pot top (level with it, the two faces fought and showed as stripes) */}
       <Cyl r={0.185} h={0.008} position={[0, 0.364, 0]} color="#4a3a2c" segments={28} shadow={false} />
       <Stems y={0.36} stems={BIRD_STEMS} stem="#5d7f4a" leaf={leafMat('#2f6a3e', '#5f9467')} bend={0.14} />
-    </group>
+    </Static>
   )
 }
 
 const CAL_STEMS = stemSet(3, 20, [0.06, 0.22], [0.2, 1.0], [0.3, 0.42], 0.26, 0.35)
 /** Rattlesnake calathea in a pot on a three-legged wooden stand (Plant style 'calathea', lounge 06): long arching leaves with dark blotches. Item.body: the pot. */
 export function CalatheaOnStand({ pot }: { pot: string }) {
+  // custom (fork): merged (kit/Static.tsx)
   return (
-    <group>
+    <Static>
       {[0, 1, 2].map((i) => {
         const a = (i / 3) * Math.PI * 2
         return <Rod key={i} a={[Math.sin(a) * 0.1, 0.42, Math.cos(a) * 0.1]} b={[Math.sin(a) * 0.18, 0, Math.cos(a) * 0.18]} r={0.014} color={OAK} />
@@ -1168,7 +1171,7 @@ export function CalatheaOnStand({ pot }: { pot: string }) {
       <Cyl r={0.12} rTop={0.14} h={0.2} position={[0, 0.54, 0]} color={pot} segments={22} />
       <Cyl r={0.128} h={0.008} position={[0, 0.644, 0]} color="#4a3a2c" segments={22} shadow={false} />
       <Stems y={0.63} stems={CAL_STEMS} stem="#6f8f5c" leaf={leafMat('#5d8a4c', '#2b4a2e', true)} bend={0.22} />
-    </group>
+    </Static>
   )
 }
 

@@ -1,4 +1,4 @@
-import { AdaptiveDpr, CameraControls, CameraControlsImpl } from '@react-three/drei'
+import { CameraControls, CameraControlsImpl } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
@@ -46,8 +46,9 @@ setGridHoles((level) => stairwellsOf(useLayout.getState().layout?.levels ?? [], 
  * Performance:
  * - frameloop="demand": the idle scene is never drawn; it is drawn on camera moves, changes or animations.
  * - The shadow map only when the scene changes (ShadowManager), not while the camera turns.
- * - Resolution at most 1.5x; it drops temporarily while the camera moves (AdaptiveDpr + regress).
- * - Recordings (tools/promo-video.mjs) set `homescape-capture` in local storage: 2x all the time, no drop while moving.
+ * - Resolution at most 1.5x. Custom (fork): it no longer drops while the camera moves (AdaptiveDpr + regress went to 0.6x
+ *   for a moment after every click, glide and drag, which showed as a blur on the wall tablet).
+ * - Recordings (tools/promo-video.mjs) set `homescape-capture` in local storage: 2x all the time.
  * - Ambient animations at 24 fps (AmbientTicker).
  * - Lite mode: no shadows, no ambient animations, 1x resolution.
  * - Lamps are room lights (roomLights.ts), not three.js point lights: cheap in numbers and they do not pass through walls.
@@ -674,7 +675,6 @@ export default function Scene() {
       frameloop="demand"
       shadows={lite ? false : 'percentage'}
       dpr={dpr}
-      performance={{ min: 0.6, debounce: 250 }}
       camera={{ position: [12, 16, 15], fov: FOV, near: 0.3, far: 400 }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NeutralToneMapping
@@ -693,11 +693,9 @@ export default function Scene() {
           polarRotateSpeed={0.6}
           smoothTime={0.45}
           dollyToCursor
-          regress={!CAPTURE}
         />
       )}
       <FpsControls />
-      {!CAPTURE && <AdaptiveDpr />}
       <FrameRegistrar />
       {!lite && <ShadowManager />}
       <AmbientTicker />

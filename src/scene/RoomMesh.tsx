@@ -1,5 +1,5 @@
 import { useFrame, useThree, type ThreeElements, type ThreeEvent } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { memo, useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { HALF_WALL_H, inRoom, isOutdoor, rectBounds, rectsOf, runOpenings, shiftRoom, snap, WALL_CUT_H, WALL_H, WALL_IN, WALL_INNER_H, WALL_T, wallKey, wallRuns, type Opening, type Side, type WallRun } from '@/model/geometry'
@@ -484,7 +484,13 @@ const wallNeighbors = (l: Level, me: Room, layout: Layout | null) =>
  * With level the room is drawn statically (floors below the active floor, Scene > LowerLevels): that floor's walls, no
  * selection and no clicks. drop: how far below its floor it is drawn (a flat's street, Scene > Levels), for the drag plane.
  */
-export function RoomMesh({ room, level: fixed, still: stillProp, drop = 0 }: { room: Room; rooms: Room[]; level?: Level; still?: boolean; drop?: number }) {
+/**
+ * Custom (fork): memo, like ItemNode. Scene > Levels re-renders on every Home Assistant change (items need the entities), and
+ * every room with all its wall pieces re-rendered with it although its props had not changed.
+ */
+export const RoomMesh = memo(RoomMeshImpl)
+
+function RoomMeshImpl({ room, level: fixed, still: stillProp, drop = 0 }: { room: Room; rooms: Room[]; level?: Level; still?: boolean; drop?: number }) {
   // Inactive floor (Scene > Levels): not clickable or selectable; the component stays the same so a floor change does not rebuild it
   const still = stillProp ?? Boolean(fixed)
   const selected = useLayout((s) => !still && ((s.selection?.type === 'room' && s.selection.id === room.id) || Boolean(s.multi?.rooms.includes(room.id))))

@@ -35,7 +35,7 @@ function solidMeshes(root: THREE.Object3D) {
   const out: THREE.Mesh[] = []
   root.traverse((o) => {
     const m = o as THREE.Mesh
-    if (!m.isMesh || !visible(m) || m.userData.selectionAid) return
+    if (!m.isMesh || !visible(m) || m.userData.selectionAid || m.userData.staticOrig) return
     const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.Material
     if (!mat || mat.blending === THREE.AdditiveBlending || (mat.transparent && mat.opacity < 0.3) || mat.type === 'ShaderMaterial') return
     out.push(m)

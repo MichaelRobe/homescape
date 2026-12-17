@@ -1,5 +1,5 @@
 import { Billboard } from '@react-three/drei'
-import { useEffect, useMemo, useRef } from 'react'
+import { memo, useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { mat } from './kit/primitives'
 import type { HumanRefs } from './humanAnim'
@@ -51,7 +51,13 @@ const PROP_AT: Record<PropName, { p: [number, number, number]; r: [number, numbe
   glass: { p: [0.03, -0.055, 0.03], r: [0, 0, 0] },
 }
 
-export function Human({ look, register }: { look: Look; register: (r: HumanRefs | null) => void }) {
+/**
+ * Custom (fork): memo. Look and register are stable, so a character never needs to re-render with People or StreetLife (they
+ * re-render on Home Assistant changes; each character is about 45 meshes, most of them hidden until needed).
+ */
+export const Human = memo(HumanImpl)
+
+function HumanImpl({ look, register }: { look: Look; register: (r: HumanRefs | null) => void }) {
   const g = humanParts(look)
   const props = propParts()
   const b = look.build
