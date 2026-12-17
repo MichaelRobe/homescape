@@ -103,19 +103,41 @@ const readPick = () => {
     return null
   }
 }
+/** Custom (fork): weather drawn in the scene or not (remembered per browser) */
+const OFF_KEY = 'homescape-weather-off'
+const readOff = () => {
+  try {
+    return localStorage.getItem(OFF_KEY) === '1'
+  } catch {
+    return false
+  }
+}
 
 interface WeatherPref {
   /** Preview: this weather instead of Home Assistant's (session only; null: from Home Assistant) */
   preview: Sky | null
   /** Weather entity picked by the user (null: automatic) */
   entity: string | null
+  /** Custom (fork): no weather in the scene (no rain, clouds, fog or their sounds); the UI still shows the weather. A preview still shows. */
+  off: boolean
   setPreview: (s: Sky | null) => void
   setEntity: (id: string | null) => void
+  setOff: (off: boolean) => void
 }
 export const useWeatherPref = create<WeatherPref>((set) => ({
   preview: null,
   entity: readPick(),
+  off: readOff(),
   setPreview: (preview) => set({ preview }),
+  setOff: (off) => {
+    try {
+      if (off) localStorage.setItem(OFF_KEY, '1')
+      else localStorage.removeItem(OFF_KEY)
+    } catch {
+      /* storage unavailable */
+    }
+    set({ off })
+  },
   setEntity: (entity) => {
     try {
       if (entity) localStorage.setItem(ENTITY_KEY, entity)
@@ -171,6 +193,12 @@ export function currentWeather(entities: Entities, pref: Pick<WeatherPref, 'prev
   const precip = base.rain > 0 || base.snow > 0 || base.hail > 0 || base.lightning
   const cloud = cov == null ? base.cloud : precip ? Math.max(base.cloud, Math.min(1, cov / 100)) : Math.min(1, (cov / 100) * 0.85)
   return { entity, state: entity?.state, sky, fx: { ...base, wind, cloud }, preview: false, temperature, unit, windKmh, windBearing }
+}
+
+/** Custom (fork): the weather the scene draws (and SoundScape plays): clear, no effects, while switched off without a preview */
+export function sceneWeather(entities: Entities, pref: Pick<WeatherPref, 'preview' | 'entity' | 'off'> = useWeatherPref.getState()): Weather {
+  const w = currentWeather(entities, pref)
+  return pref.off && !pref.preview ? { ...w, state: undefined, sky: 'clear', fx: FX.clear, windKmh: null } : w
 }
 
 /** For the UI: recomputed when the entity or the preview changes */

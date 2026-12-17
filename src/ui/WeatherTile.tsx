@@ -1,4 +1,4 @@
-import { Check, Cloud, CloudFog, CloudHail, CloudLightning, CloudMoon, CloudRain, CloudRainWind, CloudSnow, CloudSun, type LucideIcon, type LucideProps, Moon, Snowflake, Sun, Wind, Zap } from 'lucide-react'
+import { Check, Cloud, CloudFog, CloudOff, CloudHail, CloudLightning, CloudMoon, CloudRain, CloudRainWind, CloudSnow, CloudSun, type LucideIcon, type LucideProps, Moon, Snowflake, Sun, Wind, Zap } from 'lucide-react'
 import { createElement, useEffect, useRef, useState } from 'react'
 import { useHa } from '@/ha/store'
 import { currentWeather, SKIES, skyLabel, type Sky, useWeather, useWeatherPref, weatherEntities, weatherEntity } from '@/ha/weather'
@@ -33,7 +33,7 @@ export const SkyIcon = ({ sky, night, ...props }: { sky: Sky; night: boolean } &
 /** Entity choice and preview list (the tile's popover, and the menu on narrow screens) */
 export function WeatherPicker({ onPick }: { onPick?: () => void }) {
   const night = useNight()
-  const { preview, entity: pick, setPreview, setEntity } = useWeatherPref()
+  const { preview, entity: pick, off, setPreview, setEntity, setOff } = useWeatherPref()
   const w = useWeather()
   // Home Assistant's own weather (shown on the "Automatic" row while a preview is on)
   const haEntity = useHa((s) => weatherEntity(s.entities, pick))
@@ -77,13 +77,28 @@ export function WeatherPicker({ onPick }: { onPick?: () => void }) {
           data-weather-sky="auto"
           onClick={() => {
             setPreview(null)
+            setOff(false)
             onPick?.()
           }}
-          className={chip(!preview)}
+          className={chip(!preview && !off)}
         >
           <SkyIcon sky={haSky ?? 'clear'} night={night} size={16} className="shrink-0" />
           <span className="flex-1">{t('Automatic (Home Assistant)')}</span>
           <span className="text-[11px] opacity-75">{haSky ? skyLabel(haSky) : t('no entity')}</span>
+        </button>
+        {/* custom (fork): no weather in the scene at all (remembered) */}
+        <button
+          type="button"
+          data-weather-sky="off"
+          onClick={() => {
+            setPreview(null)
+            setOff(true)
+            onPick?.()
+          }}
+          className={chip(!preview && off)}
+        >
+          <CloudOff size={16} className="shrink-0" />
+          <span className="flex-1">{t('No weather in the scene')}</span>
         </button>
         <div className="grid grid-cols-2 gap-1.5">
           {SKIES.map((s) => {

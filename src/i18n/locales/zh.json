@@ -1994,5 +1994,8 @@
  "{count} min": {"other": "{count} 分钟"},
  "{count} devices offline": {"other": "{count} 台设备离线"},
  "{count} lit": {"other": "{count} 间亮着"},
- "{count} more": {"other": "还有 {count} 个"}
+ "{count} more": {"other": "还有 {count} 个"},
+ "Weather: on": "天气：开",
+ "Weather: off": "天气：关",
+ "No weather in the scene": "场景中不显示天气"
 }

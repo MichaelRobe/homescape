@@ -1994,5 +1994,8 @@
  "{count} min": {"other": "{count} 分"},
  "{count} devices offline": {"other": "{count} 台がオフライン"},
  "{count} lit": {"other": "{count} 部屋点灯"},
- "{count} more": {"other": "ほか {count}"}
+ "{count} more": {"other": "ほか {count}"},
+ "Weather: on": "天気: オン",
+ "Weather: off": "天気: オフ",
+ "No weather in the scene": "シーンに天気を表示しない"
 }

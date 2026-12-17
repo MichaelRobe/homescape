@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { deviceClass, domainOf, isActive } from '@/ha/derive'
 import { useHa } from '@/ha/store'
 import type { Entities, HassEntity } from '@/ha/types'
-import { currentWeather } from '@/ha/weather'
+import { sceneWeather } from '@/ha/weather'
 import { bindingsOf } from '@/model/bindings'
 import { bounds, doorSides, isAperture, isOutdoor, rectsOf, roomAt } from '@/model/geometry'
 import { isWallOpening } from '@/model/catalog'
@@ -303,7 +303,7 @@ function ambience(level: Level, ents: Entities, now: number, out: LoopSpec[]) {
   const night = nightNow(ents, now)
   const day = !night
   // Same as the weather in the scene (ha/weather.ts: the chosen weather entity or the preview of the "Weather" tile on top)
-  const sky = currentWeather(ents)
+  const sky = sceneWeather(ents)
   const weather = sky.state
   const rain = isRainy(weather)
   // In windy weather, in storms and when HA reports a high wind speed

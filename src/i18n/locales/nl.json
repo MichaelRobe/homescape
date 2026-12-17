@@ -1994,5 +1994,8 @@
  "{count} min": {"one": "{count} min", "other": "{count} min"},
  "{count} devices offline": {"one": "{count} apparaat offline", "other": "{count} apparaten offline"},
  "{count} lit": {"one": "{count} aan", "other": "{count} aan"},
- "{count} more": {"one": "nog {count}", "other": "nog {count}"}
+ "{count} more": {"one": "nog {count}", "other": "nog {count}"},
+ "Weather: on": "Weer: aan",
+ "Weather: off": "Weer: uit",
+ "No weather in the scene": "Geen weer in de scène"
 }

@@ -5,6 +5,8 @@ import {
   BrickWall,
   ChevronDown,
   CircleHelp,
+  CloudOff,
+  CloudSun,
   DatabaseBackup,
   DoorOpen,
   Droplet,
@@ -50,12 +52,13 @@ import {
   WifiOff,
   type LucideIcon,
 } from 'lucide-react'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useSound } from '@/audio/engine'
 import { mediaPlayPause, mowerCommand, toggle, turnOffAll, vacuumCommand } from '@/ha/actions'
 import { friendlyName, isActive, stateLabel } from '@/ha/derive'
 import { useHa } from '@/ha/store'
-import { skyLabel, useWeather } from '@/ha/weather'
+import { skyLabel, useWeather, useWeatherPref } from '@/ha/weather'
 import { currentLang, t, tn } from '@/i18n'
 import { homeRoom, isApartment } from '@/model/apartment'
 import { activeLevel, type Theme, useLayout } from '@/model/layoutStore'
@@ -69,8 +72,8 @@ import { Help, PeoplePanel } from './MapControls'
 import { SoundIcon } from './SoundMenu'
 import { fmt, type HomeTotals, type RoomStats } from './useHome'
 import { useWheelScrollX } from './useWheelScrollX'
-import { type AlertEntry, type AlertKind, type FeedKind, type NowEntry, useWallFeed } from './wallFeed'
-import { RAIL_W, useWall } from './wallState'
+import { type AlertEntry, type AlertKind, type FeedKind, type NowEntry, deviceRooms, useWallFeed } from './wallFeed'
+import { RAIL_SPACE, RAIL_W, useWall } from './wallState'
 import { SkyIcon, WeatherPicker } from './WeatherTile'
 
 /*
@@ -81,12 +84,14 @@ import { SkyIcon, WeatherPicker } from './WeatherTile'
  */
 
 /** Closes itself when a press lands outside `ref` (the idle wall sends one too) */
-function useOutside(open: boolean, close: () => void) {
+function useOutside(open: boolean, close: () => void, also?: RefObject<HTMLElement | null>) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
     const onDown = (e: Event) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) close()
+      const at = e.target as Node
+      // `also`: a part rendered elsewhere (the menu beside the side panel, in a portal) counts as inside
+      if (ref.current && !ref.current.contains(at) && !also?.current?.contains(at)) close()
     }
     window.addEventListener('pointerdown', onDown, true)
     window.addEventListener('homescape:quiet', close)
@@ -94,7 +99,7 @@ function useOutside(open: boolean, close: () => void) {
       window.removeEventListener('pointerdown', onDown, true)
       window.removeEventListener('homescape:quiet', close)
     }
-  }, [open, close])
+  }, [open, close, also])
   return ref
 }
 
@@ -200,14 +205,23 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** Everything the standard layout's top bar and tool column offer, as one menu */
-function WallMenu({ onConnect, places = false }: { onConnect: () => void; places?: boolean }) {
+/**
+ * Custom (fork): beside the side panel (`side`) the menu opens where the detail card does (same top edge, gap and width),
+ * rendered into the page: inside the panel the glass's backdrop filter would make `fixed` relative to the panel. Opening it
+ * clears the selection, so the card and the menu never stack.
+ */
+const SIDE_POP = { top: 16, right: RAIL_SPACE + 16, width: 'var(--panel-w, 360px)', maxHeight: 'calc(100dvh - 32px)' }
+
+function WallMenu({ onConnect, places = false, side = false }: { onConnect: () => void; places?: boolean; side?: boolean }) {
   const [open, setOpen] = useState(false)
   const [sub, setSub] = useState<null | 'people' | 'help' | 'language'>(null)
   const close = () => {
     setOpen(false)
     setSub(null)
   }
-  const ref = useOutside(open || sub !== null, close)
+  const pop = useRef<HTMLDivElement>(null)
+  const ref = useOutside(open || sub !== null, close, pop)
+  const weatherOff = useWeatherPref((s) => s.off)
   const view = useView()
   const flat = useLayout((s) => isApartment(s.layout))
   const theme = useLayout((s) => s.theme)
@@ -220,27 +234,48 @@ function WallMenu({ onConnect, places = false }: { onConnect: () => void; places
     close()
     fn()
   }
-  const panel = 'absolute right-0 top-[calc(100%+8px)] z-50 max-h-[calc(100dvh-72px)] overflow-y-auto'
+  const panel = side ? 'max-h-[inherit] overflow-y-auto' : 'absolute right-0 top-[calc(100%+8px)] z-50 max-h-[calc(100dvh-72px)] overflow-y-auto'
+  // Beside the side panel: in the page at the card's place; else under the button
+  const place = (node: ReactNode) =>
+    side
+      ? createPortal(
+          <div ref={pop} id="wall-menu-pop" className="pointer-events-auto fixed z-50 flex flex-col" style={SIDE_POP}>
+            {node}
+          </div>,
+          document.body,
+        )
+      : node
   return (
     <div ref={ref} className="relative">
       <button
         type="button"
         id="wall-menu-open"
         aria-expanded={open}
-        onClick={() => (open || sub ? close() : setOpen(true))}
+        onClick={() => {
+          if (open || sub) return close()
+          if (side) useLayout.getState().select(null)
+          setOpen(true)
+        }}
         className={`grid size-9 touch-manipulation place-items-center rounded-full border ${open || sub ? 'border-brand bg-brand text-white' : 'border-line bg-surface text-ink-2'}`}
         title={t('Menu')}
       >
         <Ellipsis size={18} />
       </button>
-      {open && !sub && (
-        <div id="wall-menu" className={`glass grid w-[340px] max-w-[calc(100vw-24px)] gap-3 rounded-2xl p-3 ${panel}`}>
+      {open &&
+        !sub &&
+        place(
+        <div
+          id="wall-menu"
+          className={`glass flex flex-col gap-3 rounded-2xl p-3 ${side ? 'max-h-[inherit] w-full' : 'w-[340px] max-w-[calc(100vw-24px)]'} ${side ? '' : 'absolute right-0 top-[calc(100%+8px)] z-50 max-h-[calc(100dvh-72px)]'}`}
+        >
+          {/* Home and floor stay outside the scrolling part, so their lists are not clipped; the floor list opens to the left */}
           {places && (
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid shrink-0 grid-cols-2 gap-1.5 [&>:last-child_[role=menu]]:left-auto [&>:last-child_[role=menu]]:right-0">
               <HomeSwitcher />
               <FloorSwitcher />
             </div>
           )}
+          <div className="-mx-1 grid min-h-0 gap-3 overflow-y-auto px-1 [scrollbar-width:thin]">
           <Section title={t('Mode')}>
             <Tile icon={Eye} label={t('View')} on={!view.dashboard} onClick={run(() => view.setDashboard(false))} />
             <Tile icon={LayoutDashboard} label={t('Dashboard')} on={view.dashboard} onClick={run(() => view.setDashboard(true))} />
@@ -256,6 +291,7 @@ function WallMenu({ onConnect, places = false }: { onConnect: () => void; places
             )}
             <Tile icon={BrickWall} label={view.innerWalls === 'low' ? t('Inner walls: low') : t('Inner walls: full')} on={view.innerWalls === 'low'} onClick={() => view.setInnerWalls(view.innerWalls === 'full' ? 'low' : 'full')} />
             <Tile icon={Tag} label={t('Room names')} on={view.labels} onClick={() => view.setLabels(!view.labels)} />
+            <Tile id="wall-weather" icon={weatherOff ? CloudOff : CloudSun} label={weatherOff ? t('Weather: off') : t('Weather: on')} on={!weatherOff} onClick={() => useWeatherPref.getState().setOff(!weatherOff)} />
             <Tile icon={Users} label={t('People')} onClick={() => setSub('people')} />
           </Section>
           <Section title={t('This screen')}>
@@ -269,15 +305,17 @@ function WallMenu({ onConnect, places = false }: { onConnect: () => void; places
             <Tile icon={CircleHelp} label={t('Controls')} onClick={() => setSub('help')} />
             <Tile id="wall-off" icon={Monitor} label={t('Standard layout')} onClick={run(() => useWall.getState().setOn(false))} />
           </Section>
-        </div>
-      )}
-      {sub === 'people' && <PeoplePanel onClose={close} className={panel} />}
-      {sub === 'help' && <Help onClose={close} className={panel} />}
-      {sub === 'language' && (
-        <div className={`glass w-[300px] rounded-2xl p-2 ${panel}`}>
-          <LanguageList />
-        </div>
-      )}
+          </div>
+        </div>,
+        )}
+      {sub === 'people' && place(<PeoplePanel onClose={close} className={`${panel} ${side ? 'w-full!' : ''}`} />)}
+      {sub === 'help' && place(<Help onClose={close} className={`${panel} ${side ? 'w-full!' : ''}`} />)}
+      {sub === 'language' &&
+        place(
+          <div className={`glass rounded-2xl p-2 ${side ? 'w-full' : 'w-[300px]'} ${panel}`}>
+            <LanguageList />
+          </div>,
+        )}
     </div>
   )
 }
@@ -472,8 +510,10 @@ function RailRooms({ stats, busy, keep, alarm }: { stats: Record<string, RoomSta
     window.addEventListener('homescape:quiet', fold)
     return () => window.removeEventListener('homescape:quiet', fold)
   }, [])
-  const rooms = (level?.rooms ?? []).filter((r) => homeRoom({ apartment }, r))
   const selected = (id: string) => selection?.type === 'room' && selection.id === id
+  // Custom: rooms without smart devices stay out (ui/wallFeed.ts > deviceRooms), unless selected or named by the feed
+  const equipped = useMemo(() => deviceRooms(level, stats), [level, stats])
+  const rooms = (level?.rooms ?? []).filter((r) => homeRoom({ apartment }, r) && (equipped.has(r.id) || selected(r.id) || keep.has(r.id)))
   const shown = (r: (typeof rooms)[number]) => !busy || more || (stats[r.id]?.lightsOn ?? 0) > 0 || selected(r.id) || keep.has(r.id)
   // Lit rooms first while busy, so what is on stays in view
   const list = busy ? [...rooms].sort((a, b) => Number((stats[b.id]?.lightsOn ?? 0) > 0) - Number((stats[a.id]?.lightsOn ?? 0) > 0)) : rooms
@@ -578,7 +618,7 @@ export function WallRail({ totals, stats, onConnect }: { totals: HomeTotals; sta
             <WeatherLine />
           </div>
         </div>
-        <WallMenu onConnect={onConnect} places />
+        <WallMenu onConnect={onConnect} places side />
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-semibold tabular-nums text-ink-2">
         <span id="wall-lights" className={`flex items-center gap-1 ${totals.lightsOn ? 'text-amber-700 dark:text-amber-300' : ''}`} title={t('Lights on')}>

@@ -1994,5 +1994,8 @@
  "{count} min": {"one": "{count} min", "few": "{count} min", "many": "{count} min", "other": "{count} min"},
  "{count} devices offline": {"one": "{count} urządzenie offline", "few": "{count} urządzenia offline", "many": "{count} urządzeń offline", "other": "{count} urządzenia offline"},
  "{count} lit": {"one": "{count} zapalony", "few": "{count} zapalone", "many": "{count} zapalonych", "other": "{count} zapalone"},
- "{count} more": {"one": "jeszcze {count}", "few": "jeszcze {count}", "many": "jeszcze {count}", "other": "jeszcze {count}"}
+ "{count} more": {"one": "jeszcze {count}", "few": "jeszcze {count}", "many": "jeszcze {count}", "other": "jeszcze {count}"},
+ "Weather: on": "Pogoda: wł.",
+ "Weather: off": "Pogoda: wył.",
+ "No weather in the scene": "Bez pogody w scenie"
 }

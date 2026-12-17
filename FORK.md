@@ -143,6 +143,14 @@ release as below with the new upstream version in the tag.
   the Dashboard; `CameraRig` holds panel reoffsets while `useView.dashboard` and applies one on close. `#dashboard[data-wall]`
   is opaque (`color-mix` of `--surface-solid` and `--ground`, no backdrop filter, `overscroll-behavior: contain`) with a
   `::-webkit-scrollbar` thumb whose track has a 22 px margin; none on `pointer: coarse`.
+- **custom.24**: `WallLayout > WallMenu side`: in the right-hand panel the menu and its sub-panels are portalled to
+  `document.body` at the detail card's place (`SIDE_POP`: top 16, right `RAIL_SPACE + 16`, `--panel-w`); `useOutside`
+  takes the portal as a second inside ref; opening it clears the selection. The home and floor switchers sit outside the
+  menu's scrolling part (the overflow clipped the home list); `HomeMenus` trigger widths key on `#wall-menu`.
+  `ha/weather.ts`: `off` in `useWeatherPref` (`homescape-weather-off`) and `sceneWeather()`, used by `scene/Weather.tsx`
+  and `audio/SoundScape.tsx` (clear while off, a preview still shows); the UI keeps `useWeather`. Menu tile
+  `#wall-weather`, picker row `data-weather-sky="off"`. `wallFeed.ts > deviceRooms`: rooms with a bound item, a light or
+  a temperature or humidity reading; `RailRooms` and `RoomBar wall` show only those (plus the selected room).
 - **custom.23**: `Scene.tsx` has no `AdaptiveDpr`, `regress` or `performance.min`: the resolution stays at its DPR while
   the camera moves. `RoomMesh` and `Human` are wrapped in `memo` (Scene > Levels re-renders on every HA change; their
   props are stable). `humanModel.ts > sphereFor` picks the sphere detail by part size in `bake` (24 x 16 from 0.1 m, then

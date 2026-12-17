@@ -257,3 +257,22 @@ export function useWallFeed() {
   // oxlint-disable-next-line exhaustive-deps -- tick re-reads the clock
   return useMemo(() => buildFeed(entities, registry, level ?? null, items), [entities, registry, level, items, tick])
 }
+
+/**
+ * Custom (fork): rooms worth a tile on the wall layout (side panel and dock): a bound item in them (main or extra entity), a
+ * light, or a temperature or humidity reading. A room with no smart devices (a bathroom with nothing bound) stays out.
+ */
+export function deviceRooms(level: Level | null | undefined, stats: Record<string, { lights: number; temp: number | null; humidity: number | null }>) {
+  const out = new Set<string>()
+  if (!level) return out
+  for (const r of level.rooms) {
+    const s = stats[r.id]
+    if (s && (s.lights > 0 || s.temp != null || s.humidity != null)) out.add(r.id)
+  }
+  for (const it of level.items) {
+    if (!bindingsOf(it).length) continue
+    const room = level.rooms.find((r) => ownsItem(r, it, level.rooms))
+    if (room) out.add(room.id)
+  }
+  return out
+}

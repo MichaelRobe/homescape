@@ -1994,5 +1994,8 @@
  "{count} min": {"one": "{count} dk", "other": "{count} dk"},
  "{count} devices offline": {"one": "{count} cihaz çevrimdışı", "other": "{count} cihaz çevrimdışı"},
  "{count} lit": {"one": "{count} yanıyor", "other": "{count} yanıyor"},
- "{count} more": {"one": "{count} tane daha", "other": "{count} tane daha"}
+ "{count} more": {"one": "{count} tane daha", "other": "{count} tane daha"},
+ "Weather: on": "Hava: açık",
+ "Weather: off": "Hava: kapalı",
+ "No weather in the scene": "Sahnede hava durumu yok"
 }

@@ -111,6 +111,31 @@ await p.waitForTimeout(600)
   const tiles = await p.locator('#wall-menu button').count()
   await p.screenshot({ path: 'shots/wall-menu.png' })
   ok(tiles >= 16, `The menu holds the modes, view options and this screen's settings (${tiles} buttons)`)
+  // custom: beside the panel the menu opens where the detail card does, and the home list inside it is not clipped
+  const place = await p.evaluate(() => {
+    const m = document.getElementById('wall-menu').getBoundingClientRect()
+    const r = document.getElementById('wall-rail').getBoundingClientRect()
+    return { gap: Math.round(r.left - m.right), top: Math.round(m.top), weather: Boolean(document.getElementById('wall-weather')) }
+  })
+  ok(place.gap >= 8 && place.gap <= 24 && place.top <= 24 && place.weather, `The menu opens beside the panel at the top, like the card, with a weather switch (${JSON.stringify(place)})`)
+  await p.click('#wall-menu #home-switcher')
+  await p.waitForTimeout(300)
+  const list = await p.evaluate(() => {
+    const m = document.querySelector('#wall-menu [role="menu"]')
+    if (!m) return null
+    const b = m.getBoundingClientRect()
+    const hit = document.elementFromPoint(b.left + b.width / 2, b.bottom - 6)
+    return { inView: b.bottom <= innerHeight && b.left >= 0, top: Boolean(hit && m.contains(hit)) }
+  })
+  ok(list && list.inView && list.top, `The home list opens in full over the menu (${JSON.stringify(list)})`)
+  await p.click('#wall-menu #home-switcher')
+  await p.click('#wall-weather')
+  await p.waitForTimeout(200)
+  const wOff = await p.evaluate(() => [localStorage.getItem('homescape-weather-off'), document.getElementById('wall-weather').getAttribute('aria-pressed')])
+  await p.click('#wall-weather')
+  await p.waitForTimeout(200)
+  const wOn = await p.evaluate(() => [localStorage.getItem('homescape-weather-off'), document.getElementById('wall-weather').getAttribute('aria-pressed')])
+  ok(wOff[0] === '1' && wOff[1] === 'false' && wOn[0] === null && wOn[1] === 'true', `The weather switch turns the scene's weather off and on, remembered (${wOff} / ${wOn})`)
   await p.click('#wall-edit')
   await p.waitForTimeout(600)
   const edit = (await seen('button[role="tab"][aria-label="Edit"]')) && !(await seen(WALL))
@@ -123,6 +148,24 @@ await p.waitForTimeout(600)
   const search = await seen('input[type="search"], [role="dialog"] input')
   await p.keyboard.press('Escape')
   ok(search, 'Search opens from the menu')
+}
+
+// --- custom: a room without smart devices (no bound item, light or sensor) gets no tile; selected, it shows ---
+{
+  const id = await p.evaluate(() => window.__homescape.getState().layout.addRoom({ name: 'Storeroom', x: 60, z: 60, w: 2, d: 2, floor: 'tile' }))
+  await p.evaluate(() => window.__homescape.select(null))
+  await p.waitForTimeout(400)
+  const more = await p.$('#wall-rooms-more')
+  if (more) await more.click()
+  await p.waitForTimeout(200)
+  const names = () => p.evaluate(() => [...document.querySelectorAll('#wall-rooms [data-room]')].map((n) => n.textContent))
+  const hidden = !(await names()).some((n) => n.includes('Storeroom'))
+  await p.evaluate((rid) => window.__homescape.select({ type: 'room', id: rid }), id)
+  await p.waitForTimeout(300)
+  const shown = (await names()).some((n) => n.includes('Storeroom'))
+  await p.evaluate((rid) => (window.__homescape.select(null), window.__homescape.getState().layout.deleteRoom(rid)), id)
+  await p.waitForTimeout(300)
+  ok(hidden && shown, `A room without smart devices has no tile, and shows while selected (hidden ${hidden}, shown ${shown})`)
 }
 
 // --- The panel's "now" and "attention" sections, from fake devices in the sample home (ui/wallFeed.ts) ---

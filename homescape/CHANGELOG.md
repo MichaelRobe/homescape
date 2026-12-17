@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0-custom.24
+
+- **Menu beside the side panel:** on a landscape tablet the menu (the three dots) now opens next to the panel, where a
+  room or device card opens, instead of on top of the panel. The home and floor lists inside it open in full; the home
+  list used to be cut off.
+- **Weather can be turned off:** a Weather switch in the menu, and "No weather in the scene" in the weather picker, stop
+  rain, snow, clouds, fog and their sounds in the 3D home. The panel still shows the real weather. The choice is
+  remembered on that screen.
+- **Rooms without smart devices are left out:** on the wall layout a room with no device, light or sensor (a bathroom
+  with nothing in it) no longer gets a tile in the panel or the dock. It still shows while it is selected.
+
 ## 0.5.0-custom.23
 
 - **No more blur when the view moves:** clicking a room or device, gliding to it or turning the home used to drop the

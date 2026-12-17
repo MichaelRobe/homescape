@@ -1994,5 +1994,8 @@
  "{count} min": {"one": "{count} मिनट", "other": "{count} मिनट"},
  "{count} devices offline": {"one": "{count} डिवाइस ऑफ़लाइन", "other": "{count} डिवाइस ऑफ़लाइन"},
  "{count} lit": {"one": "{count} रोशन", "other": "{count} रोशन"},
- "{count} more": {"one": "{count} और", "other": "{count} और"}
+ "{count} more": {"one": "{count} और", "other": "{count} और"},
+ "Weather: on": "मौसम: चालू",
+ "Weather: off": "मौसम: बंद",
+ "No weather in the scene": "दृश्य में कोई मौसम नहीं"
 }

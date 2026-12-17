@@ -1994,5 +1994,8 @@
  "{count} min": {"one": "{count} мин", "few": "{count} мин", "many": "{count} мин", "other": "{count} мин"},
  "{count} devices offline": {"one": "{count} устройство не в сети", "few": "{count} устройства не в сети", "many": "{count} устройств не в сети", "other": "{count} устройства не в сети"},
  "{count} lit": {"one": "{count} горит", "few": "{count} горят", "many": "{count} горят", "other": "{count} горят"},
- "{count} more": {"one": "ещё {count}", "few": "ещё {count}", "many": "ещё {count}", "other": "ещё {count}"}
+ "{count} more": {"one": "ещё {count}", "few": "ещё {count}", "many": "ещё {count}", "other": "ещё {count}"},
+ "Weather: on": "Погода: вкл.",
+ "Weather: off": "Погода: выкл.",
+ "No weather in the scene": "Без погоды в сцене"
 }

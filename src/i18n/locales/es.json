@@ -1994,5 +1994,8 @@
  "{count} min": {"one": "{count} min", "other": "{count} min"},
  "{count} devices offline": {"one": "{count} dispositivo sin conexión", "other": "{count} dispositivos sin conexión"},
  "{count} lit": {"one": "{count} encendida", "other": "{count} encendidas"},
- "{count} more": {"one": "{count} más", "other": "{count} más"}
+ "{count} more": {"one": "{count} más", "other": "{count} más"},
+ "Weather: on": "Clima: activado",
+ "Weather: off": "Clima: desactivado",
+ "No weather in the scene": "Sin clima en la escena"
 }

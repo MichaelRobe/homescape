@@ -1,9 +1,11 @@
 import { House } from 'lucide-react'
+import { useMemo } from 'react'
 import { homeRoom } from '@/model/apartment'
 import { activeLevel, useLayout } from '@/model/layoutStore'
 import { useView } from '@/scene/camera'
 import { t } from '@/i18n'
 import { fmt, type RoomStats } from './useHome'
+import { deviceRooms } from './wallFeed'
 import { useWheelScrollX } from './useWheelScrollX'
 
 /**
@@ -17,7 +19,11 @@ export default function RoomBar({ stats, wall = false }: { stats: Record<string,
   const select = useLayout((s) => s.select)
   const request = useView((s) => s.request)
   // Street surfaces (road, sidewalk, crosswalk, parking), and under a flat the whole street, are not rooms of the home: not in the bar
-  const rooms = (level?.rooms ?? []).filter((r) => homeRoom({ apartment }, r))
+  // Custom: on the wall layout rooms without smart devices stay out of the dock (ui/wallFeed.ts > deviceRooms)
+  const equipped = useMemo(() => (wall ? deviceRooms(level, stats) : null), [wall, level, stats])
+  const rooms = (level?.rooms ?? []).filter(
+    (r) => homeRoom({ apartment }, r) && (!equipped || equipped.has(r.id) || (selection?.type === 'room' && selection.id === r.id)),
+  )
   // The room list is a horizontal row: a plain mouse wheel scrolls it sideways (ui/useWheelScrollX.ts)
   const row = useWheelScrollX<HTMLDivElement>()
 

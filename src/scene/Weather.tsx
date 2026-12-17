@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { play } from '@/audio/engine'
-import { currentWeather, useWeatherPref } from '@/ha/weather'
+import { sceneWeather, useWeatherPref } from '@/ha/weather'
 import { bounds, isOutdoor, rectsOf, WALL_H } from '@/model/geometry'
 import { activeHomeId, activeLevel, FLOOR_H, useLayout } from '@/model/layoutStore'
 import { streetFloors } from '@/model/apartment'
@@ -260,7 +260,7 @@ export function Weather() {
   const invalidate = useThree((s) => s.invalidate)
   const pref = useWeatherPref()
   const entities = useSceneEntities()
-  const weather = useMemo(() => currentWeather(entities, pref), [entities, pref])
+  const weather = useMemo(() => sceneWeather(entities, pref), [entities, pref])
   const level = useLayout((s) => activeLevel(s))
   const homeId = useLayout((s) => activeHomeId(s))
   const style = useView((s) => s.roofStyle[homeId] ?? 'tile')
