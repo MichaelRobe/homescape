@@ -193,8 +193,11 @@ await p.waitForTimeout(600)
   const dTarget = Math.hypot(r.cam.target[0] - home.target[0], r.cam.target[2] - home.target[2])
   ok(r.wall.idle && r.sel === null && !r.menu && r.faded === '1', `After ${Math.round((Date.now() - t0) / 1000)} s untouched it is idle: the card and the menu closed, the bars faded`)
   ok(dTarget < 0.3, `The camera glided back to the whole home (target ${dTarget.toFixed(2)} m from the home's center)`)
-  const rest = await p.evaluate(() => ({ card: document.querySelector('#wall-rail[data-rest]')?.getBoundingClientRect().width ?? 0, rail: getComputedStyle(document.documentElement).getPropertyValue('--rail').trim() }))
-  ok(rest.card > 0 && rest.card < 220 && rest.rail === '0px', `Resting, the panel shrinks to a small clock card (${Math.round(rest.card)} px) and the home gets the whole width (${rest.rail})`)
+  const rest = await p.evaluate(() => {
+    const el = document.getElementById('wall-rail')
+    return { w: el?.getBoundingClientRect().width ?? 0, opacity: el ? Number(getComputedStyle(el).opacity) : 0, popup: Boolean(document.getElementById('side-panel')) }
+  })
+  ok(rest.w >= 200 && rest.opacity > 0.95 && !rest.popup, `Resting, the side panel stays open and clear (${Math.round(rest.w)} px, opacity ${rest.opacity}) while the room card is closed`)
   // Once the glide back and the roof settle (a few seconds), nothing draws
   await p.waitForTimeout(4000)
   const still = await frames(3000)
@@ -204,8 +207,7 @@ await p.waitForTimeout(600)
   await p.mouse.move(520, 410)
   await p.waitForTimeout(400)
   const awake = await p.evaluate(() => ({ wall: window.__homescape.wall(), faded: document.body.dataset.wallIdle }))
-  const full = await p.evaluate(() => !document.querySelector('#wall-rail[data-rest]') && Boolean(document.getElementById('wall-rail')))
-  ok(!awake.wall.idle && awake.faded === undefined && full, 'Any touch or move wakes it and the panel opens again')
+  ok(!awake.wall.idle && awake.faded === undefined, 'Any touch or move wakes it')
 }
 
 // --- Idle in plan view stays in plan view; idle ends the Dashboard ---
@@ -215,6 +217,15 @@ await p.waitForTimeout(600)
   await p.click('#wall-dashboard')
   await p.waitForTimeout(600)
   const dash = await p.evaluate(() => document.querySelector('#wall-dashboard')?.getAttribute('aria-pressed'))
+  const look = await p.evaluate(() => {
+    const d = document.getElementById('dashboard')
+    const b = d.getBoundingClientRect()
+    const rail = document.getElementById('wall-rail').getBoundingClientRect()
+    const btn = getComputedStyle(document.getElementById('wall-dashboard')).backgroundColor
+    return { radius: parseFloat(getComputedStyle(d).borderTopLeftRadius), top: b.top, gap: rail.left - b.right, btn }
+  })
+  ok(look.radius >= 16 && look.top >= 8 && look.gap >= 8 && look.gap <= 16 && look.btn !== 'rgba(0, 0, 0, 0)', `Beside the panel the Dashboard floats like it: rounded ${look.radius} px, inset ${Math.round(look.top)} px, ${Math.round(look.gap)} px from the panel; its button shows it is on (${look.btn})`)
+  await p.screenshot({ path: 'shots/wall-dashboard.png' })
   await p.evaluate(() => window.__homescape.wallSleep())
   await p.waitForTimeout(1500)
   const r = await p.evaluate(() => ({ cam: window.__homescape.camera(), dash: document.getElementById('dashboard') ? 'true' : 'false' }))

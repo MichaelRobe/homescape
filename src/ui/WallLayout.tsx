@@ -527,43 +527,6 @@ function RailRooms({ stats, busy, keep, alarm }: { stats: Record<string, RoomSta
   )
 }
 
-/** While the wall rests the panel shrinks to a small card: the time and what is going on */
-function RestCard({ totals, now, alerts }: { totals: HomeTotals; now: NowEntry[]; alerts: AlertEntry[] }) {
-  const loud = alerts.filter((a) => a.tone !== 'quiet')
-  return (
-    <aside id="wall-rail" data-rest="1" className="glass pointer-events-auto absolute right-3 top-3 z-40 grid w-[184px] gap-1.5 rounded-[22px] p-3.5">
-      <Clock className="whitespace-nowrap text-[26px] leading-none text-ink" />
-      <WeatherLine />
-      <div className="mt-1 grid gap-1 text-[12px] text-ink-2">
-        {loud.slice(0, 2).map((a) => {
-          const Icon = ALERT_ICON[a.kind]
-          return (
-            <span key={a.key} className={`flex items-center gap-1.5 truncate font-semibold ${a.tone === 'danger' ? 'text-red-600 dark:text-red-300' : 'text-amber-700 dark:text-amber-300'}`}>
-              <Icon size={14} className="shrink-0" />
-              <span className="truncate">{a.title}</span>
-            </span>
-          )
-        })}
-        {now.slice(0, 3).map((n) => {
-          const Icon = NOW_ICON[n.kind]
-          return (
-            <span key={n.key} className="flex items-center gap-1.5 truncate">
-              <Icon size={14} className="shrink-0 text-ink-3" />
-              <span className="truncate">{n.title}</span>
-            </span>
-          )
-        })}
-        {totals.lightsOn > 0 && (
-          <span className="flex items-center gap-1.5 text-amber-700 dark:text-amber-300">
-            <Lightbulb size={14} />
-            {t('{count} on', { count: totals.lightsOn })}
-          </span>
-        )}
-      </div>
-    </aside>
-  )
-}
-
 /** Weather (opens the weather picker) and the next sunset or sunrise */
 function WeatherLine() {
   const w = useWeather()
@@ -583,12 +546,11 @@ function WeatherLine() {
  * Custom (fork): the wall layout on landscape screens: a floating panel on the right, so the home gets the whole
  * height. From the top: the time and the menu; weather and a line of readings; what needs attention and what is
  * running (ui/wallFeed.ts); scenes while little else is going on, and "All lights off" after dark; the rooms as tiles;
- * plan view, whole home and Dashboard. While the wall rests it shrinks to RestCard and the home takes the whole screen.
+ * plan view, whole home and Dashboard. It stays open while the wall rests (its popups and folded rooms close).
  */
 export function WallRail({ totals, stats, onConnect }: { totals: HomeTotals; stats: Record<string, RoomStats>; onConnect: () => void }) {
   const dashboard = useView((s) => s.dashboard)
   const plan = useView((s) => s.plan)
-  const idle = useWall((s) => s.idle)
   const night = useNight()
   const { alerts, now } = useWallFeed()
   const lights = useMemo(() => Object.values(stats).flatMap((s) => s.lightEntities).filter(isActive), [stats])
@@ -596,18 +558,18 @@ export function WallRail({ totals, stats, onConnect }: { totals: HomeTotals; sta
     const xs = Object.values(stats).map((s) => s.humidity).filter((n): n is number => n != null)
     return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null
   }, [stats])
-  if (idle) return <RestCard totals={totals} now={now} alerts={alerts} />
   const loud = alerts.filter((a) => a.tone !== 'quiet').length
   const busy = now.length + loud >= 2
   // Rooms where something runs or needs help stay in view while busy; a problem outlines its room in red
   const keep = new Set([...alerts, ...now].map((x) => x.roomId).filter((id): id is string => Boolean(id)))
   const alarm = new Set(alerts.filter((a) => a.tone === 'danger').map((a) => a.roomId).filter((id): id is string => Boolean(id)))
-  const square = 'grid h-10 touch-manipulation place-items-center rounded-xl border border-line bg-surface text-ink-2'
+  const square = 'grid h-10 touch-manipulation place-items-center rounded-xl border'
+  const idleBtn = 'border-line bg-surface text-ink-2'
   return (
     <aside
       id="wall-rail"
       style={{ width: RAIL_W }}
-      className="wall-fade glass pointer-events-auto absolute bottom-3 right-3 top-3 z-40 flex flex-col gap-2.5 rounded-[22px] p-3"
+      className="glass pointer-events-auto absolute bottom-3 right-3 top-3 z-40 flex flex-col gap-2.5 rounded-[22px] p-3"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -664,13 +626,13 @@ export function WallRail({ totals, stats, onConnect }: { totals: HomeTotals; sta
       )}
       <RailRooms stats={stats} busy={busy} keep={keep} alarm={alarm} />
       <div className="grid shrink-0 grid-cols-3 gap-1.5">
-        <button type="button" id="wall-plan" aria-pressed={plan} className={`${square} ${plan ? 'text-brand' : ''}`} onClick={() => useView.getState().setPlan(!plan)} title={plan ? t('3D view') : t("Plan view (bird's-eye)")}>
+        <button type="button" id="wall-plan" aria-pressed={plan} className={`${square} border-line bg-surface ${plan ? 'text-brand' : 'text-ink-2'}`} onClick={() => useView.getState().setPlan(!plan)} title={plan ? t('3D view') : t("Plan view (bird's-eye)")}>
           {plan ? <Box size={18} /> : <MapIcon size={18} />}
         </button>
         <button
           type="button"
           id="wall-home"
-          className={square}
+          className={`${square} ${idleBtn}`}
           onClick={() => {
             useLayout.getState().select(null)
             useView.getState().request({ kind: 'house' })
@@ -679,13 +641,13 @@ export function WallRail({ totals, stats, onConnect }: { totals: HomeTotals; sta
         >
           <House size={18} />
         </button>
-        <button type="button" id="wall-dashboard" aria-pressed={dashboard} onClick={() => useView.getState().setDashboard(!dashboard)} className={`${square} ${dashboard ? 'border-brand bg-brand text-white' : ''}`} title={t('Dashboard')}>
+        <button type="button" id="wall-dashboard" aria-pressed={dashboard} onClick={() => useView.getState().setDashboard(!dashboard)} className={`${square} ${dashboard ? 'border-brand bg-brand text-white' : idleBtn}`} title={t('Dashboard')}>
           <LayoutDashboard size={18} />
         </button>
-        <button type="button" className={`${square} hidden pointer-fine:grid`} onClick={cameraApi.zoomIn} title={t('Zoom in (+)')}>
+        <button type="button" className={`${square} ${idleBtn} hidden pointer-fine:grid`} onClick={cameraApi.zoomIn} title={t('Zoom in (+)')}>
           <Plus size={18} />
         </button>
-        <button type="button" className={`${square} hidden pointer-fine:grid`} onClick={cameraApi.zoomOut} title={t('Zoom out (-)')}>
+        <button type="button" className={`${square} ${idleBtn} hidden pointer-fine:grid`} onClick={cameraApi.zoomOut} title={t('Zoom out (-)')}>
           <Minus size={18} />
         </button>
       </div>

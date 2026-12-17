@@ -460,11 +460,9 @@ export default function App() {
   // On landscape screens its controls form one column on the right, so the home gets the whole height
   const railFits = useRailFits()
   const rail = wall && railFits
-  // While the wall rests the panel shrinks to a small card and the home gets the whole width
-  const resting = useWall((s) => s.idle)
   useEffect(() => {
-    usePanel.getState().setRail(rail && !resting ? RAIL_SPACE : 0, rail && resting)
-  }, [rail, resting])
+    usePanel.getState().setRail(rail ? RAIL_SPACE : 0)
+  }, [rail])
   useWallIdle(wallOn && mode === 'view')
   useEffect(() => {
     usePanel.getState().setOverride(wall ? selected && !dashboard : null)

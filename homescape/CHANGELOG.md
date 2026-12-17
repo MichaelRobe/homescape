@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0-custom.21
+
+- **Wall tablet layout, resting:** the side panel now stays open and fully visible while the wall rests, so the time,
+  what needs attention and what is running stay readable from across the room. Pop-ups, the room card and the Dashboard
+  still close after 30 seconds, and the view goes back to the whole home.
+- **Dashboard on the wall layout:** beside the side panel the Dashboard floats the same way, a rounded glass panel with
+  the same margins, its cards flat tiles like the panel's, instead of a full-screen sheet that stopped short of it.
+  The Dashboard button shows when it is open.
+
 ## 0.5.0-custom.20
 
 - **Wall tablet layout:** tapping a room that is already open closes its card and takes the view back to the whole

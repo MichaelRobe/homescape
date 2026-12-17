@@ -149,6 +149,15 @@ body[data-lite='1'] .backdrop-blur {
   background: var(--surface-solid);
 }
 
+/* Custom (fork): the Dashboard beside the wall layout's floating panel is one glass panel; its cards are flat tiles
+   on it, like the panel's own (frosted glass on frosted glass looked muddy) */
+#dashboard[data-wall] .glass {
+  background: var(--surface);
+  backdrop-filter: none;
+  border-color: var(--line);
+  box-shadow: none;
+}
+
 /* Custom (fork): the wall tablet layout's bars fade while it is idle (ui/WallLayout.tsx > useWallIdle) */
 .wall-fade {
   transition: opacity 0.8s ease;

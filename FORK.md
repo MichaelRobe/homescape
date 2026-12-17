@@ -136,6 +136,9 @@ release as below with the new upstream version in the tag.
   `panelState.railRest` with no rail width: `CameraRig` frames the whole width on rest and only reoffsets on waking.
 - **custom.20**: on the wall layout a room tile (`RailRooms`) or dock button (`RoomBar wall`) that is already selected
   clears the selection and requests the whole home (`aria-pressed` on both).
+- **custom.21**: `RestCard` and `panelState.railRest` are gone: the panel keeps its place and stays clear while idle
+  (no `.wall-fade`). With `usePanel.rail` the Dashboard (`#dashboard[data-wall]`) is a `glass` panel `inset-3
+  rounded-[22px]` inside the overlay (which already stops at `RAIL_SPACE`); `index.css` flattens its inner `.glass` cards.
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 

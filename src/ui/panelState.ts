@@ -34,9 +34,7 @@ interface PanelState extends Prefs {
   setOverride: (v: boolean | null) => void
   /** Custom (fork): width of the wall layout's right-hand column on landscape screens (px; 0: none). The scene, the card and the camera framing keep clear of it */
   rail: number
-  /** The wall panel is resting (shrunk to a small card): no width kept for it, but still the wall layout's framing */
-  railRest: boolean
-  setRail: (px: number, rest?: boolean) => void
+  setRail: (px: number) => void
   setOpen: (open: boolean) => void
   toggle: () => void
   setWidth: (w: number) => void
@@ -82,9 +80,8 @@ export const usePanel = create<PanelState>((set, get) => {
       if (get().override !== override) set({ override })
     },
     rail: 0,
-    railRest: false,
-    setRail: (rail, railRest = false) => {
-      if (get().rail !== rail || get().railRest !== railRest) set({ rail, railRest })
+    setRail: (rail) => {
+      if (get().rail !== rail) set({ rail })
     },
     setOpen: (open) => save({ open }),
     toggle: () => save({ open: !get().open }),
@@ -103,7 +100,7 @@ export function panelSpace(vw = window.innerWidth) {
 }
 
 /** Whether the wall layout's right-hand column is showing (ui/WallLayout.tsx > WallRail) */
-export const railShown = () => usePanel.getState().rail > 0 || usePanel.getState().railRest
+export const railShown = () => usePanel.getState().rail > 0
 
 /** Largest height fraction the bottom sheet takes on narrow screens; 0 when closed */
 export function sheetSpace() {

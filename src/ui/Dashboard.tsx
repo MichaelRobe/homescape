@@ -42,6 +42,7 @@ import { inRoom, isOutdoor, isStreetSurface, ownsItem } from '@/model/geometry'
 import { activeHomeId, homesOf, levelName, useLayout } from '@/model/layoutStore'
 import type { DashboardLayout, Item, Level, Room } from '@/model/types'
 import { useView } from '@/scene/camera'
+import { usePanel } from './panelState'
 import { AlarmControl, alarmTone } from './AlarmControl'
 import { itemName } from './Bindings'
 import { CameraSnapshot } from './Controls'
@@ -778,9 +779,18 @@ export default function Dashboard({ leaving = false }: { leaving?: boolean }) {
   const sideKeys = side.map((c) => c.key)
   const sideAt = new Map(side.map((c) => [c.key, c]))
 
+  const wallPanel = usePanel((s) => s.rail > 0)
   return (
     <DashEdit.Provider value={ctx}>
-      <div id="dashboard" data-dash-editing={editing ? '1' : undefined} className={`pointer-events-auto absolute inset-0 z-30 overflow-y-auto bg-ground/80 backdrop-blur-md [scrollbar-gutter:stable] ${leaving ? 'dash-out' : 'dash-in'}`}>
+      <div
+        id="dashboard"
+        data-dash-editing={editing ? '1' : undefined}
+        data-wall={wallPanel ? '1' : undefined}
+        className={`pointer-events-auto absolute z-30 overflow-y-auto [scrollbar-gutter:stable] ${
+          // Custom (fork): beside the wall layout's floating panel the Dashboard floats the same way
+          wallPanel ? 'glass inset-3 rounded-[22px] [scrollbar-width:thin]' : 'inset-0 bg-ground/80 backdrop-blur-md'
+        } ${leaving ? 'dash-out' : 'dash-in'}`}
+      >
         <div className="mx-auto grid max-w-[1500px] grid-cols-1 gap-4 p-4 pb-10 lg:p-6">
           <div className="dash-rise flex flex-wrap items-end gap-3" style={rise(0)}>
             <div className="min-w-0 flex-1">
