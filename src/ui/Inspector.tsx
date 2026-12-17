@@ -2136,6 +2136,8 @@ export default function Inspector({ stats }: { stats: Record<string, RoomStats> 
   // Custom (fork): the wall tablet layout has no overview card (its room dock lists the rooms); the card shows only for
   // a selection, floating over the home
   const wall = usePanel((s) => s.override !== null)
+  // ... and with its right-hand column (landscape) nothing is below the card: it runs down to the bottom edge
+  const rail = usePanel((s) => s.rail > 0)
   const level = useLayout((s) => activeLevel(s))
   const selection = useLayout((s) => s.selection)
   const mode = useLayout((s) => s.mode)
@@ -2166,7 +2168,7 @@ export default function Inspector({ stats }: { stats: Record<string, RoomStats> 
         data-open={open ? '1' : '0'}
         aria-hidden={open ? undefined : true}
         className={`pointer-events-none absolute inset-x-3 z-30 flex max-h-(--sheet) flex-col justify-end transition-[translate,opacity,visibility] duration-200 ease-out lg:inset-x-auto lg:right-4 lg:top-4 lg:max-h-none lg:w-(--panel-w) lg:justify-start ${
-          mode === 'edit' ? 'bottom-[176px] lg:bottom-[184px]' : wall ? 'bottom-[116px] lg:bottom-[120px]' : 'bottom-[76px] lg:bottom-[84px]'
+          mode === 'edit' ? 'bottom-[176px] lg:bottom-[184px]' :  rail ? 'bottom-4' : wall ? 'bottom-[116px] lg:bottom-[120px]' : 'bottom-[76px] lg:bottom-[84px]'
         } ${helpOnly ? 'hidden lg:flex' : ''} ${open ? '' : 'invisible translate-y-[calc(100%+80px)] opacity-0 lg:translate-x-[calc(100%+24px)] lg:translate-y-0'}`}
       >
         <SheetGrip />

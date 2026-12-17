@@ -21,6 +21,7 @@ const ready = async () => {
   await p.waitForSelector('body[data-ready="1"]')
   await p.waitForTimeout(2500)
 }
+const WALL = '#wall-bar, #wall-rail'
 const seen = (sel) => p.isVisible(sel).catch(() => false)
 const frames = async (ms) => {
   const f0 = (await p.evaluate(() => window.__homescape.perf())).frames
@@ -33,7 +34,7 @@ await p.goto(BASE)
 await ready()
 {
   const r = await p.evaluate(() => ({ wall: window.__homescape.wall(), stored: localStorage.getItem('homescape-wall') }))
-  ok(!r.wall.on && !(await seen('#wall-bar')) && (await seen('#kpi-tiles')) && (await seen('#panel-toggle')) && (await seen('#wall-on')), `Off by default: the standard top bar, tiles and tool column, with a button to switch (stored ${r.stored})`)
+  ok(!r.wall.on && !(await seen(WALL)) && (await seen('#kpi-tiles')) && (await seen('#panel-toggle')) && (await seen('#wall-on')), `Off by default: the standard top bar, tiles and tool column, with a button to switch (stored ${r.stored})`)
 }
 
 // --- Switching on from the top bar, remembered ---
@@ -41,17 +42,26 @@ await p.click('#wall-on')
 await p.waitForTimeout(600)
 {
   const r = await p.evaluate(() => ({ stored: localStorage.getItem('homescape-wall'), tiles: Boolean(document.getElementById('kpi-tiles')), tools: Boolean(document.getElementById('panel-toggle')), panel: Boolean(document.getElementById('side-panel')) }))
-  ok((await seen('#wall-bar')) && (await seen('#wall-dock')) && (await seen('#wall-plan')) && !r.tiles && !r.tools && !r.panel && r.stored === '1', `The wall layout replaces the bars: one bar, a room dock, view buttons, no tiles, tool column or overview card (${JSON.stringify(r)})`)
+  ok((await seen('#wall-rail')) && !(await seen('#wall-bar')) && (await seen('#wall-rooms')) && (await seen('#wall-plan')) && !r.tiles && !r.tools && !r.panel && r.stored === '1', `On a landscape tablet the wall layout puts everything in one column on the right: rooms, view buttons; no top bar, tiles, tool column or overview card (${JSON.stringify(r)})`)
+  // The home is framed in the space left of the column, using the whole height
+  const fr = await p.evaluate(() => {
+    const L = window.__homescape.getState().layout.layout
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9
+    for (const r of L.levels[0].rooms) for (const q of [r, ...(r.parts ?? [])]) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x + q.w); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z + q.d) }
+    const c = window.__homescape.project((x0 + x1) / 2, 0, (z0 + z1) / 2)
+    return { cx: c.x, mid: (innerWidth - document.getElementById('wall-rail').getBoundingClientRect().width) / 2 }
+  })
+  ok(Math.abs(fr.cx - fr.mid) < 60, `The home is centred in the space left of the column (${Math.round(fr.cx)} vs ${Math.round(fr.mid)} px)`)
   await p.reload()
   await ready()
-  ok(await seen('#wall-bar'), 'It is remembered after a reload')
+  ok(await seen(WALL), 'It is remembered after a reload')
   await p.screenshot({ path: 'shots/wall-home.png' })
 }
 
 // --- The bar: chips with the home's state, a clock, Dashboard ---
 {
-  const r = await p.evaluate(() => ({ lights: document.getElementById('wall-lights')?.textContent, clock: document.getElementById('wall-clock')?.textContent, w: document.getElementById('wall-bar').scrollWidth, vw: innerWidth }))
-  ok(/\d+\/\d+/.test(r.lights ?? '') && /\d/.test(r.clock ?? '') && r.w <= r.vw, `The bar shows the lights (${r.lights}) and the time (${r.clock}) and fits the screen (${r.w}/${r.vw} px)`)
+  const r = await p.evaluate(() => ({ lights: document.getElementById('wall-lights')?.textContent, clock: document.getElementById('wall-clock')?.textContent, h: document.getElementById('wall-rail').scrollHeight, vh: innerHeight }))
+  ok(/\d+\/\d+/.test(r.lights ?? '') && /\d/.test(r.clock ?? '') && r.h <= r.vh, `The column shows the lights (${r.lights}) and the time (${r.clock}) and fits the screen (${r.h}/${r.vh} px)`)
   await p.click('#wall-security')
   await p.waitForTimeout(300)
   // Seen and not clipped by the chip row: the point at the middle of the card is the card itself
@@ -65,18 +75,22 @@ await p.waitForTimeout(600)
   ok(alarm && !(await seen('[role="dialog"][aria-label="Security"]')), 'The security chip opens the alarm modes; a tap elsewhere closes them')
 }
 
-// --- A room from the dock: the card floats in only for a selection; closing it frees the screen ---
+// --- A room from the column: the card floats in only for a selection; closing it frees the screen ---
 {
   const cam0 = await p.evaluate(() => window.__homescape.camera())
-  await p.locator('#wall-dock button', { hasText: 'Living Room' }).click()
+  await p.locator('#wall-rooms button', { hasText: 'Living Room' }).click()
   await p.waitForTimeout(1500)
   const cam1 = await p.evaluate(() => window.__homescape.camera())
   const card = await p.evaluate(() => {
     const r = document.getElementById('side-panel')?.getBoundingClientRect()
-    const v = document.getElementById('wall-plan')?.getBoundingClientRect()
-    return r && v ? { bottom: r.bottom, buttonsTop: v.top, open: document.getElementById('side-panel').dataset.open } : null
+    const v = document.getElementById('wall-rail')?.getBoundingClientRect()
+    // The room's centre on screen: it lands in the space left of the card
+    const L = window.__homescape.getState().layout.layout
+    const room = L.levels[0].rooms.find((x) => x.name === 'Living Room')
+    const c = window.__homescape.project(room.x + room.w / 2, 0, room.z + room.d / 2)
+    return r && v ? { left: r.left, right: r.right, rail: v.left, cx: c.x, open: document.getElementById('side-panel').dataset.open } : null
   })
-  ok(card?.open === '1' && card.bottom <= card.buttonsTop && cam1.distance < cam0.distance - 2, `A room from the dock opens its card above the view buttons (${card ? Math.round(card.bottom) : '-'} <= ${card ? Math.round(card.buttonsTop) : '-'}) and the camera frames it (${cam0.distance.toFixed(1)} -> ${cam1.distance.toFixed(1)} m)`)
+  ok(card?.open === '1' && card.right <= card.rail && Math.abs(card.cx - card.left / 2) < 60 && Math.abs(cam1.distance - cam0.distance) > 0.5, `A room from the column opens its card beside it (${card ? Math.round(card.right) : '-'} <= ${card ? Math.round(card.rail) : '-'}) and the camera frames the room in the space left of the card (centre ${card ? Math.round(card.cx) : '-'} of ${card ? Math.round(card.left) : '-'} px)`)
   await p.screenshot({ path: 'shots/wall-room.png' })
   await p.click('#side-panel button[title="Close"]').catch(() => p.evaluate(() => window.__homescape.select(null)))
   await p.waitForTimeout(500)
@@ -92,10 +106,10 @@ await p.waitForTimeout(600)
   ok(tiles >= 16, `The menu holds the modes, view options and this screen's settings (${tiles} buttons)`)
   await p.click('#wall-edit')
   await p.waitForTimeout(600)
-  const edit = (await seen('button[role="tab"][aria-label="Edit"]')) && !(await seen('#wall-bar'))
+  const edit = (await seen('button[role="tab"][aria-label="Edit"]')) && !(await seen(WALL))
   await p.click('button[role="tab"][aria-label="View"]')
   await p.waitForTimeout(600)
-  ok(edit && (await seen('#wall-bar')), 'Edit from the menu shows the standard layout with all editing tools; back in View the wall layout returns')
+  ok(edit && (await seen(WALL)), 'Edit from the menu shows the standard layout with all editing tools; back in View the wall layout returns')
   await p.click('#wall-menu-open')
   await p.click('#wall-search')
   await p.waitForTimeout(300)
@@ -107,7 +121,7 @@ await p.waitForTimeout(600)
 // --- Idle after 30 s: everything closes, the camera returns to the whole home, animation pauses, the bars fade ---
 {
   await p.evaluate(() => window.__homescape.focusRoom(window.__homescape.getState().layout.layout.levels[0].rooms[1].id))
-  await p.locator('#wall-dock button', { hasText: 'Kitchen' }).click()
+  await p.locator('#wall-rooms button', { hasText: 'Kitchen' }).click()
   await p.waitForTimeout(1200)
   await p.click('#wall-menu-open')
   await p.waitForTimeout(300)
@@ -156,6 +170,24 @@ await p.waitForTimeout(600)
   await p.waitForTimeout(800)
 }
 
+// --- A portrait tablet keeps the slim bar on top and the room dock ---
+{
+  await p.setViewportSize({ width: 820, height: 1180 })
+  await p.waitForTimeout(1200)
+  const r = await p.evaluate(() => ({ w: document.getElementById('wall-bar')?.scrollWidth, vw: innerWidth, rail: Boolean(document.getElementById('wall-rail')) }))
+  await p.screenshot({ path: 'shots/wall-portrait.png' })
+  ok(r.w <= r.vw && !r.rail && (await seen('#wall-dock')), `On a portrait tablet the bar sits on top (${r.w}/${r.vw} px) with the room dock below, no column`)
+  await p.locator('#wall-dock button', { hasText: 'Living Room' }).click()
+  await p.waitForTimeout(1200)
+  const card = await p.evaluate(() => {
+    const c = document.getElementById('side-panel')?.getBoundingClientRect()
+    const v = document.getElementById('wall-plan')?.getBoundingClientRect()
+    return c && v ? { bottom: c.bottom, top: v.top, right: c.right, left: v.left } : null
+  })
+  ok(card && (card.bottom <= card.top || card.right <= card.left), `There a room's card stays clear of the view buttons (${JSON.stringify(card && Object.fromEntries(Object.entries(card).map(([k, v]) => [k, Math.round(v)])))})`)
+  await p.evaluate(() => window.__homescape.select(null))
+}
+
 // --- A phone with the wall layout still fits ---
 {
   await p.setViewportSize({ width: 390, height: 844 })
@@ -180,13 +212,13 @@ await p.waitForTimeout(600)
   await p.click('#wall-off')
   await p.waitForTimeout(600)
   const r = await p.evaluate(() => localStorage.getItem('homescape-wall'))
-  ok(!(await seen('#wall-bar')) && (await seen('#kpi-tiles')) && r === '0', `"Standard layout" in the menu brings the standard layout back (stored ${r})`)
+  ok(!(await seen(WALL)) && (await seen('#kpi-tiles')) && r === '0', `"Standard layout" in the menu brings the standard layout back (stored ${r})`)
   await p.goto(`${BASE}?wall=1`)
   await ready()
-  const on = await seen('#wall-bar')
+  const on = await seen(WALL)
   await p.goto(`${BASE}?wall=0`)
   await ready()
-  ok(on && !(await seen('#wall-bar')), 'A link with ?wall=1 turns it on, ?wall=0 off')
+  ok(on && !(await seen(WALL)), 'A link with ?wall=1 turns it on, ?wall=0 off')
 }
 
 ok(errors.length === 0, `No page errors${errors.length ? `: ${errors.join(' | ')}` : ''}`)

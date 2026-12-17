@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import { create } from 'zustand'
 
 /*
@@ -14,6 +15,10 @@ import { create } from 'zustand'
 
 const KEY = 'homescape-wall'
 export const IDLE_MS = 30_000
+/** Width of the wall layout's right-hand column on landscape screens (px) */
+export const RAIL_W = 232
+/** Landscape screens wide enough get the right-hand column; others keep the bar on top and the room dock */
+export const RAIL_QUERY = '(min-width: 1024px) and (min-aspect-ratio: 6/5)'
 
 function readOn() {
   try {
@@ -50,3 +55,15 @@ export const useWall = create<WallState>((set) => ({
   },
   setIdle: (idle) => set({ idle }),
 }))
+
+/** Whether this screen gets the right-hand column (RAIL_QUERY), following resizes and rotation */
+export function useRailFits() {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(RAIL_QUERY)
+      m.addEventListener('change', cb)
+      return () => m.removeEventListener('change', cb)
+    },
+    () => window.matchMedia(RAIL_QUERY).matches,
+  )
+}

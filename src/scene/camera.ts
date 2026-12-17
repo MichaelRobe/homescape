@@ -4,7 +4,7 @@ import { create } from 'zustand'
 import { bounds } from '@/model/geometry'
 import { useLayout } from '@/model/layoutStore'
 import type { Room } from '@/model/types'
-import { panelSpace, sheetSpace } from '@/ui/panelState'
+import { panelSpace, railShown, sheetSpace } from '@/ui/panelState'
 
 /*
  * Camera API: access from outside the Canvas (UI buttons, dragging) and framing math.
@@ -281,7 +281,8 @@ function panelOffset(d: number): [number, number, number] {
   // +y moves the scene up. On a wide screen by half the build bar's extra height;
   // on a phone above the bottom card in view mode, between the top bar and the build bar in edit mode.
   // With the right panel (ui/panelState.ts) open the scene moves left by half the panel width; centered when closed
-  if (wide) return [(panelSpace() / 2) * wpp, (-BIAS_PX + used / 2) * wpp, 0]
+  // Custom (fork): with the wall layout's right-hand column there is no bar above or below: no vertical bias
+  if (wide) return [(panelSpace() / 2) * wpp, ((railShown() && !edit ? 0 : -BIAS_PX) + used / 2) * wpp, 0]
   // On a narrow screen the scene moves up while the bottom card is open (proportional to the card height), centered when closed
   return [0, (edit ? NARROW_EDIT_UP_PX : Math.min(0.5, sheetSpace()) * 0.4 * h) * wpp, 0]
 }
@@ -292,15 +293,18 @@ function fit(b: ReturnType<typeof bounds>, plan: boolean) {
   const vfree = (h - used) / h
   const bw = b.maxX - b.minX
   const bd = b.maxZ - b.minZ
+  // Custom (fork): the wall layout's right-hand column leaves the whole height to the home (no tiles on top, no room
+  // bar below), so the margins shrink to a small border
+  const rail = railShown() && !viewport().edit
   if (plan) {
     // KPI cards on top, the room bar at the bottom: a wider vertical margin.
-    const dW = (bw * 1.22) / (2 * tanHalf * (free / h))
-    const dH = (bd * 1.6) / (2 * tanHalf * vfree)
+    const dW = (bw * (rail ? 1.08 : 1.22)) / (2 * tanHalf * (free / h))
+    const dH = (bd * (rail ? 1.1 : 1.6)) / (2 * tanHalf * vfree)
     return Math.max(dW, dH, 6)
   }
   const span = (bw * 0.78 + bd * 0.63) * 1.08
   const vspan = (bw * 0.45 + bd * 0.62) * 0.75 + 2.4
-  return Math.max(span / (2 * tanHalf * (free / h)), (vspan / (2 * tanHalf * vfree)) * 1.25, 7)
+  return Math.max(span / (2 * tanHalf * (free / h)), (vspan / (2 * tanHalf * vfree)) * (rail ? 1.34 : 1.25), 7)
 }
 
 export const cameraApi = {

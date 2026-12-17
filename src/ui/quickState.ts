@@ -242,9 +242,12 @@ export function placePill(box: Rect | null, panel: boolean) {
   const vh = window.innerHeight
   const right = vw - (panel ? panelSpace(vw) : 0) - 8
   // Below the top bar (lower by the status bar height in the home screen app)
-  const minY = (document.querySelector('header')?.getBoundingClientRect().bottom ?? TOP_PX) + 6
+  // (custom: the wall layout's right-hand column has no bar on top or below)
+  const head = document.querySelector('header')
+  const railed = !head && document.getElementById('wall-rail')
+  const minY = (head ? head.getBoundingClientRect().bottom : railed ? 0 : TOP_PX) + 6
   // On narrow screens it does not cover the open bottom sheet (the right panel)
-  let floor = vh - BOTTOM_PX
+  let floor = vh - (railed ? 8 : BOTTOM_PX)
   if (panel && vw < WIDE_PX) {
     const sheet = document.getElementById('side-panel')
     if (sheet?.dataset.open === '1') {

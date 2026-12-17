@@ -119,6 +119,12 @@ release as below with the new upstream version in the tag.
   pill and cabinet doors cleared, Dashboard and walk end, `request({ kind: 'house' })`, `frame.ts > calm` stops the
   AmbientTicker, `body[data-wall-idle]` fades `.wall-fade`. `MapControls` exports `Help` and `PeoplePanel` (className).
   Test hooks `wall(on?)`, `wallSleep()`. Suite `check:wall`.
+- **custom.18**: `WallLayout > WallRail` (`#wall-rail`, `RAIL_W` 232 px, rooms `#wall-rooms`) replaces `WallBar`, the
+  dock and `WallViewButtons` when `wallState > RAIL_QUERY` matches (`useRailFits`: at least 1024 px wide and 6:5).
+  `panelState.rail` (`setRail` from App; `railShown()`) adds the column to `panelSpace` and `--panel`; `camera.ts >
+  fit` uses small margins there (no bars above or below) and `panelOffset` drops the vertical bias; `CameraRig` frames
+  again when the column comes or goes. `quickState > placePill` keeps the pill in the full height with the column.
+  `HomeMenus` menus open to the left inside it; `PopChip` takes a `place`.
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 

@@ -46,7 +46,9 @@ export function CameraRig() {
   useEffect(
     () =>
       usePanel.subscribe((p, q) => {
-        if (p.open !== q.open || p.override !== q.override || p.width !== q.width || p.sheet !== q.sheet) cameraApi.reoffset()
+        // Custom (fork): the wall layout's right-hand column coming or going changes the space itself: frame again
+        if (p.rail !== q.rail) apply()
+        else if (p.open !== q.open || p.override !== q.override || p.width !== q.width || p.sheet !== q.sheet) cameraApi.reoffset()
       }),
     [],
   )

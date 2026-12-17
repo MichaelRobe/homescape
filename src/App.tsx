@@ -25,9 +25,9 @@ import { isAmericanLayout } from '@/demo/american'
 import Dashboard from '@/ui/Dashboard'
 import FpsHud from '@/ui/FpsHud'
 import { applyPanelVars, usePanel } from '@/ui/panelState'
-import { WallBar, WallViewButtons } from '@/ui/WallLayout'
+import { WallBar, WallRail, WallViewButtons } from '@/ui/WallLayout'
 import { useWallIdle, wallSleep } from '@/ui/wallIdle'
-import { useWall } from '@/ui/wallState'
+import { RAIL_W, useRailFits, useWall } from '@/ui/wallState'
 import HomeScreenGuide from '@/ui/HomeScreenGuide'
 import { isStandalone } from '@/ui/fullscreen'
 import QuickPill from '@/ui/QuickPill'
@@ -457,6 +457,12 @@ export default function App() {
   const wallOn = useWall((s) => s.on)
   const wall = wallOn && mode === 'view' && !fps
   const selected = useLayout((s) => s.selection !== null)
+  // On landscape screens its controls form one column on the right, so the home gets the whole height
+  const railFits = useRailFits()
+  const rail = wall && railFits
+  useEffect(() => {
+    usePanel.getState().setRail(rail ? RAIL_W : 0)
+  }, [rail])
   useWallIdle(wallOn && mode === 'view')
   useEffect(() => {
     usePanel.getState().setOverride(wall ? selected && !dashboard : null)
@@ -608,8 +614,8 @@ export default function App() {
         <QuickPill />
       </div>
       {!fps && <PinLayer stats={stats} />}
-      <div className="pointer-events-none absolute inset-0 flex flex-col">
-        {wall ? <WallBar totals={totals} onConnect={() => setConnectOpen(true)} /> : <TopBar onConnect={() => setConnectOpen(true)} />}
+      <div className="pointer-events-none absolute inset-0 flex flex-col" style={rail ? { right: RAIL_W } : undefined}>
+        {wall ? rail ? null : <WallBar totals={totals} onConnect={() => setConnectOpen(true)} /> : <TopBar onConnect={() => setConnectOpen(true)} />}
         <div className="relative flex-1">
           {fps ? (
             <>
@@ -618,7 +624,8 @@ export default function App() {
             </>
           ) : (
             <>
-              {!dashboard && wall && (
+              {!dashboard && wall && rail && <Inspector stats={stats} />}
+              {!dashboard && wall && !rail && (
                 <>
                   <WallViewButtons />
                   <Inspector stats={stats} />
@@ -639,6 +646,7 @@ export default function App() {
           )}
         </div>
       </div>
+      {rail && <WallRail totals={totals} stats={stats} onConnect={() => setConnectOpen(true)} />}
       {mode === 'edit' && <EmptyHint />}
       {mode === 'edit' && <MultiBar />}
       <AlarmBanner />

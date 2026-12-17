@@ -38,8 +38,8 @@ import { stateLabel } from '@/ha/derive'
 import { useHa } from '@/ha/store'
 import { skyLabel, useWeather } from '@/ha/weather'
 import { currentLang, t } from '@/i18n'
-import { isApartment } from '@/model/apartment'
-import { type Theme, useLayout } from '@/model/layoutStore'
+import { homeRoom, isApartment } from '@/model/apartment'
+import { activeLevel, type Theme, useLayout } from '@/model/layoutStore'
 import { cameraApi, toggleRoof, useView } from '@/scene/camera'
 import { useNight } from '@/scene/useNight'
 import { AlarmControl, alarmTone } from './AlarmControl'
@@ -48,9 +48,9 @@ import { FloorSwitcher, HomeSwitcher } from './HomeMenus'
 import { LanguageList } from './LanguageMenu'
 import { Help, PeoplePanel } from './MapControls'
 import { SoundIcon } from './SoundMenu'
-import { fmt, type HomeTotals } from './useHome'
+import { fmt, type HomeTotals, type RoomStats } from './useHome'
 import { useWheelScrollX } from './useWheelScrollX'
-import { useWall } from './wallState'
+import { RAIL_W, useWall } from './wallState'
 import { SkyIcon, WeatherPicker } from './WeatherTile'
 
 /*
@@ -93,7 +93,7 @@ function Chip({ icon: Icon, value, hot, title, id, className = '' }: { icon: Luc
  * A chip that opens a card below the bar (weather, security). The card is placed against the bar (the header), not the
  * chip: the chip row scrolls on narrow screens and would clip it.
  */
-function PopChip({ id, label, title, children, icon }: { id: string; label: string; title: string; children: ReactNode; icon: ReactNode }) {
+function PopChip({ id, label, title, children, icon, place = 'left-1/2 -translate-x-1/2' }: { id: string; label: string; title: string; children: ReactNode; icon: ReactNode; place?: string }) {
   const [open, setOpen] = useState(false)
   const ref = useOutside(open, () => setOpen(false))
   return (
@@ -103,7 +103,7 @@ function PopChip({ id, label, title, children, icon }: { id: string; label: stri
         {label}
       </button>
       {open && (
-        <div className="glass absolute left-1/2 top-[calc(100%+8px)] z-50 w-[320px] max-w-[calc(100vw-24px)] -translate-x-1/2 rounded-2xl p-3" role="dialog" aria-label={title}>
+        <div className={`glass absolute top-[calc(100%+8px)] z-50 w-[320px] max-w-[calc(100vw-24px)] rounded-2xl p-3 ${place}`} role="dialog" aria-label={title}>
           {children}
         </div>
       )}
@@ -111,37 +111,37 @@ function PopChip({ id, label, title, children, icon }: { id: string; label: stri
   )
 }
 
-function WeatherChip() {
+function WeatherChip({ place }: { place?: string }) {
   const w = useWeather()
   const night = useNight()
   const label = w.temperature != null && !w.preview ? `${Math.round(w.temperature)}${w.unit}` : skyLabel(w.sky)
   return (
-    <PopChip id="wall-weather" label={label} title={t('Weather')} icon={<SkyIcon sky={w.sky} night={night} size={15} className={w.preview ? 'text-brand' : 'text-ink-3'} />}>
+    <PopChip id="wall-weather" place={place} label={label} title={t('Weather')} icon={<SkyIcon sky={w.sky} night={night} size={15} className={w.preview ? 'text-brand' : 'text-ink-3'} />}>
       <WeatherPicker />
     </PopChip>
   )
 }
 
-function SecurityChip() {
+function SecurityChip({ place }: { place?: string }) {
   const alarm = useHa((s) => Object.values(s.entities).find((e) => e.entity_id.startsWith('alarm_control_panel.')))
   if (!alarm) return null
   const tone = alarm.state === 'disarmed' ? 'text-ink-3' : alarmTone(alarm.state)
   return (
-    <PopChip id="wall-security" label={stateLabel(alarm)} title={t('Security')} icon={<ShieldHalf size={15} className={`rounded ${tone}`} />}>
+    <PopChip id="wall-security" place={place} label={stateLabel(alarm)} title={t('Security')} icon={<ShieldHalf size={15} className={`rounded ${tone}`} />}>
       <AlarmControl e={alarm} />
     </PopChip>
   )
 }
 
 /** Time of day for the wall (minutes) */
-function Clock() {
+function Clock({ className = 'hidden text-[14px] md:inline' }: { className?: string }) {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 10_000)
     return () => window.clearInterval(timer)
   }, [])
   return (
-    <span id="wall-clock" className="hidden shrink-0 font-mono text-[14px] font-semibold tabular-nums text-ink-2 md:inline">
+    <span id="wall-clock" className={`shrink-0 font-mono font-semibold tabular-nums text-ink-2 ${className}`}>
       {new Intl.DateTimeFormat(currentLang(), { hour: '2-digit', minute: '2-digit' }).format(now)}
     </span>
   )
@@ -317,5 +317,118 @@ export function WallViewButtons() {
         <House size={18} />
       </button>
     </div>
+  )
+}
+
+/** The rooms as a column (the right-hand column of the wall layout); a tap frames the room and opens its card */
+function RailRooms({ stats }: { stats: Record<string, RoomStats> }) {
+  const level = useLayout((s) => activeLevel(s))
+  const apartment = useLayout((s) => s.layout?.apartment)
+  const selection = useLayout((s) => s.selection)
+  const rooms = (level?.rooms ?? []).filter((r) => homeRoom({ apartment }, r))
+  const row = 'flex min-h-10 w-full shrink-0 touch-manipulation items-center gap-2 rounded-xl border px-3 text-left text-[13px]'
+  return (
+    <nav id="wall-rooms" className="-mx-1 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-1 [scrollbar-width:none]">
+      <button
+        type="button"
+        onClick={() => {
+          useLayout.getState().select(null)
+          useView.getState().request({ kind: 'house' })
+        }}
+        className={`${row} border-brand bg-brand font-semibold text-white`}
+      >
+        <House size={16} />
+        {t('Whole home')}
+      </button>
+      {rooms.map((r) => {
+        const s = stats[r.id]
+        const active = selection?.type === 'room' && selection.id === r.id
+        return (
+          <button
+            key={r.id}
+            type="button"
+            data-room={r.id}
+            onClick={() => {
+              useLayout.getState().select({ type: 'room', id: r.id })
+              useView.getState().request({ kind: 'room', id: r.id })
+            }}
+            className={`${row} ${active ? 'border-brand bg-brand-50 text-brand' : 'border-line bg-surface text-ink-2'}`}
+          >
+            <span className={`size-2 shrink-0 rounded-full ${s?.lightsOn ? 'bg-sun shadow-[0_0_8px] shadow-sun' : 'bg-line'}`} />
+            <span className="min-w-0 flex-1 truncate font-semibold">{r.name}</span>
+            {s?.temp != null && <span className="font-mono text-[12px] tabular-nums text-ink-3">{fmt(s.temp)}°</span>}
+          </button>
+        )
+      })}
+    </nav>
+  )
+}
+
+/**
+ * Custom (fork): the wall layout on landscape screens. Everything sits in one column on the right, so the home gets the
+ * whole height (a tall plan was limited by the bars above and below): the clock and the menu, home and floor, the chips,
+ * the rooms, then Dashboard, plan view, whole home (and zoom for a mouse). The scene, the card and the framing keep clear
+ * of it (panelState rail).
+ */
+export function WallRail({ totals, stats, onConnect }: { totals: HomeTotals; stats: Record<string, RoomStats>; onConnect: () => void }) {
+  const dashboard = useView((s) => s.dashboard)
+  const plan = useView((s) => s.plan)
+  const square = 'grid h-10 touch-manipulation place-items-center rounded-xl border border-line bg-surface text-ink-2'
+  return (
+    <aside
+      id="wall-rail"
+      style={{ width: RAIL_W }}
+      className="wall-fade glass pointer-events-auto absolute inset-y-0 right-0 z-40 flex flex-col gap-3 rounded-none border-y-0 border-r-0 p-3"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <Clock className="text-[22px] leading-none" />
+        <WallMenu onConnect={onConnect} />
+      </div>
+      <div className="grid gap-1.5">
+        <HomeSwitcher />
+        <FloorSwitcher />
+      </div>
+      <div className="relative flex flex-wrap gap-1.5">
+        <Chip id="wall-lights" icon={Lightbulb} value={`${totals.lightsOn}/${totals.lights}`} hot={totals.lightsOn > 0} title={t('Lights on')} />
+        <Chip icon={Thermometer} value={`${fmt(totals.avgTemp)}°`} title={t('Average temperature')} />
+        <WeatherChip place="right-0" />
+        <Chip icon={DoorOpen} value={totals.openings ? t('{count} open', { count: totals.openings }) : t('Closed')} hot={totals.openings > 0} title={t('Doors / windows')} />
+        <SecurityChip place="right-0" />
+      </div>
+      <RailRooms stats={stats} />
+      <div className="grid grid-cols-2 gap-1.5">
+        <button
+          type="button"
+          id="wall-dashboard"
+          aria-pressed={dashboard}
+          onClick={() => useView.getState().setDashboard(!dashboard)}
+          className={`col-span-2 flex h-10 touch-manipulation items-center justify-center gap-1.5 rounded-xl border text-[13px] font-semibold ${dashboard ? 'border-brand bg-brand text-white' : 'border-line bg-surface text-ink-2'}`}
+        >
+          <LayoutDashboard size={16} />
+          {t('Dashboard')}
+        </button>
+        <button type="button" className={`${square} hidden pointer-fine:grid`} onClick={cameraApi.zoomIn} title={t('Zoom in (+)')}>
+          <Plus size={18} />
+        </button>
+        <button type="button" className={`${square} hidden pointer-fine:grid`} onClick={cameraApi.zoomOut} title={t('Zoom out (-)')}>
+          <Minus size={18} />
+        </button>
+        <button type="button" id="wall-plan" aria-pressed={plan} className={`${square} ${plan ? 'text-brand' : ''}`} onClick={() => useView.getState().setPlan(!plan)} title={plan ? t('3D view') : t("Plan view (bird's-eye)")}>
+          {plan ? <Box size={18} /> : <MapIcon size={18} />}
+        </button>
+        <button
+          type="button"
+          id="wall-home"
+          className={square}
+          onClick={() => {
+            useLayout.getState().select(null)
+            useView.getState().request({ kind: 'house' })
+          }}
+          title={t('Whole home (F)')}
+        >
+          <House size={18} />
+        </button>
+      </div>
+    </aside>
   )
 }

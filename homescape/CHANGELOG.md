@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0-custom.18
+
+- **Wall tablet layout, landscape:** on a landscape screen (1024 px wide or more) every control moves into one column on
+  the right: the clock and the menu, home and floor, the state chips, the rooms as a list, then Dashboard, plan view and
+  whole home. Nothing sits above or below the home any more, so it gets the full height of the screen: a long, narrow
+  plan in plan view is much larger. The home is framed in the space beside the column, and a room's card opens beside
+  it. Portrait tablets and phones keep the slim bar on top and the room dock.
+
 ## 0.5.0-custom.17
 
 - **Wall tablet layout (optional):** a layout for a tablet on the wall, turned on with the tablet button in the top bar

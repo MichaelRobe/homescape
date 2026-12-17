@@ -32,6 +32,9 @@ interface PanelState extends Prefs {
    */
   override: boolean | null
   setOverride: (v: boolean | null) => void
+  /** Custom (fork): width of the wall layout's right-hand column on landscape screens (px; 0: none). The scene, the card and the camera framing keep clear of it */
+  rail: number
+  setRail: (px: number) => void
   setOpen: (open: boolean) => void
   toggle: () => void
   setWidth: (w: number) => void
@@ -76,6 +79,10 @@ export const usePanel = create<PanelState>((set, get) => {
     setOverride: (override) => {
       if (get().override !== override) set({ override })
     },
+    rail: 0,
+    setRail: (rail) => {
+      if (get().rail !== rail) set({ rail })
+    },
     setOpen: (open) => save({ open }),
     toggle: () => save({ open: !get().open }),
     setWidth: (w) => save({ width: clamp(Math.round(w), PANEL_MIN, PANEL_MAX) }),
@@ -89,8 +96,11 @@ export const panelOpen = (p: Pick<PanelState, 'open' | 'override'> = usePanel.ge
 /** Space the panel takes on the right on wide screens (px, margins included); 0 when closed or on narrow screens */
 export function panelSpace(vw = window.innerWidth) {
   const p = usePanel.getState()
-  return vw >= WIDE_PX && panelOpen(p) ? Math.min(p.width, maxWidth(vw)) + GAP : 0
+  return p.rail + (vw >= WIDE_PX && panelOpen(p) ? Math.min(p.width, maxWidth(vw - p.rail)) + GAP : 0)
 }
+
+/** Whether the wall layout's right-hand column is showing (ui/WallLayout.tsx > WallRail) */
+export const railShown = () => usePanel.getState().rail > 0
 
 /** Largest height fraction the bottom sheet takes on narrow screens; 0 when closed */
 export function sheetSpace() {
@@ -103,8 +113,9 @@ export function applyPanelVars() {
   const vw = window.innerWidth
   const p = usePanel.getState()
   const root = document.documentElement.style
-  const w = Math.min(p.width, maxWidth(vw))
-  root.setProperty('--panel', `${panelOpen(p) ? w + GAP : 16}px`)
+  const w = Math.min(p.width, maxWidth(vw - p.rail))
+  root.setProperty('--rail', `${p.rail}px`)
+  root.setProperty('--panel', `${p.rail + (panelOpen(p) ? w + GAP : 16)}px`)
   root.setProperty('--panel-w', `${w}px`)
   root.setProperty('--sheet', `${Math.round(p.sheet * 100)}%`)
 }
