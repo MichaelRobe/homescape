@@ -497,9 +497,12 @@ function RailRooms({ stats, busy, keep, alarm }: { stats: Record<string, RoomSta
               key={r.id}
               type="button"
               data-room={r.id}
+              aria-pressed={active}
               onClick={() => {
-                useLayout.getState().select({ type: 'room', id: r.id })
-                useView.getState().request({ kind: 'room', id: r.id })
+                // A second tap closes the room's card and goes back to the whole home
+                const open = !active
+                useLayout.getState().select(open ? { type: 'room', id: r.id } : null)
+                useView.getState().request(open ? { kind: 'room', id: r.id } : { kind: 'house' })
               }}
               className={`flex h-12 min-w-0 touch-manipulation flex-col justify-center rounded-xl border px-2.5 text-left ${
                 active ? 'border-brand bg-brand-50 text-brand' : alarm.has(r.id) ? 'border-red-400 bg-surface text-ink' : 'border-line bg-surface text-ink'

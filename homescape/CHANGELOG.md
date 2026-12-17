@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0-custom.20
+
+- **Wall tablet layout:** tapping a room that is already open closes its card and takes the view back to the whole
+  home, in the side panel and in the room dock on portrait tablets.
+
 ## 0.5.0-custom.19
 
 - **Wall tablet layout, a floating panel that shows what is happening:** on a landscape screen the right-hand column is

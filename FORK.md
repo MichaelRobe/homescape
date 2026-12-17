@@ -134,6 +134,8 @@ release as below with the new upstream version in the tag.
   `rooms` or `current_room`, matched to a plan room by name, HA area or containment; media de-duplicated per device
   through the new optional `HaRegistry.entityDevice`). Resting shows `RestCard` (`#wall-rail[data-rest]`) and sets
   `panelState.railRest` with no rail width: `CameraRig` frames the whole width on rest and only reoffsets on waking.
+- **custom.20**: on the wall layout a room tile (`RailRooms`) or dock button (`RoomBar wall`) that is already selected
+  clears the selection and requests the whole home (`aria-pressed` on both).
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 

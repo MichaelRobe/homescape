@@ -92,6 +92,13 @@ await p.waitForTimeout(600)
   })
   ok(card?.open === '1' && card.right <= card.rail && Math.abs(card.cx - card.left / 2) < 60 && Math.abs(cam1.distance - cam0.distance) > 0.5, `A room from the column opens its card beside it (${card ? Math.round(card.right) : '-'} <= ${card ? Math.round(card.rail) : '-'}) and the camera frames the room in the space left of the card (centre ${card ? Math.round(card.cx) : '-'} of ${card ? Math.round(card.left) : '-'} px)`)
   await p.screenshot({ path: 'shots/wall-room.png' })
+  // The same tile again: the card closes and the camera goes back to the whole home
+  await p.locator('#wall-rooms button', { hasText: 'Living Room' }).click()
+  await p.waitForTimeout(1500)
+  const back = await p.evaluate(() => ({ panel: Boolean(document.getElementById('side-panel')), sel: window.__homescape.getState().layout.selection, cam: window.__homescape.camera() }))
+  ok(!back.panel && back.sel === null && Math.abs(back.cam.distance - cam0.distance) < 0.5, `Tapping the room again closes its card and returns to the whole home (${back.cam.distance.toFixed(1)} vs ${cam0.distance.toFixed(1)} m)`)
+  await p.locator('#wall-rooms button', { hasText: 'Living Room' }).click()
+  await p.waitForTimeout(800)
   await p.click('#side-panel button[title="Close"]').catch(() => p.evaluate(() => window.__homescape.select(null)))
   await p.waitForTimeout(500)
   ok(!(await p.evaluate(() => Boolean(document.getElementById('side-panel')))), 'Closing the card leaves no panel')
@@ -232,6 +239,9 @@ await p.waitForTimeout(600)
     return c && v ? { bottom: c.bottom, top: v.top, right: c.right, left: v.left } : null
   })
   ok(card && (card.bottom <= card.top || card.right <= card.left), `There a room's card stays clear of the view buttons (${JSON.stringify(card && Object.fromEntries(Object.entries(card).map(([k, v]) => [k, Math.round(v)])))})`)
+  await p.locator('#wall-dock button', { hasText: 'Living Room' }).click()
+  await p.waitForTimeout(600)
+  ok(!(await p.evaluate(() => Boolean(document.getElementById('side-panel')) || window.__homescape.getState().layout.selection)), 'There too a second tap on the room closes it')
   await p.evaluate(() => window.__homescape.select(null))
 }
 

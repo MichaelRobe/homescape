@@ -50,7 +50,14 @@ export default function RoomBar({ stats, wall = false }: { stats: Record<string,
             <button
               key={r.id}
               type="button"
+              aria-pressed={wall ? active : undefined}
               onClick={() => {
+                // Custom (fork): on the wall layout a second tap closes the room and goes back to the whole home
+                if (wall && active) {
+                  select(null)
+                  request({ kind: 'house' })
+                  return
+                }
                 select({ type: 'room', id: r.id })
                 request({ kind: 'room', id: r.id })
               }}
