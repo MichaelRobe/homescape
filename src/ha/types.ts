@@ -21,6 +21,8 @@ export interface HaRegistry {
   skip: string[]
   /** Manufacturer and model of the entity's device ("Apple HomePod Mini"): tells the device type when the name does not */
   entityModel?: Record<string, string>
+  /** Custom (fork): the entity's device id; one device can show up as several entities (a TV through two integrations) */
+  entityDevice?: Record<string, string>
 }
 
 /** Home Assistant snapshot for the demo source and tests. Same shape as the live source provides. */

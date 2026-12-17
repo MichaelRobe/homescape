@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5.0-custom.19
+
+- **Wall tablet layout, a floating panel that shows what is happening:** on a landscape screen the right-hand column is
+  now a rounded panel floating over the home. From the top: a large clock with the weather and the next sunset or
+  sunrise; lights on, average temperature, humidity and who is home; then what needs attention and what is running now.
+- **Attention:** a robot vacuum that is stuck (with a Locate button so it beeps), a leak, smoke, gas or CO sensor, a
+  triggered alarm, a door or window left open for more than 5 minutes, batteries below 20% (not phones or robots, which
+  charge themselves) and plan devices that dropped off the network, red, amber or grey by how urgent they are.
+- **Now:** up to four things running for a while that you may want to stop, each with one button: media playing (one
+  card per device, even when the same TV shows up through several integrations; paused stays for 10 minutes), the
+  robot vacuum cleaning (the room it is in, minutes, battery), a mower, heating or cooling, a timer, a Home Assistant
+  backup. Lights, plugs and fans are not listed: the rooms show them.
+- **Rooms as tiles:** two columns of equal tiles with a dot when lit and "N on", the temperature or Off. While a lot is
+  going on, dark rooms fold into "N more". Scenes show as buttons while little is going on, and after sunset "All
+  lights off" appears while any light is on. Home and floor moved into the menu.
+- **Resting:** after 30 seconds untouched the panel shrinks to a small card with the time, the weather and what is on,
+  and the home takes the whole screen; a touch brings the panel back.
+
 ## 0.5.0-custom.18
 
 - **Wall tablet layout, landscape:** on a landscape screen (1024 px wide or more) every control moves into one column on

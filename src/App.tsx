@@ -27,7 +27,7 @@ import FpsHud from '@/ui/FpsHud'
 import { applyPanelVars, usePanel } from '@/ui/panelState'
 import { WallBar, WallRail, WallViewButtons } from '@/ui/WallLayout'
 import { useWallIdle, wallSleep } from '@/ui/wallIdle'
-import { RAIL_W, useRailFits, useWall } from '@/ui/wallState'
+import { RAIL_SPACE, useRailFits, useWall } from '@/ui/wallState'
 import HomeScreenGuide from '@/ui/HomeScreenGuide'
 import { isStandalone } from '@/ui/fullscreen'
 import QuickPill from '@/ui/QuickPill'
@@ -460,9 +460,11 @@ export default function App() {
   // On landscape screens its controls form one column on the right, so the home gets the whole height
   const railFits = useRailFits()
   const rail = wall && railFits
+  // While the wall rests the panel shrinks to a small card and the home gets the whole width
+  const resting = useWall((s) => s.idle)
   useEffect(() => {
-    usePanel.getState().setRail(rail ? RAIL_W : 0)
-  }, [rail])
+    usePanel.getState().setRail(rail && !resting ? RAIL_SPACE : 0, rail && resting)
+  }, [rail, resting])
   useWallIdle(wallOn && mode === 'view')
   useEffect(() => {
     usePanel.getState().setOverride(wall ? selected && !dashboard : null)
@@ -614,7 +616,7 @@ export default function App() {
         <QuickPill />
       </div>
       {!fps && <PinLayer stats={stats} />}
-      <div className="pointer-events-none absolute inset-0 flex flex-col" style={rail ? { right: RAIL_W } : undefined}>
+      <div className="pointer-events-none absolute inset-0 flex flex-col" style={rail ? { right: RAIL_SPACE } : undefined}>
         {wall ? rail ? null : <WallBar totals={totals} onConnect={() => setConnectOpen(true)} /> : <TopBar onConnect={() => setConnectOpen(true)} />}
         <div className="relative flex-1">
           {fps ? (

@@ -46,9 +46,12 @@ export function CameraRig() {
   useEffect(
     () =>
       usePanel.subscribe((p, q) => {
-        // Custom (fork): the wall layout's right-hand column coming or going changes the space itself: frame again
-        if (p.rail !== q.rail) apply()
-        else if (p.open !== q.open || p.override !== q.override || p.width !== q.width || p.sheet !== q.sheet) cameraApi.reoffset()
+        // Custom (fork): the wall panel coming or going changes the space itself: frame again. Waking from rest only
+        // shifts the scene beside the panel again (no camera move under the finger that woke it)
+        if (p.rail !== q.rail || p.railRest !== q.railRest) {
+          if (q.railRest && !p.railRest) cameraApi.reoffset()
+          else apply()
+        } else if (p.open !== q.open || p.override !== q.override || p.width !== q.width || p.sheet !== q.sheet) cameraApi.reoffset()
       }),
     [],
   )

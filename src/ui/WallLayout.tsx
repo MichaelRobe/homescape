@@ -1,11 +1,17 @@
 import {
+  BatteryLow,
+  Bot,
   Box,
   BrickWall,
+  ChevronDown,
   CircleHelp,
+  DatabaseBackup,
   DoorOpen,
+  Droplet,
   Ellipsis,
   Eye,
   Feather,
+  Flame,
   House,
   Languages,
   LayoutDashboard,
@@ -16,28 +22,41 @@ import {
   Minus,
   Monitor,
   Moon,
+  Pause,
   Pencil,
   PersonStanding,
+  Play,
   Plus,
+  Power,
   Search,
   ShieldHalf,
+  Siren,
+  Sparkles,
   Sun,
   SunMoon,
+  Sunrise,
+  Sunset,
   Tag,
   Thermometer,
+  Timer,
   Trees,
+  Tv,
+  Unplug,
+  User,
   Users,
+  Volume2,
   Warehouse,
   Wifi,
   WifiOff,
   type LucideIcon,
 } from 'lucide-react'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useSound } from '@/audio/engine'
-import { stateLabel } from '@/ha/derive'
+import { mediaPlayPause, mowerCommand, toggle, turnOffAll, vacuumCommand } from '@/ha/actions'
+import { friendlyName, isActive, stateLabel } from '@/ha/derive'
 import { useHa } from '@/ha/store'
 import { skyLabel, useWeather } from '@/ha/weather'
-import { currentLang, t } from '@/i18n'
+import { currentLang, t, tn } from '@/i18n'
 import { homeRoom, isApartment } from '@/model/apartment'
 import { activeLevel, type Theme, useLayout } from '@/model/layoutStore'
 import { cameraApi, toggleRoof, useView } from '@/scene/camera'
@@ -50,6 +69,7 @@ import { Help, PeoplePanel } from './MapControls'
 import { SoundIcon } from './SoundMenu'
 import { fmt, type HomeTotals, type RoomStats } from './useHome'
 import { useWheelScrollX } from './useWheelScrollX'
+import { type AlertEntry, type AlertKind, type FeedKind, type NowEntry, useWallFeed } from './wallFeed'
 import { RAIL_W, useWall } from './wallState'
 import { SkyIcon, WeatherPicker } from './WeatherTile'
 
@@ -180,7 +200,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** Everything the standard layout's top bar and tool column offer, as one menu */
-function WallMenu({ onConnect }: { onConnect: () => void }) {
+function WallMenu({ onConnect, places = false }: { onConnect: () => void; places?: boolean }) {
   const [open, setOpen] = useState(false)
   const [sub, setSub] = useState<null | 'people' | 'help' | 'language'>(null)
   const close = () => {
@@ -215,6 +235,12 @@ function WallMenu({ onConnect }: { onConnect: () => void }) {
       </button>
       {open && !sub && (
         <div id="wall-menu" className={`glass grid w-[340px] max-w-[calc(100vw-24px)] gap-3 rounded-2xl p-3 ${panel}`}>
+          {places && (
+            <div className="grid grid-cols-2 gap-1.5">
+              <HomeSwitcher />
+              <FloorSwitcher />
+            </div>
+          )}
           <Section title={t('Mode')}>
             <Tile icon={Eye} label={t('View')} on={!view.dashboard} onClick={run(() => view.setDashboard(false))} />
             <Tile icon={LayoutDashboard} label={t('Dashboard')} on={view.dashboard} onClick={run(() => view.setDashboard(true))} />
@@ -320,99 +346,321 @@ export function WallViewButtons() {
   )
 }
 
-/** The rooms as a column (the right-hand column of the wall layout); a tap frames the room and opens its card */
-function RailRooms({ stats }: { stats: Record<string, RoomStats> }) {
+const NOW_ICON: Record<FeedKind, LucideIcon> = { vacuum: Bot, media: Tv, climate: Flame, mower: Bot, timer: Timer, backup: DatabaseBackup }
+const ALERT_ICON: Record<AlertKind, LucideIcon> = { vacuum: Bot, safety: Siren, alarm: Siren, opening: DoorOpen, battery: BatteryLow, offline: Unplug }
+const TONE = {
+  danger: 'border-red-300 bg-red-50 text-red-800 dark:border-red-400/40 dark:bg-red-500/15 dark:text-red-200',
+  warning: 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100',
+  quiet: 'border-line bg-surface text-ink-2',
+}
+const card = 'flex min-h-11 w-full min-w-0 shrink-0 items-center gap-2.5 rounded-2xl border px-3 py-2 text-left'
+const roundBtn = 'grid size-9 shrink-0 touch-manipulation place-items-center rounded-xl border'
+
+/** The one control a running thing gets: pause / play for media and vacuums, send a mower home */
+function nowAction(n: NowEntry): { icon: LucideIcon; label: string; run: () => void } | null {
+  const e = n.entity
+  if (n.kind === 'media') return { icon: e.state === 'playing' ? Pause : Play, label: e.state === 'playing' ? t('Pause') : t('Play'), run: () => mediaPlayPause(e) }
+  if (n.kind === 'vacuum')
+    return e.state === 'paused' ? { icon: Play, label: t('Resume'), run: () => vacuumCommand(e, 'start') } : e.state === 'cleaning' ? { icon: Pause, label: t('Pause'), run: () => vacuumCommand(e, 'pause') } : null
+  if (n.kind === 'mower' && e.state === 'mowing') return { icon: House, label: t('Dock'), run: () => mowerCommand(e, 'dock') }
+  return null
+}
+
+function NowCard({ n }: { n: NowEntry }) {
+  const Icon = NOW_ICON[n.kind]
+  const act = nowAction(n)
+  const focus = () => {
+    if (!n.roomId) return
+    useLayout.getState().select({ type: 'room', id: n.roomId })
+    useView.getState().request({ kind: 'room', id: n.roomId })
+  }
+  return (
+    <div data-now={n.kind} className={`${card} border-line bg-surface`}>
+      <button type="button" onClick={focus} className="flex min-w-0 flex-1 touch-manipulation items-center gap-2.5 text-left">
+        <Icon size={18} className="shrink-0 text-ink-2" />
+        <span className="min-w-0">
+          <span className="block truncate text-[13px] font-semibold text-ink">{n.title}</span>
+          <span className="block truncate text-[11.5px] text-ink-3">{n.detail}</span>
+        </span>
+      </button>
+      {act && (
+        <button type="button" data-now-action className={`${roundBtn} border-line bg-surface-2 text-ink`} onClick={act.run} title={act.label} aria-label={act.label}>
+          <act.icon size={16} />
+        </button>
+      )}
+    </div>
+  )
+}
+
+function AlertCard({ a }: { a: AlertEntry }) {
+  const Icon = ALERT_ICON[a.kind]
+  const canLocate = a.kind === 'vacuum' && a.entity
+  return (
+    <div data-alert={a.kind} data-tone={a.tone} className={`${card} ${TONE[a.tone]}`}>
+      <Icon size={18} className="shrink-0" />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[13px] font-semibold">{a.title}</span>
+        <span className={`block text-[11.5px] ${a.tone === 'quiet' ? 'line-clamp-2 text-ink-3' : 'truncate opacity-80'}`}>{a.detail}</span>
+      </span>
+      {canLocate && (
+        <button type="button" className={`${roundBtn} border-current/30`} onClick={() => vacuumCommand(a.entity!, 'locate')} title={t('Locate')} aria-label={t('Locate')}>
+          <Volume2 size={16} />
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** Sunset while the sun is up, else sunrise (HA sun.sun) */
+function SunTime() {
+  const sun = useHa((s) => s.entities['sun.sun'])
+  if (!sun) return null
+  const up = sun.state === 'above_horizon'
+  const at = sun.attributes[up ? 'next_setting' : 'next_rising']
+  if (typeof at !== 'string') return null
+  const time = new Intl.DateTimeFormat(currentLang(), { hour: '2-digit', minute: '2-digit' }).format(new Date(at))
+  const Icon = up ? Sunset : Sunrise
+  return (
+    <span className="flex items-center gap-1 text-[12px] text-ink-3" title={up ? t('Sunset') : t('Sunrise')}>
+      <Icon size={14} />
+      {time}
+    </span>
+  )
+}
+
+/** Who is home: one person says Home / Away, several say how many are home */
+function Presence() {
+  const people = useHa((s) => s.entities)
+  const list = Object.values(people).filter((e) => e.entity_id.startsWith('person.'))
+  if (!list.length) return null
+  const home = list.filter((e) => e.state === 'home').length
+  const label = list.length === 1 ? (home ? t('Home') : t('Away')) : t('{count} home', { count: home })
+  return (
+    <span className="flex items-center gap-1" title={t('People')}>
+      <User size={13} className="text-ink-3" />
+      {label}
+    </span>
+  )
+}
+
+/** HA scenes, run with one tap (shown while little else is going on) */
+function Scenes() {
+  const entities = useHa((s) => s.entities)
+  const skip = useHa((s) => s.registry?.skip)
+  const scenes = useMemo(() => Object.values(entities).filter((e) => e.entity_id.startsWith('scene.') && !skip?.includes(e.entity_id)).slice(0, 4), [entities, skip])
+  if (!scenes.length) return null
+  return (
+    <div id="wall-scenes" className="grid grid-cols-2 gap-1.5">
+      {scenes.map((e) => (
+        <button key={e.entity_id} type="button" onClick={() => toggle(e)} className="flex h-10 min-w-0 touch-manipulation items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2 text-[12.5px] font-semibold text-ink-2">
+          <Sparkles size={14} className="shrink-0 text-ink-3" />
+          <span className="truncate">{friendlyName(e)}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** The rooms as two columns of equal tiles; while busy, dark rooms fold into "N more" */
+function RailRooms({ stats, busy, keep, alarm }: { stats: Record<string, RoomStats>; busy: boolean; keep: Set<string>; alarm: Set<string> }) {
   const level = useLayout((s) => activeLevel(s))
   const apartment = useLayout((s) => s.layout?.apartment)
   const selection = useLayout((s) => s.selection)
+  const [more, setMore] = useState(false)
+  useEffect(() => {
+    const fold = () => setMore(false)
+    window.addEventListener('homescape:quiet', fold)
+    return () => window.removeEventListener('homescape:quiet', fold)
+  }, [])
   const rooms = (level?.rooms ?? []).filter((r) => homeRoom({ apartment }, r))
-  const row = 'flex min-h-10 w-full shrink-0 touch-manipulation items-center gap-2 rounded-xl border px-3 text-left text-[13px]'
+  const selected = (id: string) => selection?.type === 'room' && selection.id === id
+  const shown = (r: (typeof rooms)[number]) => !busy || more || (stats[r.id]?.lightsOn ?? 0) > 0 || selected(r.id) || keep.has(r.id)
+  // Lit rooms first while busy, so what is on stays in view
+  const list = busy ? [...rooms].sort((a, b) => Number((stats[b.id]?.lightsOn ?? 0) > 0) - Number((stats[a.id]?.lightsOn ?? 0) > 0)) : rooms
+  const visible = list.filter(shown)
+  const hidden = list.length - visible.length
+  const lit = rooms.filter((r) => (stats[r.id]?.lightsOn ?? 0) > 0).length
   return (
-    <nav id="wall-rooms" className="-mx-1 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-1 [scrollbar-width:none]">
-      <button
-        type="button"
-        onClick={() => {
-          useLayout.getState().select(null)
-          useView.getState().request({ kind: 'house' })
-        }}
-        className={`${row} border-brand bg-brand font-semibold text-white`}
-      >
-        <House size={16} />
-        {t('Whole home')}
-      </button>
-      {rooms.map((r) => {
-        const s = stats[r.id]
-        const active = selection?.type === 'room' && selection.id === r.id
-        return (
-          <button
-            key={r.id}
-            type="button"
-            data-room={r.id}
-            onClick={() => {
-              useLayout.getState().select({ type: 'room', id: r.id })
-              useView.getState().request({ kind: 'room', id: r.id })
-            }}
-            className={`${row} ${active ? 'border-brand bg-brand-50 text-brand' : 'border-line bg-surface text-ink-2'}`}
-          >
-            <span className={`size-2 shrink-0 rounded-full ${s?.lightsOn ? 'bg-sun shadow-[0_0_8px] shadow-sun' : 'bg-line'}`} />
-            <span className="min-w-0 flex-1 truncate font-semibold">{r.name}</span>
-            {s?.temp != null && <span className="font-mono text-[12px] tabular-nums text-ink-3">{fmt(s.temp)}°</span>}
+    <div className="flex min-h-0 flex-1 flex-col gap-1.5">
+      <p className="flex justify-between px-0.5 text-[11.5px] font-semibold text-ink-3">
+        <span>{t('Rooms')}</span>
+        {lit > 0 && <span>{tn(lit, '{count} lit', '{count} lit')}</span>}
+      </p>
+      <nav id="wall-rooms" className="-mx-1 grid min-h-0 auto-rows-min grid-cols-2 gap-1.5 overflow-y-auto px-1 pb-1 [scrollbar-width:none]">
+        {visible.map((r) => {
+          const s = stats[r.id]
+          const on = (s?.lightsOn ?? 0) > 0
+          const active = selected(r.id)
+          const sub = on ? t('{count} on', { count: s!.lightsOn }) : s?.temp != null ? `${fmt(s.temp)}°` : t('Off')
+          return (
+            <button
+              key={r.id}
+              type="button"
+              data-room={r.id}
+              onClick={() => {
+                useLayout.getState().select({ type: 'room', id: r.id })
+                useView.getState().request({ kind: 'room', id: r.id })
+              }}
+              className={`flex h-12 min-w-0 touch-manipulation flex-col justify-center rounded-xl border px-2.5 text-left ${
+                active ? 'border-brand bg-brand-50 text-brand' : alarm.has(r.id) ? 'border-red-400 bg-surface text-ink' : 'border-line bg-surface text-ink'
+              }`}
+            >
+              <span className="flex w-full items-center gap-1.5">
+                <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{r.name}</span>
+                <span className={`size-2 shrink-0 rounded-full ${on ? 'bg-sun shadow-[0_0_6px] shadow-sun' : 'bg-line'}`} />
+              </span>
+              <span className={`truncate font-mono text-[11px] tabular-nums ${on && !active ? 'text-amber-700 dark:text-amber-300' : 'text-ink-3'}`}>{sub}</span>
+            </button>
+          )
+        })}
+        {(hidden > 0 || (busy && more)) && (
+          <button type="button" id="wall-rooms-more" aria-expanded={more} onClick={() => setMore(!more)} className="flex h-12 touch-manipulation items-center justify-center gap-1 rounded-xl border border-dashed border-line text-[12px] font-semibold text-ink-3">
+            {more ? t('Fewer') : tn(hidden, '{count} more', '{count} more')}
+            <ChevronDown size={14} className={more ? 'rotate-180' : ''} />
           </button>
-        )
-      })}
-    </nav>
+        )}
+      </nav>
+    </div>
+  )
+}
+
+/** While the wall rests the panel shrinks to a small card: the time and what is going on */
+function RestCard({ totals, now, alerts }: { totals: HomeTotals; now: NowEntry[]; alerts: AlertEntry[] }) {
+  const loud = alerts.filter((a) => a.tone !== 'quiet')
+  return (
+    <aside id="wall-rail" data-rest="1" className="glass pointer-events-auto absolute right-3 top-3 z-40 grid w-[184px] gap-1.5 rounded-[22px] p-3.5">
+      <Clock className="whitespace-nowrap text-[26px] leading-none text-ink" />
+      <WeatherLine />
+      <div className="mt-1 grid gap-1 text-[12px] text-ink-2">
+        {loud.slice(0, 2).map((a) => {
+          const Icon = ALERT_ICON[a.kind]
+          return (
+            <span key={a.key} className={`flex items-center gap-1.5 truncate font-semibold ${a.tone === 'danger' ? 'text-red-600 dark:text-red-300' : 'text-amber-700 dark:text-amber-300'}`}>
+              <Icon size={14} className="shrink-0" />
+              <span className="truncate">{a.title}</span>
+            </span>
+          )
+        })}
+        {now.slice(0, 3).map((n) => {
+          const Icon = NOW_ICON[n.kind]
+          return (
+            <span key={n.key} className="flex items-center gap-1.5 truncate">
+              <Icon size={14} className="shrink-0 text-ink-3" />
+              <span className="truncate">{n.title}</span>
+            </span>
+          )
+        })}
+        {totals.lightsOn > 0 && (
+          <span className="flex items-center gap-1.5 text-amber-700 dark:text-amber-300">
+            <Lightbulb size={14} />
+            {t('{count} on', { count: totals.lightsOn })}
+          </span>
+        )}
+      </div>
+    </aside>
+  )
+}
+
+/** Weather (opens the weather picker) and the next sunset or sunrise */
+function WeatherLine() {
+  const w = useWeather()
+  const night = useNight()
+  return (
+    <span className="flex items-center gap-2 text-[12.5px] text-ink-2">
+      <span className="flex items-center gap-1">
+        <SkyIcon sky={w.sky} night={night} size={14} className="text-ink-3" />
+        {w.temperature != null && !w.preview ? `${Math.round(w.temperature)}${w.unit}` : skyLabel(w.sky)}
+      </span>
+      <SunTime />
+    </span>
   )
 }
 
 /**
- * Custom (fork): the wall layout on landscape screens. Everything sits in one column on the right, so the home gets the
- * whole height (a tall plan was limited by the bars above and below): the clock and the menu, home and floor, the chips,
- * the rooms, then Dashboard, plan view, whole home (and zoom for a mouse). The scene, the card and the framing keep clear
- * of it (panelState rail).
+ * Custom (fork): the wall layout on landscape screens: a floating panel on the right, so the home gets the whole
+ * height. From the top: the time and the menu; weather and a line of readings; what needs attention and what is
+ * running (ui/wallFeed.ts); scenes while little else is going on, and "All lights off" after dark; the rooms as tiles;
+ * plan view, whole home and Dashboard. While the wall rests it shrinks to RestCard and the home takes the whole screen.
  */
 export function WallRail({ totals, stats, onConnect }: { totals: HomeTotals; stats: Record<string, RoomStats>; onConnect: () => void }) {
   const dashboard = useView((s) => s.dashboard)
   const plan = useView((s) => s.plan)
+  const idle = useWall((s) => s.idle)
+  const night = useNight()
+  const { alerts, now } = useWallFeed()
+  const lights = useMemo(() => Object.values(stats).flatMap((s) => s.lightEntities).filter(isActive), [stats])
+  const hum = useMemo(() => {
+    const xs = Object.values(stats).map((s) => s.humidity).filter((n): n is number => n != null)
+    return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null
+  }, [stats])
+  if (idle) return <RestCard totals={totals} now={now} alerts={alerts} />
+  const loud = alerts.filter((a) => a.tone !== 'quiet').length
+  const busy = now.length + loud >= 2
+  // Rooms where something runs or needs help stay in view while busy; a problem outlines its room in red
+  const keep = new Set([...alerts, ...now].map((x) => x.roomId).filter((id): id is string => Boolean(id)))
+  const alarm = new Set(alerts.filter((a) => a.tone === 'danger').map((a) => a.roomId).filter((id): id is string => Boolean(id)))
   const square = 'grid h-10 touch-manipulation place-items-center rounded-xl border border-line bg-surface text-ink-2'
   return (
     <aside
       id="wall-rail"
       style={{ width: RAIL_W }}
-      className="wall-fade glass pointer-events-auto absolute inset-y-0 right-0 z-40 flex flex-col gap-3 rounded-none border-y-0 border-r-0 p-3"
+      className="wall-fade glass pointer-events-auto absolute bottom-3 right-3 top-3 z-40 flex flex-col gap-2.5 rounded-[22px] p-3"
     >
-      <div className="flex items-center justify-between gap-2">
-        <Clock className="text-[22px] leading-none" />
-        <WallMenu onConnect={onConnect} />
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <Clock className={`whitespace-nowrap leading-none text-ink ${busy ? 'text-[24px]' : 'text-[32px]'}`} />
+          <div className="mt-1.5">
+            <WeatherLine />
+          </div>
+        </div>
+        <WallMenu onConnect={onConnect} places />
       </div>
-      <div className="grid gap-1.5">
-        <HomeSwitcher />
-        <FloorSwitcher />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-semibold tabular-nums text-ink-2">
+        <span id="wall-lights" className={`flex items-center gap-1 ${totals.lightsOn ? 'text-amber-700 dark:text-amber-300' : ''}`} title={t('Lights on')}>
+          <Lightbulb size={13} />
+          {`${totals.lightsOn}/${totals.lights}`}
+        </span>
+        {totals.avgTemp != null && (
+          <span className="flex items-center gap-1" title={t('Average temperature')}>
+            <Thermometer size={13} className="text-ink-3" />
+            {fmt(totals.avgTemp)}°
+          </span>
+        )}
+        {hum != null && (
+          <span className="flex items-center gap-1" title={t('Humidity')}>
+            <Droplet size={13} className="text-ink-3" />
+            {Math.round(hum)}%
+          </span>
+        )}
+        <Presence />
       </div>
-      <div className="relative flex flex-wrap gap-1.5">
-        <Chip id="wall-lights" icon={Lightbulb} value={`${totals.lightsOn}/${totals.lights}`} hot={totals.lightsOn > 0} title={t('Lights on')} />
-        <Chip icon={Thermometer} value={`${fmt(totals.avgTemp)}°`} title={t('Average temperature')} />
-        <WeatherChip place="right-0" />
-        <Chip icon={DoorOpen} value={totals.openings ? t('{count} open', { count: totals.openings }) : t('Closed')} hot={totals.openings > 0} title={t('Doors / windows')} />
+      <div className="relative empty:hidden">
         <SecurityChip place="right-0" />
       </div>
-      <RailRooms stats={stats} />
-      <div className="grid grid-cols-2 gap-1.5">
-        <button
-          type="button"
-          id="wall-dashboard"
-          aria-pressed={dashboard}
-          onClick={() => useView.getState().setDashboard(!dashboard)}
-          className={`col-span-2 flex h-10 touch-manipulation items-center justify-center gap-1.5 rounded-xl border text-[13px] font-semibold ${dashboard ? 'border-brand bg-brand text-white' : 'border-line bg-surface text-ink-2'}`}
-        >
-          <LayoutDashboard size={16} />
-          {t('Dashboard')}
+      {alerts.length > 0 && (
+        <div id="wall-alerts" className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
+          {alerts.map((a) => (
+            <AlertCard key={a.key} a={a} />
+          ))}
+        </div>
+      )}
+      {now.length > 0 && (
+        <div id="wall-now" className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
+          <p className="px-0.5 text-[11.5px] font-semibold text-ink-3">{t('Now')}</p>
+          {now.map((n) => (
+            <NowCard key={n.key} n={n} />
+          ))}
+        </div>
+      )}
+      {!busy && <Scenes />}
+      {night && lights.length > 0 && (
+        <button type="button" id="wall-lights-off" onClick={() => turnOffAll(lights)} className="flex h-10 shrink-0 touch-manipulation items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 text-[13px] font-semibold text-amber-900 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100">
+          <Power size={15} />
+          {t('All lights off')}
         </button>
-        <button type="button" className={`${square} hidden pointer-fine:grid`} onClick={cameraApi.zoomIn} title={t('Zoom in (+)')}>
-          <Plus size={18} />
-        </button>
-        <button type="button" className={`${square} hidden pointer-fine:grid`} onClick={cameraApi.zoomOut} title={t('Zoom out (-)')}>
-          <Minus size={18} />
-        </button>
+      )}
+      <RailRooms stats={stats} busy={busy} keep={keep} alarm={alarm} />
+      <div className="grid shrink-0 grid-cols-3 gap-1.5">
         <button type="button" id="wall-plan" aria-pressed={plan} className={`${square} ${plan ? 'text-brand' : ''}`} onClick={() => useView.getState().setPlan(!plan)} title={plan ? t('3D view') : t("Plan view (bird's-eye)")}>
           {plan ? <Box size={18} /> : <MapIcon size={18} />}
         </button>
@@ -427,6 +675,15 @@ export function WallRail({ totals, stats, onConnect }: { totals: HomeTotals; sta
           title={t('Whole home (F)')}
         >
           <House size={18} />
+        </button>
+        <button type="button" id="wall-dashboard" aria-pressed={dashboard} onClick={() => useView.getState().setDashboard(!dashboard)} className={`${square} ${dashboard ? 'border-brand bg-brand text-white' : ''}`} title={t('Dashboard')}>
+          <LayoutDashboard size={18} />
+        </button>
+        <button type="button" className={`${square} hidden pointer-fine:grid`} onClick={cameraApi.zoomIn} title={t('Zoom in (+)')}>
+          <Plus size={18} />
+        </button>
+        <button type="button" className={`${square} hidden pointer-fine:grid`} onClick={cameraApi.zoomOut} title={t('Zoom out (-)')}>
+          <Minus size={18} />
         </button>
       </div>
     </aside>

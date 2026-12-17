@@ -118,6 +118,50 @@ await p.waitForTimeout(600)
   ok(search, 'Search opens from the menu')
 }
 
+// --- The panel's "now" and "attention" sections, from fake devices in the sample home (ui/wallFeed.ts) ---
+{
+  const set = (e) => p.evaluate((x) => window.__homescape.setEntity(x), e)
+  const feed = () =>
+    p.evaluate(() => ({
+      now: [...document.querySelectorAll('#wall-now [data-now]')].map((n) => ({ kind: n.dataset.now, text: n.textContent, button: Boolean(n.querySelector('[data-now-action]')) })),
+      alerts: [...document.querySelectorAll('#wall-alerts [data-alert]')].map((n) => ({ kind: n.dataset.alert, tone: n.dataset.tone, text: n.textContent, locate: Boolean(n.querySelector('button')) })),
+    }))
+  const ago = (min) => new Date(Date.now() - min * 60_000).toISOString()
+  let f = await feed()
+  const tv = f.now.filter((n) => n.kind === 'media')
+  ok(tv.length === 1 && tv[0].button, `A TV that is playing shows under "Now" with a pause button (${tv.map((n) => n.text).join(', ')})`)
+  // The same TV through a second integration: still one card
+  await set({ entity_id: 'media_player.wall_check_tv_copy', state: 'playing', attributes: { friendly_name: 'Living Room TV', app_name: 'Cast' } })
+  await p.waitForTimeout(300)
+  f = await feed()
+  ok(f.now.filter((n) => n.kind === 'media').length === 1, 'The same TV seen twice (two integrations) is one card')
+  // A vacuum in trouble, a door left open, a low battery
+  await set({ entity_id: 'vacuum.wall_check', state: 'error', attributes: { friendly_name: 'Test vacuum', error: 'Wheel blocked', supported_features: 512 } })
+  await set({ entity_id: 'binary_sensor.wall_check_door', state: 'on', last_changed: ago(12), attributes: { friendly_name: 'Back door', device_class: 'door' } })
+  await set({ entity_id: 'binary_sensor.wall_check_window', state: 'on', last_changed: ago(1), attributes: { friendly_name: 'Fresh window', device_class: 'window' } })
+  await set({ entity_id: 'sensor.wall_check_battery', state: '12', attributes: { friendly_name: 'Hall button Battery', device_class: 'battery', unit_of_measurement: '%' } })
+  await p.waitForTimeout(400)
+  f = await feed()
+  const vac = f.alerts.find((a) => a.kind === 'vacuum')
+  ok(vac?.tone === 'danger' && vac.locate && /Wheel blocked/.test(vac.text) && f.alerts[0].kind === 'vacuum', `A vacuum fault comes first, in red, with a locate button (${vac?.text})`)
+  const doors = f.alerts.filter((a) => a.kind === 'opening')
+  ok(doors.length === 1 && /Back door/.test(doors[0].text) && doors[0].tone === 'warning', `A door open for 12 min asks for attention; one opened a minute ago does not (${doors.map((d) => d.text).join(', ')})`)
+  const bat = f.alerts.find((a) => a.kind === 'battery')
+  ok(bat?.tone === 'warning' && /Hall button/.test(bat.text) && /12%/.test(bat.text), `A battery at 12% asks to be changed (${bat?.text})`)
+  const busy = await p.evaluate(() => ({ more: Boolean(document.getElementById('wall-rooms-more')), scenes: Boolean(document.getElementById('wall-scenes')) }))
+  ok(busy.more && !busy.scenes, 'While busy the dark rooms fold into "N more" and the scenes step aside')
+  await p.screenshot({ path: 'shots/wall-busy.png' })
+  // All settled: the alerts go
+  await set({ entity_id: 'vacuum.wall_check', state: 'docked', attributes: { friendly_name: 'Test vacuum', error: 'No error' } })
+  await set({ entity_id: 'binary_sensor.wall_check_door', state: 'off', last_changed: ago(0), attributes: { friendly_name: 'Back door', device_class: 'door' } })
+  await set({ entity_id: 'binary_sensor.wall_check_window', state: 'off', attributes: { friendly_name: 'Fresh window', device_class: 'window' } })
+  await set({ entity_id: 'sensor.wall_check_battery', state: '90', attributes: { friendly_name: 'Hall button Battery', device_class: 'battery', unit_of_measurement: '%' } })
+  await set({ entity_id: 'media_player.wall_check_tv_copy', state: 'off', attributes: { friendly_name: 'Living Room TV' } })
+  await p.waitForTimeout(400)
+  f = await feed()
+  ok(!f.alerts.some((a) => ['vacuum', 'opening', 'battery'].includes(a.kind)), 'When they are dealt with the alerts go away')
+}
+
 // --- Idle after 30 s: everything closes, the camera returns to the whole home, animation pauses, the bars fade ---
 {
   await p.evaluate(() => window.__homescape.focusRoom(window.__homescape.getState().layout.layout.levels[0].rooms[1].id))
@@ -142,6 +186,8 @@ await p.waitForTimeout(600)
   const dTarget = Math.hypot(r.cam.target[0] - home.target[0], r.cam.target[2] - home.target[2])
   ok(r.wall.idle && r.sel === null && !r.menu && r.faded === '1', `After ${Math.round((Date.now() - t0) / 1000)} s untouched it is idle: the card and the menu closed, the bars faded`)
   ok(dTarget < 0.3, `The camera glided back to the whole home (target ${dTarget.toFixed(2)} m from the home's center)`)
+  const rest = await p.evaluate(() => ({ card: document.querySelector('#wall-rail[data-rest]')?.getBoundingClientRect().width ?? 0, rail: getComputedStyle(document.documentElement).getPropertyValue('--rail').trim() }))
+  ok(rest.card > 0 && rest.card < 220 && rest.rail === '0px', `Resting, the panel shrinks to a small clock card (${Math.round(rest.card)} px) and the home gets the whole width (${rest.rail})`)
   // Once the glide back and the roof settle (a few seconds), nothing draws
   await p.waitForTimeout(4000)
   const still = await frames(3000)
@@ -151,7 +197,8 @@ await p.waitForTimeout(600)
   await p.mouse.move(520, 410)
   await p.waitForTimeout(400)
   const awake = await p.evaluate(() => ({ wall: window.__homescape.wall(), faded: document.body.dataset.wallIdle }))
-  ok(!awake.wall.idle && awake.faded === undefined, 'Any touch or move wakes it')
+  const full = await p.evaluate(() => !document.querySelector('#wall-rail[data-rest]') && Boolean(document.getElementById('wall-rail')))
+  ok(!awake.wall.idle && awake.faded === undefined && full, 'Any touch or move wakes it and the panel opens again')
 }
 
 // --- Idle in plan view stays in plan view; idle ends the Dashboard ---
@@ -163,7 +210,7 @@ await p.waitForTimeout(600)
   const dash = await p.evaluate(() => document.querySelector('#wall-dashboard')?.getAttribute('aria-pressed'))
   await p.evaluate(() => window.__homescape.wallSleep())
   await p.waitForTimeout(1500)
-  const r = await p.evaluate(() => ({ cam: window.__homescape.camera(), dash: document.querySelector('#wall-dashboard')?.getAttribute('aria-pressed') }))
+  const r = await p.evaluate(() => ({ cam: window.__homescape.camera(), dash: document.getElementById('dashboard') ? 'true' : 'false' }))
   ok(dash === 'true' && r.dash === 'false' && r.cam.polar < 0.05, `Idle closes the Dashboard (${dash} -> ${r.dash}) and keeps plan view, framed from above (polar ${r.cam.polar.toFixed(3)})`)
   await p.mouse.move(300, 300)
   await p.click('#wall-plan')

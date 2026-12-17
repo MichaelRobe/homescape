@@ -16,7 +16,9 @@ import { create } from 'zustand'
 const KEY = 'homescape-wall'
 export const IDLE_MS = 30_000
 /** Width of the wall layout's right-hand column on landscape screens (px) */
-export const RAIL_W = 232
+export const RAIL_W = 240
+/** Room the floating panel takes from the right edge: its width and its margin (px) */
+export const RAIL_SPACE = RAIL_W + 12
 /** Landscape screens wide enough get the right-hand column; others keep the bar on top and the room dock */
 export const RAIL_QUERY = '(min-width: 1024px) and (min-aspect-ratio: 6/5)'
 
