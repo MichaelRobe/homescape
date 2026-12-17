@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0-custom.27
+
+- **Room tiles use the space there is:** the side panel used to fold dark rooms behind "N more" whenever two things
+  were going on, even with plenty of room left. Now every room shows while it fits, and only when the panel runs out of
+  space do the rest fold (the selected room and rooms that need attention always show, lit rooms come next).
+- **Spotify shows once:** a Spotify player playing on a speaker in your home is now the same card as that speaker,
+  instead of a second card with the same song.
+
 ## 0.5.0-custom.26
 
 - **Each speaker and TV shows once:** when two integrations add the same speaker or TV (Google Cast and Music

@@ -4,7 +4,8 @@ import type { HassEntity, HaRegistry } from './types'
 /**
  * Custom (fork): media players that are one speaker or TV. Google Cast, Music Assistant and Android TV Remote each
  * register the same device as a device of their own, with the same name, so a player counts as the twin of another
- * when they share an HA device or a name. Returns each player's group key (an entity id of the group).
+ * when they share an HA device or a name, and a player whose source is another player's name (Spotify playing on a
+ * speaker) is that player's playback. Returns each player's group key (an entity id of the group).
  */
 export function playerTwins(all: HassEntity[], registry: HaRegistry | null): Map<string, string> {
   const players = all.filter((e) => domainOf(e.entity_id) === 'media_player')
@@ -22,6 +23,12 @@ export function playerTwins(all: HassEntity[], registry: HaRegistry | null): Map
       if (!other) seen.set(k, p.entity_id)
       else if (find(other) !== find(p.entity_id)) parent.set(find(p.entity_id), find(other))
     }
+  }
+  // A Spotify-like player names the speaker it plays on as its source: it is that speaker's playback
+  for (const p of players) {
+    const src = p.attributes.source
+    const other = typeof src === 'string' ? seen.get(`n:${src.trim().toLowerCase()}`) : undefined
+    if (other && find(other) !== find(p.entity_id)) parent.set(find(p.entity_id), find(other))
   }
   return new Map(players.map((p) => [p.entity_id, find(p.entity_id)]))
 }

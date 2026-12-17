@@ -200,11 +200,11 @@ await p.waitForTimeout(600)
   const twins = await p.evaluate(async () => {
     const { buildFeed } = await import('/src/ui/wallFeed.ts')
     const play = (id, name) => ({ entity_id: id, state: 'playing', attributes: { friendly_name: name, media_title: 'Song' }, last_changed: new Date().toISOString() })
-    const ents = { 'media_player.nest': play('media_player.nest', 'Living Room speaker'), 'media_player.nest_2': play('media_player.nest_2', 'Living Room speaker'), 'media_player.kitchen': play('media_player.kitchen', 'Kitchen display') }
+    const ents = { 'media_player.nest': play('media_player.nest', 'Living Room speaker'), 'media_player.nest_2': play('media_player.nest_2', 'Living Room speaker'), 'media_player.kitchen': play('media_player.kitchen', 'Kitchen display'), 'media_player.spotify_x': { ...play('media_player.spotify_x', 'Spotify Sam'), attributes: { friendly_name: 'Spotify Sam', media_title: 'Song', source: 'Living Room speaker' } } }
     const registry = { areas: [], entityArea: {}, skip: [], entityDevice: { 'media_player.nest': 'cast-1', 'media_player.nest_2': 'ma-1', 'media_player.kitchen': 'cast-2' } }
     return buildFeed(ents, registry, null, []).now.filter((n) => n.kind === 'media').map((n) => n.key)
   })
-  ok(twins.length === 2 && twins.includes('media_player.kitchen'), `A speaker added by two integrations (two devices, one name) is one card; another speaker is its own (${twins})`)
+  ok(twins.length === 2 && twins.includes('media_player.kitchen'), `A speaker added by two integrations (two devices, one name) is one card, Spotify playing on it too; another speaker is its own (${twins})`)
   // A vacuum in trouble, a door left open, a low battery
   await set({ entity_id: 'vacuum.wall_check', state: 'error', attributes: { friendly_name: 'Test vacuum', error: 'Wheel blocked', supported_features: 512 } })
   await set({ entity_id: 'binary_sensor.wall_check_door', state: 'on', last_changed: ago(12), attributes: { friendly_name: 'Back door', device_class: 'door' } })
@@ -218,8 +218,25 @@ await p.waitForTimeout(600)
   ok(doors.length === 1 && /Back door/.test(doors[0].text) && doors[0].tone === 'warning', `A door open for 12 min asks for attention; one opened a minute ago does not (${doors.map((d) => d.text).join(', ')})`)
   const bat = f.alerts.find((a) => a.kind === 'battery')
   ok(bat?.tone === 'warning' && /Hall button/.test(bat.text) && /12%/.test(bat.text), `A battery at 12% asks to be changed (${bat?.text})`)
-  const busy = await p.evaluate(() => ({ more: Boolean(document.getElementById('wall-rooms-more')), scenes: Boolean(document.getElementById('wall-scenes')) }))
-  ok(busy.more && !busy.scenes, 'While busy the dark rooms fold into "N more" and the scenes step aside')
+  // custom: the room tiles fold only when they do not fit the space left (ui/WallLayout.tsx > RailRooms)
+  const fold = () =>
+    p.evaluate(() => {
+      const n = document.getElementById('wall-rooms')
+      return { more: Boolean(document.getElementById('wall-rooms-more')), scroll: n.scrollHeight - n.clientHeight, tiles: n.querySelectorAll('[data-room]').length, scenes: Boolean(document.getElementById('wall-scenes')) }
+    })
+  const busy = await fold()
+  ok(busy.scroll <= 1 && !busy.scenes, `While busy the scenes step aside and the room tiles fit the panel without scrolling (${JSON.stringify(busy)})`)
+  const size = p.viewportSize()
+  // 760 px tall with the busy feed above leaves about two rows: some rooms fold, what shows fits
+  await p.setViewportSize({ width: 1280, height: 760 })
+  await p.waitForTimeout(500)
+  const short = await fold()
+  await p.setViewportSize({ width: 1280, height: 1000 })
+  await p.waitForTimeout(500)
+  const tall = await fold()
+  await p.setViewportSize(size)
+  await p.waitForTimeout(500)
+  ok(short.more && short.scroll <= 1 && short.tiles > 1 && !tall.more && tall.tiles > short.tiles, `On a short screen the tiles that do not fit fold into "N more"; on a tall one every room shows (${JSON.stringify({ short, tall })})`)
   await p.screenshot({ path: 'shots/wall-busy.png' })
   // All settled: the alerts go
   await set({ entity_id: 'vacuum.wall_check', state: 'docked', attributes: { friendly_name: 'Test vacuum', error: 'No error' } })

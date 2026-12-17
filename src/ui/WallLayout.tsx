@@ -52,7 +52,7 @@ import {
   WifiOff,
   type LucideIcon,
 } from 'lucide-react'
-import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useSound } from '@/audio/engine'
 import { mediaPlayPause, mowerCommand, toggle, turnOffAll, vacuumCommand } from '@/ha/actions'
@@ -499,8 +499,12 @@ function Scenes() {
   )
 }
 
-/** The rooms as two columns of equal tiles; while busy, dark rooms fold into "N more" */
-function RailRooms({ stats, busy, keep, alarm }: { stats: Record<string, RoomStats>; busy: boolean; keep: Set<string>; alarm: Set<string> }) {
+/** The rooms as two columns of equal tiles; when they do not all fit, dark rooms fold into "N more" */
+/** Height of a room tile and the gap between tiles (h-12, gap-1.5): how many fit is measured from these */
+const TILE_H = 48
+const TILE_GAP = 6
+
+function RailRooms({ stats, keep, alarm }: { stats: Record<string, RoomStats>; keep: Set<string>; alarm: Set<string> }) {
   const level = useLayout((s) => activeLevel(s))
   const apartment = useLayout((s) => s.layout?.apartment)
   const selection = useLayout((s) => s.selection)
@@ -514,19 +518,38 @@ function RailRooms({ stats, busy, keep, alarm }: { stats: Record<string, RoomSta
   // Custom: rooms without smart devices stay out (ui/wallFeed.ts > deviceRooms), unless selected or named by the feed
   const equipped = useMemo(() => deviceRooms(level, stats), [level, stats])
   const rooms = (level?.rooms ?? []).filter((r) => homeRoom({ apartment }, r) && (equipped.has(r.id) || selected(r.id) || keep.has(r.id)))
-  const shown = (r: (typeof rooms)[number]) => !busy || more || (stats[r.id]?.lightsOn ?? 0) > 0 || selected(r.id) || keep.has(r.id)
-  // Lit rooms first while busy, so what is on stays in view
-  const list = busy ? [...rooms].sort((a, b) => Number((stats[b.id]?.lightsOn ?? 0) > 0) - Number((stats[a.id]?.lightsOn ?? 0) > 0)) : rooms
-  const visible = list.filter(shown)
+  // Custom: the tiles fold only when they do not fit the space left in the panel (measured, two per row); the rest go
+  // behind "N more"
+  const box = useRef<HTMLDivElement>(null)
+  const nav = useRef<HTMLElement>(null)
+  const [cap, setCap] = useState(Infinity)
+  useLayoutEffect(() => {
+    const el = box.current
+    const n = nav.current
+    if (!el || !n) return
+    const measure = () => {
+      const space = el.getBoundingClientRect().bottom - n.getBoundingClientRect().top - 4
+      setCap(Math.max(1, Math.floor((space + TILE_GAP) / (TILE_H + TILE_GAP))) * 2)
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  // Order when folded: the selected room and rooms that need attention (always shown), then lit rooms, then the rest
+  const rank = (r: (typeof rooms)[number]) => (selected(r.id) || keep.has(r.id) ? 2 : (stats[r.id]?.lightsOn ?? 0) > 0 ? 1 : 0)
+  const fits = rooms.length <= cap
+  const list = fits || more ? rooms : [...rooms].sort((a, b) => rank(b) - rank(a))
+  const visible = fits || more ? list : list.filter((r, i) => i < cap - 1 || rank(r) === 2)
   const hidden = list.length - visible.length
   const lit = rooms.filter((r) => (stats[r.id]?.lightsOn ?? 0) > 0).length
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-1.5">
+    <div ref={box} className="flex min-h-0 flex-1 flex-col gap-1.5">
       <p className="flex justify-between px-0.5 text-[11.5px] font-semibold text-ink-3">
         <span>{t('Rooms')}</span>
         {lit > 0 && <span>{tn(lit, '{count} lit', '{count} lit')}</span>}
       </p>
-      <nav id="wall-rooms" className="-mx-1 grid min-h-0 auto-rows-min grid-cols-2 gap-1.5 overflow-y-auto px-1 pb-1 [scrollbar-width:none]">
+      <nav ref={nav} id="wall-rooms" className="-mx-1 grid min-h-0 auto-rows-min grid-cols-2 gap-1.5 overflow-y-auto px-1 pb-1 [scrollbar-width:none]">
         {visible.map((r) => {
           const s = stats[r.id]
           const on = (s?.lightsOn ?? 0) > 0
@@ -556,7 +579,7 @@ function RailRooms({ stats, busy, keep, alarm }: { stats: Record<string, RoomSta
             </button>
           )
         })}
-        {(hidden > 0 || (busy && more)) && (
+        {(hidden > 0 || (more && !fits)) && (
           <button type="button" id="wall-rooms-more" aria-expanded={more} onClick={() => setMore(!more)} className="flex h-12 touch-manipulation items-center justify-center gap-1 rounded-xl border border-dashed border-line text-[12px] font-semibold text-ink-3">
             {more ? t('Fewer') : tn(hidden, '{count} more', '{count} more')}
             <ChevronDown size={14} className={more ? 'rotate-180' : ''} />
@@ -673,7 +696,7 @@ export function WallRail({ totals, stats, onConnect }: { totals: HomeTotals; sta
           {t('All lights off')}
         </button>
       )}
-      <RailRooms stats={stats} busy={busy} keep={keep} alarm={alarm} />
+      <RailRooms stats={stats} keep={keep} alarm={alarm} />
       <div className="grid shrink-0 grid-cols-3 gap-1.5">
         <button type="button" id="wall-plan" aria-pressed={plan} className={`${square} border-line bg-surface ${plan ? 'text-brand' : 'text-ink-2'}`} onClick={() => useView.getState().setPlan(!plan)} title={plan ? t('3D view') : t("Plan view (bird's-eye)")}>
           {plan ? <Box size={18} /> : <MapIcon size={18} />}

@@ -143,6 +143,9 @@ release as below with the new upstream version in the tag.
   the Dashboard; `CameraRig` holds panel reoffsets while `useView.dashboard` and applies one on close. `#dashboard[data-wall]`
   is opaque (`color-mix` of `--surface-solid` and `--ground`, no backdrop filter, `overscroll-behavior: contain`) with a
   `::-webkit-scrollbar` thumb whose track has a 22 px margin; none on `pointer: coarse`.
+- **custom.27**: `RailRooms` folds by measured space (ResizeObserver on its box; `TILE_H`, `TILE_GAP`, two per row)
+  instead of the `busy` flag; folded order: selected and attention rooms (always shown), lit, the rest. `playerTwins`
+  also joins a player whose `source` is another player's name (Spotify Connect).
 - **custom.26**: `ha/players.ts`: `playerTwins` (media players joined by HA device or by name; Cast and Music Assistant
   register one speaker as two devices with one name) and `onePerDevice` (bound first, then playing, then titled).
   Used by `wallFeed.ts > mediaNow` and `Dashboard` (Now playing; devices not in the plan leave out a player whose twin is
