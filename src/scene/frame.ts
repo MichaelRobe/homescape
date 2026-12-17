@@ -58,9 +58,11 @@ export const ambientLeave = (isSlow = false) => {
 }
 /**
  * Custom (fork): while the wall tablet layout is idle (ui/wallState.ts) ambient animation pauses, like lite mode: the
- * ticker requests no frames, so people, traffic, screens and effects hold still until the next touch.
+ * ticker requests no frames, so people, traffic, screens and effects hold still until the next touch. `covered`: the
+ * same while the Dashboard covers the scene (it kept drawing films and mist under it, and the blur behind the Dashboard
+ * was redrawn with every frame, which made scrolling it heavy on a tablet).
  */
-export const calm = { on: false }
+export const calm = { on: false, covered: false }
 export const ambientActive = () => ambient > 0
 export const slowAmbientActive = () => slow > 0
 export const ambientCount = () => ambient + slow

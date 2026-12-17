@@ -43,15 +43,29 @@ export function CameraRig() {
   }, [controls, nonce, plan, levelId, hasLayout, mode, empty])
 
   // When the right panel opens, closes or changes width the scene center shifts (the framing stays)
-  useEffect(
-    () =>
-      usePanel.subscribe((p, q) => {
-        // Custom (fork): the wall layout's panel coming or going changes the space itself: frame again
-        if (p.rail !== q.rail) apply()
-        else if (p.open !== q.open || p.override !== q.override || p.width !== q.width || p.sheet !== q.sheet) cameraApi.reoffset()
-      }),
-    [],
-  )
+  useEffect(() => {
+    // Custom (fork): while the Dashboard covers the scene a shift would only draw frames under it (the card closing as
+    // it opens did, right when one starts scrolling it); the shift waits until the Dashboard closes
+    let owed = false
+    const unPanel = usePanel.subscribe((p, q) => {
+      // Custom (fork): the wall layout's panel coming or going changes the space itself: frame again
+      if (p.rail !== q.rail) apply()
+      else if (p.open !== q.open || p.override !== q.override || p.width !== q.width || p.sheet !== q.sheet) {
+        if (useView.getState().dashboard) owed = true
+        else cameraApi.reoffset()
+      }
+    })
+    const unView = useView.subscribe((v, w) => {
+      if (w.dashboard && !v.dashboard && owed) {
+        owed = false
+        cameraApi.reoffset()
+      }
+    })
+    return () => {
+      unPanel()
+      unView()
+    }
+  }, [])
 
   useEffect(() => {
     let t: ReturnType<typeof setTimeout>

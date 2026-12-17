@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0-custom.22
+
+- **Dashboard scrolls smoothly on a tablet:** the 3D home no longer keeps animating (films, mist, people, traffic)
+  underneath while the Dashboard is open, and the camera no longer shifts under it as it opens; together with the blur
+  behind it, that redrew the whole screen many times a second while you scrolled. On the wall layout the Dashboard is
+  now an opaque panel (it looks the same) with no blur behind a scrolling sheet.
+- **Scrollbar:** on the wall layout the Dashboard's scrollbar is a slim rounded bar that keeps clear of the rounded
+  corners, and it is hidden on touch screens, where a finger scrolls.
+
 ## 0.5.0-custom.21
 
 - **Wall tablet layout, resting:** the side panel now stays open and fully visible while the wall rests, so the time,

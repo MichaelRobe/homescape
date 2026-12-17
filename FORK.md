@@ -139,6 +139,10 @@ release as below with the new upstream version in the tag.
 - **custom.21**: `RestCard` and `panelState.railRest` are gone: the panel keeps its place and stays clear while idle
   (no `.wall-fade`). With `usePanel.rail` the Dashboard (`#dashboard[data-wall]`) is a `glass` panel `inset-3
   rounded-[22px]` inside the overlay (which already stops at `RAIL_SPACE`); `index.css` flattens its inner `.glass` cards.
+- **custom.22**: `frame.ts > calm.covered` (set by `Dashboard` while mounted, every layout) stops the AmbientTicker under
+  the Dashboard; `CameraRig` holds panel reoffsets while `useView.dashboard` and applies one on close. `#dashboard[data-wall]`
+  is opaque (`color-mix` of `--surface-solid` and `--ground`, no backdrop filter, `overscroll-behavior: contain`) with a
+  `::-webkit-scrollbar` thumb whose track has a 22 px margin; none on `pointer: coarse`.
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 

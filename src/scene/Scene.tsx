@@ -107,7 +107,7 @@ function AmbientTicker() {
     let tick = 0
     const t = setInterval(() => {
       tick += 1
-      if (document.hidden || calm.on) return
+      if (document.hidden || calm.on || calm.covered) return
       // Every tick when a fast animation runs, every second tick when only slow ones (fish) do.
       if (ambientActive() || (slowAmbientActive() && tick % 2 === 0)) invalidate()
     }, 1000 / AMBIENT_FPS)

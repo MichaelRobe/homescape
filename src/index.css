@@ -149,8 +149,42 @@ body[data-lite='1'] .backdrop-blur {
   background: var(--surface-solid);
 }
 
-/* Custom (fork): the Dashboard beside the wall layout's floating panel is one glass panel; its cards are flat tiles
-   on it, like the panel's own (frosted glass on frosted glass looked muddy) */
+/* Custom (fork): the Dashboard beside the wall layout's floating panel looks like the panel, but is opaque: a blur
+   behind a scrolling sheet this size is redrawn while it scrolls, which a tablet feels. Its cards are flat tiles on it,
+   like the panel's own. The scrollbar keeps clear of the rounded corners (track margin) and is hidden on touch screens,
+   where a finger scrolls. */
+#dashboard[data-wall] {
+  background: color-mix(in srgb, var(--surface-solid) 88%, var(--ground));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+#dashboard[data-wall]::-webkit-scrollbar {
+  width: 12px;
+}
+#dashboard[data-wall]::-webkit-scrollbar-track {
+  margin: 22px 0;
+  background: transparent;
+}
+#dashboard[data-wall]::-webkit-scrollbar-thumb {
+  border: 4px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 22%, transparent) padding-box;
+}
+@supports not selector(::-webkit-scrollbar) {
+  #dashboard[data-wall] {
+    scrollbar-width: thin;
+  }
+}
+@media (pointer: coarse) {
+  #dashboard[data-wall] {
+    scrollbar-width: none;
+  }
+  #dashboard[data-wall]::-webkit-scrollbar {
+    display: none;
+  }
+}
 #dashboard[data-wall] .glass {
   background: var(--surface);
   backdrop-filter: none;

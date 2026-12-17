@@ -30,7 +30,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react'
-import { createContext, Fragment, useContext, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { canToggle, coverCommand, MOMENTARY, mediaPlayPause, setBrightness, setTemperature, toggle, turnOffAll } from '@/ha/actions'
 import { deviceClass, domainOf, friendlyName, isActive, isReading, isUnavailable, num, stateLabel, supportsBrightness } from '@/ha/derive'
 import { useHa } from '@/ha/store'
@@ -42,6 +42,7 @@ import { inRoom, isOutdoor, isStreetSurface, ownsItem } from '@/model/geometry'
 import { activeHomeId, homesOf, levelName, useLayout } from '@/model/layoutStore'
 import type { DashboardLayout, Item, Level, Room } from '@/model/types'
 import { useView } from '@/scene/camera'
+import { calm, kick } from '@/scene/frame'
 import { usePanel } from './panelState'
 import { AlarmControl, alarmTone } from './AlarmControl'
 import { itemName } from './Bindings'
@@ -780,15 +781,23 @@ export default function Dashboard({ leaving = false }: { leaving?: boolean }) {
   const sideAt = new Map(side.map((c) => [c.key, c]))
 
   const wallPanel = usePanel((s) => s.rail > 0)
+  // Custom (fork): the scene's ambient animation rests while the Dashboard covers it (scene/frame.ts > calm)
+  useEffect(() => {
+    calm.covered = true
+    return () => {
+      calm.covered = false
+      kick()
+    }
+  }, [])
   return (
     <DashEdit.Provider value={ctx}>
       <div
         id="dashboard"
         data-dash-editing={editing ? '1' : undefined}
         data-wall={wallPanel ? '1' : undefined}
-        className={`pointer-events-auto absolute z-30 overflow-y-auto [scrollbar-gutter:stable] ${
-          // Custom (fork): beside the wall layout's floating panel the Dashboard floats the same way
-          wallPanel ? 'glass inset-3 rounded-[22px] [scrollbar-width:thin]' : 'inset-0 bg-ground/80 backdrop-blur-md'
+        className={`pointer-events-auto absolute z-30 overflow-y-auto ${
+          // Custom (fork): beside the wall layout's floating panel the Dashboard floats the same way (index.css)
+          wallPanel ? 'inset-3 rounded-[22px]' : 'inset-0 bg-ground/80 backdrop-blur-md [scrollbar-gutter:stable]'
         } ${leaving ? 'dash-out' : 'dash-in'}`}
       >
         <div className="mx-auto grid max-w-[1500px] grid-cols-1 gap-4 p-4 pb-10 lg:p-6">
