@@ -104,6 +104,17 @@ await p.waitForTimeout(600)
   ok(!(await p.evaluate(() => Boolean(document.getElementById('side-panel')))), 'Closing the card leaves no panel')
 }
 
+// --- custom: a tap on the panel's weather line switches the scene's weather off and on ---
+{
+  await p.click('#wall-weather-line')
+  await p.waitForTimeout(200)
+  const off = await p.evaluate(() => [localStorage.getItem('homescape-weather-off'), document.getElementById('wall-weather-line').getAttribute('aria-pressed')])
+  await p.click('#wall-weather-line')
+  await p.waitForTimeout(200)
+  const on = await p.evaluate(() => [localStorage.getItem('homescape-weather-off'), document.getElementById('wall-weather-line').getAttribute('aria-pressed')])
+  ok(off[0] === '1' && off[1] === 'false' && on[0] === null && on[1] === 'true', `Tapping the weather line turns the weather off and on (${off} / ${on})`)
+}
+
 // --- The menu: every other control, Edit and the walk go to the standard layout and back ---
 {
   await p.click('#wall-menu-open')

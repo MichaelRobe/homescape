@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0-custom.25
+
+- **Weather off from the panel:** on a landscape tablet, tapping the weather at the top of the side panel now turns the
+  weather in the 3D home off and on (the same switch as Weather in the menu). While it is off a crossed-out cloud shows
+  next to the temperature.
+
 ## 0.5.0-custom.24
 
 - **Menu beside the side panel:** on a landscape tablet the menu (the three dots) now opens next to the panel, where a

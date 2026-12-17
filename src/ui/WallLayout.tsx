@@ -571,12 +571,21 @@ function RailRooms({ stats, busy, keep, alarm }: { stats: Record<string, RoomSta
 function WeatherLine() {
   const w = useWeather()
   const night = useNight()
+  // A tap switches the weather in the scene off and on (the menu's Weather tile); the reading stays
+  const off = useWeatherPref((s) => s.off)
   return (
     <span className="flex items-center gap-2 text-[12.5px] text-ink-2">
-      <span className="flex items-center gap-1">
-        <SkyIcon sky={w.sky} night={night} size={14} className="text-ink-3" />
+      <button
+        type="button"
+        id="wall-weather-line"
+        aria-pressed={!off}
+        onClick={() => useWeatherPref.getState().setOff(!off)}
+        title={off ? t('Weather: off') : t('Weather: on')}
+        className="-mx-1 flex touch-manipulation items-center gap-1 rounded-lg px-1 py-0.5 hover:bg-surface-2"
+      >
+        {off ? <CloudOff size={14} className="text-ink-3" /> : <SkyIcon sky={w.sky} night={night} size={14} className="text-ink-3" />}
         {w.temperature != null && !w.preview ? `${Math.round(w.temperature)}${w.unit}` : skyLabel(w.sky)}
-      </span>
+      </button>
       <SunTime />
     </span>
   )

@@ -143,6 +143,8 @@ release as below with the new upstream version in the tag.
   the Dashboard; `CameraRig` holds panel reoffsets while `useView.dashboard` and applies one on close. `#dashboard[data-wall]`
   is opaque (`color-mix` of `--surface-solid` and `--ground`, no backdrop filter, `overscroll-behavior: contain`) with a
   `::-webkit-scrollbar` thumb whose track has a 22 px margin; none on `pointer: coarse`.
+- **custom.25**: `WallLayout > WeatherLine` is a button (`#wall-weather-line`) toggling `useWeatherPref.off`; Lucide
+  `CloudOff` while off.
 - **custom.24**: `WallLayout > WallMenu side`: in the right-hand panel the menu and its sub-panels are portalled to
   `document.body` at the detail card's place (`SIDE_POP`: top 16, right `RAIL_SPACE + 16`, `--panel-w`); `useOutside`
   takes the portal as a second inside ref; opening it clears the selection. The home and floor switchers sit outside the
