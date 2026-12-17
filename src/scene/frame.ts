@@ -25,10 +25,13 @@ export const kick = () => invalidate()
 
 let shadowFrames = 0
 
-/** Redraws the shadow map in the next n frames (an item moved, a door opened, the wall height changed...). */
-export function markShadows(n = 2) {
+/**
+ * Redraws the shadow map in the next n frames (an item moved, a door opened, the wall height changed...). request false
+ * (custom): only marks; for animations that already get frames at the ambient rate, so marking does not add frames.
+ */
+export function markShadows(n = 2, request = true) {
   if (n > shadowFrames) shadowFrames = n
-  invalidate()
+  if (request) invalidate()
 }
 
 /** ShadowManager asks every frame: draw shadows in this frame? */

@@ -91,13 +91,27 @@ let L = await level()
 // --- Quick pill and card: only one of them at a time (user feedback, 9 Oct 2026: "the status cards and the quick action
 // buttons overlap, they open at the same time, and also when clicked"); quick actions by type ("the best it can do") ---
 {
-  const lamp = L.items.find((i) => i.kind === 'pendant' && i.entityId)
-  await focus(roomAt(L, lamp.x, lamp.z).id)
-  const lp = await p.evaluate(([x, z]) => window.__homescape.project(x, 2.0, z), [lamp.x, lamp.z])
-  await p.mouse.move(5, 450)
-  await p.mouse.move(lp.x, lp.y, { steps: 4 })
-  await p.waitForTimeout(450)
-  const hovered = await p.isVisible(`[data-quick="${lamp.id}"]`)
+  // Custom (fork, custom.11): a mouse click on a light or switch toggles it and keeps the pill, so the card is checked on a
+  // sensor, which a click opens
+  // (the first sensor the pointer reaches: a wall-mounted one can be on a wall lowered toward the camera)
+  const sensors = L.items.filter((i) => /^(sensor|binary_sensor)\./.test(i.entityId ?? ''))
+  let lamp = sensors[0]
+  let lp = null
+  let hovered = false
+  for (const cand of sensors) {
+    lamp = cand
+    // A door or window sits on the room edge: frame the room on either side of it
+    const room = [[0, 0], [0, 0.5], [0, -0.5], [0.5, 0], [-0.5, 0]].map(([dx, dz]) => roomAt(L, cand.x + dx, cand.z + dz)).find(Boolean)
+    if (room) await focus(room.id)
+    // Aim at the middle of what is drawn for it (its world position plus half its drawn height)
+    const o = await p.evaluate((id) => window.__homescape.itemObject(id), cand.id)
+    lp = await p.evaluate(([x, y, z]) => window.__homescape.project(x, y, z), o?.center ?? [cand.x, 0.4, cand.z])
+    await p.mouse.move(5, 450)
+    await p.mouse.move(lp.x, lp.y, { steps: 4 })
+    await p.waitForTimeout(450)
+    hovered = await p.isVisible(`[data-quick="${cand.id}"]`)
+    if (hovered) break
+  }
   await p.mouse.click(lp.x, lp.y)
   await p.waitForTimeout(500)
   const after = await p.evaluate((id) => ({
@@ -106,7 +120,7 @@ let L = await level()
     tag: Boolean(document.querySelector(`[data-selected-tag="${id}"]`)),
   }), lamp.id)
   const card = await p.isVisible('#side-panel [data-testid], #side-panel h2')
-  ok(hovered && after.sel && !after.pill && !after.tag && card, `Hovering shows only the quick pill; clicking shows only the card on the right (pill ${after.pill}, status tag ${after.tag})`)
+  ok(hovered && after.sel && !after.pill && !after.tag && card, `Hovering shows only the quick pill; clicking shows only the card on the right (${lamp.kind}: hovered ${hovered}, selected ${after.sel}, card ${card}, pill ${after.pill}, status tag ${after.tag})`)
   await p.keyboard.press('Escape')
   await p.mouse.move(5, 450)
   await p.waitForTimeout(500)
@@ -199,7 +213,7 @@ let L = await level()
 
 // --- Quick search (⌘K): finds the item, Enter selects it ---
 {
-  await p.keyboard.press('Meta+k')
+  await p.keyboard.press(process.platform === 'darwin' ? 'Meta+k' : 'Control+k')
   await p.waitForSelector('#search-palette')
   await p.fill('#search-palette', 'floor lamp')
   await p.waitForTimeout(150)
@@ -274,7 +288,7 @@ let L = await level()
   const runs0 = (await p.evaluate(() => window.__homescape.homeFlight())).runs
   await p.click('#home-switcher')
   await p.click('#home-add')
-  await p.keyboard.press('Meta+a')
+  await p.keyboard.press(process.platform === 'darwin' ? 'Meta+a' : 'Control+a')
   await p.keyboard.type('Cottage')
   await p.keyboard.press('Enter')
   await flightDone(runs0)

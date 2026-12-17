@@ -12,11 +12,10 @@ import { streetFloors, streetPart } from '@/model/apartment'
 import type { Activity } from '@/model/people'
 import type { Item, Level } from '@/model/types'
 import { type StreetKinds, useView } from './camera'
-import { markShadows } from './frame'
+import { ambientEnter, ambientLeave, markShadows } from './frame'
 import { Human } from './Human'
 import { animateHuman, type AnimState, type HumanRefs } from './humanAnim'
 import type { Look } from './humanModel'
-import { useAmbient } from './kit/effects'
 import { Car } from './kit/outdoor'
 import { rng } from './kit/primitives'
 import { OFF_VISUAL, type Visual } from './kit/visual'
@@ -298,6 +297,7 @@ function Street({ level, net, night, rain, kinds, flat }: { level: Level; net: S
   const [walkLooks, setWalkLooks] = useState(() => Array.from({ length: WALK_SLOTS }, (_, i) => i))
   const [dogLook, setDogLook] = useState<PetLook>(DOG_LOOKS.golden)
   const [busy, setBusy] = useState(false)
+  const shadowTick = useRef(0)
   const busyRef = useRef(false)
   const env = useRef({ night, rain, kinds })
   useEffect(() => {
@@ -313,7 +313,12 @@ function Street({ level, net, night, rain, kinds, flat }: { level: Level; net: S
   const regWalk = useMemo(() => Array.from({ length: WALK_SLOTS }, (_, i) => (r: HumanRefs | null) => void (walkRefs.current[i] = r)), [])
   const regPlay = useMemo(() => Array.from({ length: KID_SLOTS + 1 }, (_, i) => (r: HumanRefs | null) => void (playRefs.current[i] = r)), [])
   const regDog = useMemo(() => (r: PetRefs | null) => void (dogRef.current = r), [])
-  useAmbient(busy)
+  // Custom: the ambient rate in lite mode too (lite mode used to draw every frame while traffic moved)
+  useEffect(() => {
+    if (!busy) return
+    ambientEnter()
+    return () => ambientLeave()
+  }, [busy])
 
   const wake = () => {
     if (!busyRef.current) {
@@ -909,9 +914,11 @@ function Street({ level, net, night, rain, kinds, flat }: { level: Level; net: S
     const playing = kids.filter((p) => !p.leaving && p.spot)
     streetDebug.playAt = playing.length ? { x: playing.reduce((s, p) => s + p.spot!.x, 0) / playing.length, z: playing.reduce((s, p) => s + p.spot!.z, 0) / playing.length } : null
 
+    // Custom: moving traffic runs at the ambient rate (24 fps, the effect above) instead of every frame the display
+    // allows: a street with cars kept the scene drawing at full rate all the time. Shadows every other frame.
     if (moving) {
-      if (!flat) markShadows(1)
-      state.invalidate()
+      shadowTick.current = (shadowTick.current + 1) % 2
+      if (!flat && shadowTick.current === 0) markShadows(1, false)
     }
     if (!alive && busyRef.current) {
       busyRef.current = false

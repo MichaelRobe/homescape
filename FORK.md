@@ -102,6 +102,13 @@ release as below with the new upstream version in the tag.
   `options.vacuum.area_mapping`; demo: every snapshot area), loaded when a card needs it and again after 15 s.
   `Controls > VacuumRooms` (area chips named after the plan room bound to the area, `#vacuum-clean-rooms`),
   `Inspector > RoomClean` (`#room-clean`, when `Room.areaId` is mapped). `actions.ts > cleanAreas`. Checks in `check:controls`.
+- **custom.16**: `ItemNode`: `ItemSelection` only in Edit (and the walk's aim), so View draws no outline, box or footprint
+  on hover or click. `People` (`Crowd`) and `StreetLife` (`Street`) animate at the ambient rate through
+  `ambientEnter/Leave` (lite mode too) instead of `state.invalidate()` every frame, shadows every other frame through
+  `markShadows(n, request = false)`. `roof.ts > mergePlanar`: coplanar grid cells become one polygon per face (every grid
+  point on the outline kept, so no T-junction specks), triangulated with `ShapeUtils`; the fascia still uses the fine grid.
+  `dev/sceneProbe > itemObject` also returns the drawn box `center`. `check:world` runs again on Windows (Control+A / K) and
+  checks the card on a sensor (a mouse click toggles lights since custom.11). Check in `check:controls`.
 - `D:/homelab/home3d/to_homescape.py` converts the Home 3D model straight into these kinds, adjusted to the photos in
   `D:/homelab/home3d/photos` (private, not in this repo).
 

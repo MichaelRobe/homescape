@@ -542,6 +542,31 @@ if (spot) {
   )
 }
 
+// Custom: no outline or box around a device in View, on hover or click; Edit still outlines the selection
+{
+  await p.evaluate(() => window.__homescape.setMode('view'))
+  const lamp = await p.evaluate(async () => {
+    const { useLayout, activeLevel } = await import('/src/model/layoutStore.ts')
+    const it = activeLevel(useLayout.getState()).items.find((i) => i.entityId?.startsWith('light.') && i.kind === 'pendant')
+    return { id: it.id, ...window.__homescape.project(it.x, 2.1, it.z) }
+  })
+  const outlines = async () => (await p.evaluate(() => window.__homescape.perf())).outlines
+  await p.mouse.move(lamp.x, lamp.y, { steps: 2 })
+  await p.waitForTimeout(500)
+  const hover = await outlines()
+  await p.evaluate((id) => window.__homescape.select({ type: 'item', id }), lamp.id)
+  await p.waitForTimeout(500)
+  const view = await outlines()
+  await p.screenshot({ path: 'shots/view-select.png' })
+  await p.evaluate(() => window.__homescape.setMode('edit'))
+  await p.waitForTimeout(500)
+  const edit = await outlines()
+  await p.evaluate(() => window.__homescape.select(null))
+  await p.evaluate(() => window.__homescape.setMode('view'))
+  await p.mouse.move(20, 450)
+  ok(hover === 0 && view === 0 && edit > 0, `View draws no outline or box on hover (${hover}) or when a device is clicked (${view}); Edit outlines the selection (${edit} parts)`)
+}
+
 // Custom: room cleaning. The vacuum card picks several rooms and cleans them; the room card sends the vacuum to that room
 {
   await p.evaluate(() => window.__homescape.setMode('view'))

@@ -48,6 +48,111 @@ function cellFor(rects: Rect[]) {
   return 0.15
 }
 
+/**
+ * Merges the roof's grid cells that lie in one plane into one polygon per connected face, triangulated as a whole. idx
+ * holds two triangles per eave cell, in cell order. Every polygon keeps every grid point along its outline, so neighbor
+ * faces share the same vertices along their edges (no T-junctions, which showed as light specks between faces); cells
+ * split along a crease stay as they are. A face with a hole keeps its cells. Returns the triangle list over the same vertices.
+ */
+function mergePlanar(nx: number, nz: number, eave: Uint8Array, idx: number[], pos: number[], vid: Int32Array, vx: number): number[] {
+  const N = nx * nz
+  const key = new Array<string | null>(N).fill(null)
+  const first = new Int32Array(N).fill(-1)
+  const y = (v: number) => pos[v * 3 + 1]
+  const V = (i: number, j: number) => vid[j * vx + i]
+  let t = 0
+  for (let j = 0; j < nz; j++)
+    for (let i = 0; i < nx; i++) {
+      const k = j * nx + i
+      if (!eave[k]) continue
+      first[k] = t
+      t += 6
+      const a = V(i, j)
+      const gx = y(V(i + 1, j)) - y(a)
+      const gz = y(V(i, j + 1)) - y(a)
+      if (Math.abs(y(V(i + 1, j + 1)) - y(V(i, j + 1)) - gx) > 1e-6) continue
+      // The plane: its slope along x and z per cell and its height at the grid origin (micrometre keys)
+      key[k] = `${Math.round(gx * 1e6)},${Math.round(gz * 1e6)},${Math.round((y(a) - gx * i - gz * j) * 1e6)}`
+    }
+  const out: number[] = []
+  const cellTris = (k: number) => {
+    for (let q = 0; q < 6; q++) out.push(idx[first[k] + q])
+  }
+  const comp = new Int32Array(N).fill(-1)
+  for (let k0 = 0; k0 < N; k0++) {
+    if (!eave[k0] || comp[k0] >= 0) continue
+    if (key[k0] === null) {
+      comp[k0] = k0
+      cellTris(k0)
+      continue
+    }
+    // The connected face (4 neighbors, same plane)
+    const cells = [k0]
+    comp[k0] = k0
+    for (let c = 0; c < cells.length; c++) {
+      const k = cells[c]
+      const i = k % nx
+      const j = (k - i) / nx
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const ii = i + di
+        const jj = j + dj
+        if (ii < 0 || jj < 0 || ii >= nx || jj >= nz) continue
+        const kk = jj * nx + ii
+        if (comp[kk] < 0 && eave[kk] && key[kk] === key[k0]) {
+          comp[kk] = k0
+          cells.push(kk)
+        }
+      }
+    }
+    if (cells.length < 3) {
+      cells.forEach(cellTris)
+      continue
+    }
+    // Outline: unit edges with the face on their left, chained into loops (grid vertex ids along x then z)
+    const inFace = (i: number, j: number) => i >= 0 && j >= 0 && i < nx && j < nz && comp[j * nx + i] === k0
+    const next = new Map<number, number>()
+    const gv = (i: number, j: number) => j * vx + i
+    for (const k of cells) {
+      const i = k % nx
+      const j = (k - i) / nx
+      if (!inFace(i, j - 1)) next.set(gv(i + 1, j), gv(i, j))
+      if (!inFace(i, j + 1)) next.set(gv(i, j + 1), gv(i + 1, j + 1))
+      if (!inFace(i - 1, j)) next.set(gv(i, j), gv(i, j + 1))
+      if (!inFace(i + 1, j)) next.set(gv(i + 1, j + 1), gv(i + 1, j))
+    }
+    const loop: number[] = []
+    const start = next.keys().next().value as number
+    let cur = start
+    while (loop.length <= next.size) {
+      loop.push(cur)
+      const n = next.get(cur)
+      if (n === undefined) break
+      cur = n
+      if (cur === start) break
+    }
+    // A hole, or a vertex where the outline touches itself: keep the cells
+    if (cur !== start || loop.length !== next.size) {
+      cells.forEach(cellTris)
+      continue
+    }
+    const contour = loop.map((g) => new THREE.Vector2(pos[vid[g] * 3], pos[vid[g] * 3 + 2]))
+    const tris = THREE.ShapeUtils.triangulateShape(contour, [])
+    for (const [p, q, r] of tris) {
+      const a = vid[loop[p]]
+      let b = vid[loop[q]]
+      let c = vid[loop[r]]
+      // Same winding as the cells (facing up): (b - a) x (c - a) has a positive y
+      const ux = pos[b * 3] - pos[a * 3]
+      const uz = pos[b * 3 + 2] - pos[a * 3 + 2]
+      const wx = pos[c * 3] - pos[a * 3]
+      const wz = pos[c * 3 + 2] - pos[a * 3 + 2]
+      if (uz * wx - ux * wz < 0) [b, c] = [c, b]
+      out.push(a, b, c)
+    }
+  }
+  return out
+}
+
 /** Flat concrete roof: slab top 20 cm above the wall, parapet 50 cm above the slab, 15 cm thick */
 const SLAB = 0.2
 const PARAPET_H = 0.5
@@ -166,14 +271,17 @@ export function roofGeometry(level: Level, above: Level[], style: 'tile' | 'conc
         tri(b, c, d)
       }
     }
+  // Custom: cells lying in one plane merge into rectangles (a 5 cm grid gave a small house ~230k roof triangles, drawn
+  // again for shadows); only ridge, hip and valley cells stay single. The fascia below still uses the fine grid.
+  const draw = mergePlanar(nx, nz, eave, idx, pos, vid, vx)
   const top = new THREE.BufferGeometry()
   top.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-  top.setIndex(idx)
+  top.setIndex(draw)
   top.computeVertexNormals()
   // Underside (the same surface lower by the thickness, reversed) and fascia board (edges used by a single triangle)
   const tpos: number[] = []
   const P = (v: number, dy = 0) => [pos[v * 3], pos[v * 3 + 1] - dy, pos[v * 3 + 2]]
-  for (let t = 0; t < idx.length; t += 3) tpos.push(...P(idx[t], THICK), ...P(idx[t + 2], THICK), ...P(idx[t + 1], THICK))
+  for (let t = 0; t < draw.length; t += 3) tpos.push(...P(draw[t], THICK), ...P(draw[t + 2], THICK), ...P(draw[t + 1], THICK))
   const edges = new Map<string, [number, number, number]>()
   for (let t = 0; t < idx.length; t += 3)
     for (let e = 0; e < 3; e++) {

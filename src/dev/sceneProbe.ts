@@ -54,7 +54,9 @@ export function itemObject(id: string) {
   const o = found as THREE.Object3D
   const p = o.getWorldPosition(new THREE.Vector3())
   // World size of everything drawn for the item (glow and selection aids included): for comparing lengths
-  const size = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3())
+  const box = new THREE.Box3().setFromObject(o)
+  const size = box.getSize(new THREE.Vector3())
+  const center = box.getCenter(new THREE.Vector3())
   // Named parts (a clock's hands, a voice assistant's ring, a phone's body): rotation, visibility, material opacity and the
   // state the model put on them (userData.state)
   const parts: Record<string, Part> = {}
@@ -68,5 +70,5 @@ export function itemObject(id: string) {
       ...(typeof c.userData.state === 'string' ? { state: c.userData.state } : {}),
     }
   })
-  return { uuid: o.uuid, y: p.y, visible: visible(o), size: [size.x, size.y, size.z] as [number, number, number], parts }
+  return { uuid: o.uuid, y: p.y, visible: visible(o), size: [size.x, size.y, size.z] as [number, number, number], center: [center.x, center.y, center.z] as [number, number, number], parts }
 }

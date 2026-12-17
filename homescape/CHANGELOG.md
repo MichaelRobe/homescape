@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0-custom.16
+
+- **No blue box in View:** hovering or clicking a device no longer draws an outline, box or footprint around it; the pill
+  and the card say what you picked. Edit mode still shows them for moving and sizing.
+- **Smoother and lighter:** people walking around the home and traffic on the street now animate at 24 frames a
+  second like the other animations, instead of redrawing the whole scene as fast as the screen allows. On a plan with a
+  street the scene used to keep the main thread fully busy all the time; now about a third, and much less in lite mode.
+  Their shadows update every other frame.
+- **Lighter roof:** flat roof faces are drawn as single shapes instead of 5 cm tiles (a small house went from about
+  350,000 to 130,000 triangles drawn), with no visible change.
+
 ## 0.5.0-custom.15
 
 - **Room cleaning:** the robot vacuum's card lists its rooms; pick one or several and press Clean. A room's card has a

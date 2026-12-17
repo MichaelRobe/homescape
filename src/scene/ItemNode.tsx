@@ -384,7 +384,15 @@ function ItemNodeImpl({ item, entity, related, night, levelId, still = false, dr
       >
         <group ref={ride}>{model}</group>
       </group>
-      <ItemSelection item={item} mode={single ? 'single' : inMulti ? 'multi' : (hover && interactive && !busy()) || aimed ? 'hover' : 'none'} bad={bad} target={inner} frame={outer} />
+      {/* Custom: no outline, box or footprint around devices in View (hover or click); the pill and the card say what is
+          selected. Edit keeps them for moving and sizing; the walk keeps its crosshair highlight. */}
+      <ItemSelection
+        item={item}
+        mode={edit ? (single ? 'single' : inMulti ? 'multi' : hover && interactive && !busy() ? 'hover' : 'none') : aimed ? 'hover' : 'none'}
+        bad={bad}
+        target={inner}
+        frame={outer}
+      />
     </group>
   )
 }

@@ -9,7 +9,7 @@ import { activeLevel, useLayout } from '@/model/layoutStore'
 import { arrivalPoint, planPeople, route, type Activity, type PeoplePlan, type Pose, type Spot } from '@/model/people'
 import type { Level } from '@/model/types'
 import { useView } from './camera'
-import { markShadows } from './frame'
+import { ambientEnter, ambientLeave, markShadows } from './frame'
 import { Human } from './Human'
 import { animateHuman, type HumanRefs } from './humanAnim'
 import { LOOKS } from './humanModel'
@@ -292,6 +292,18 @@ function Crowd({ plan, level, apartment }: { plan: PeoplePlan; level: Level; apa
   }, [plan, level, apartment, invalidate])
 
   const doorAt = useRef(0)
+  // Custom: walking runs at the ambient rate (24 fps, like pets and street life) instead of every frame the display
+  // allows; with people walking most of the time the scene never rested. Lite mode too (it used to draw every frame
+  // while someone walked, more than the full mode now). Shadows follow every other walking frame.
+  const walking = useRef(false)
+  const shadowTick = useRef(0)
+  useEffect(
+    () => () => {
+      if (walking.current) ambientLeave()
+      walking.current = false
+    },
+    [],
+  )
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.1)
     const t = state.clock.elapsedTime
@@ -351,10 +363,18 @@ function Crowd({ plan, level, apartment }: { plan: PeoplePlan; level: Level; apa
           ]
         : [],
     )
-    // Every frame while walking and sitting down (the shadow with it), at the ambient rate when idle
+    // While walking and sitting down: the ambient rate
     if (moving) {
+      shadowTick.current = (shadowTick.current + 1) % 2
+      if (shadowTick.current === 0) markShadows(1, false)
+      if (!walking.current) {
+        walking.current = true
+        ambientEnter()
+      }
+    } else if (walking.current) {
+      walking.current = false
+      ambientLeave()
       markShadows(1)
-      state.invalidate()
     }
   })
 
